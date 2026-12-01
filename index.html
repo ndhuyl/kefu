@@ -13008,10 +13008,10 @@ ${lines.join("\n")}`;
   var HL_SCHOOL_ORDER = [
     "佳民",
     "嘉里",
-    "中正", "中城", "忠孝", "鑄強",
+    "中正", "忠孝", "鑄強",
     "太昌", "化仁", "吉安", "光華", "南華",
     "溪口", "豐裡",
-    "源城", "樂合",
+    "中城", "源城", "樂合",
     "卓楓",
     "富里"
   ];
@@ -19373,21 +19373,22 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       ${sup && isSocial2() ? (() => {
         const sws = [...DB.T.teachers.values()].filter((t) => t && t.role === "社工" && t.status !== "離職" && !t.deleted).sort((a, b) => String(a.id).localeCompare(String(b.id)));
         const sites2 = allSites();
-        return `<div class="card mt16"><div class="card-head"><h3>社工負責範圍</h3><span class="sub">替每位社工勾選負責的據點或班級；都沒有勾＝看得到全部。勾了之後，這位社工只看得到、也只改得到這些據點與班級的孩子與社工紀錄</span><span class="sp"></span>
+        return `<div class="card mt16"><div class="card-head"><h3>社工負責範圍</h3><span class="sub">替每位社工勾選負責的學校；同一間學校有國數班和英數班時，分成「○○英數」「○○國數」兩項。都沒有勾＝看得到全部</span><span class="sp"></span>
           ${sws.length ? `<button class="btn sm primary" id="scope-save">${icon("save", "sm")}儲存負責範圍</button>` : ""}</div>
           <div class="card-body">${!sws.length ? '<div class="small muted">老師名冊上還沒有角色是「社工」的人。</div>' : !sites2.length ? '<div class="small muted">還沒有班級，請先匯入編班報表。</div>' : sws.map((t) => {
             const mine = new Set(String(t.scopeSites || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean));
             const mineC = new Set(String(t.scopeClasses || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean));
             const bySite = new Map();
             for (const c of classes()) { const st0 = String(c.site || "").trim(); if (!st0) continue; if (!bySite.has(st0)) bySite.set(st0, { 國數: [], 英數: [] }); bySite.get(st0)[clsKind(c)].push(c.id); }
-            const grps = [...bySite.entries()].filter(([, g]) => g.國數.length && g.英數.length).sort((a, b) => hlRank(a[0]) - hlRank(b[0]) || a[0].localeCompare(b[0], "zh-Hant")).flatMap(([st0, g]) => ["國數", "英數"].map((k) => ({ label: st0 + k, ids: g[k] })));
-            const grpOn = grps.filter((g) => g.ids.every((id) => mineC.has(id)));
-            const scopeLabel = () => mine.size || grpOn.length ? [mine.size ? `${mine.size} 個據點` : "", grpOn.length ? `${grpOn.length} 個國數／英數` : ""].filter(Boolean).join("＋") : "全部";
+            const units = sites2.slice().sort((a, b) => hlRank(a) - hlRank(b) || a.localeCompare(b, "zh-Hant")).flatMap((st0) => {
+              const g = bySite.get(st0);
+              if (g && g.國數.length && g.英數.length) return ["英數", "國數"].map((k) => ({ label: st0 + k, ids: g[k], on: mine.has(st0) || g[k].every((id) => mineC.has(id)) }));
+              return [{ label: st0, site: st0, on: mine.has(st0) }];
+            });
+            const nOn = units.filter((u) => u.on).length;
             return `<div class="scope-row" data-scope-t="${esc(t.id)}" style="padding:10px 0;border-bottom:1px solid var(--line-2)">
-              <div class="row" style="gap:8px"><b>${esc(t.name)}</b><span class="small muted">${esc(t.email || "尚未填 Email")}</span><span class="sp"></span><span class="chip ${mine.size || grpOn.length ? "accent" : "outline"} small" data-scope-chip>${mine.size || grpOn.length ? `負責 ${scopeLabel()}` : "全部"}</span></div>
-              <div class="row wrap mt8" style="gap:6px 16px">${sites2.map((st) => `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-site="${esc(st)}" ${mine.has(st) ? "checked" : ""}>${esc(st)}</label>`).join("")}</div>
-              ${grps.length ? `<details class="mt8" ${grpOn.length ? "open" : ""}><summary class="small muted" style="cursor:pointer">同校分國數／英數主責（只列出同時有國數班與英數班的學校；勾了就不用再勾上面的據點）</summary>
-                <div class="row wrap mt4" style="gap:6px 16px">${grps.map((g) => `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-grp="${esc(g.ids.join(","))}" ${g.ids.every((id) => mineC.has(id)) ? "checked" : ""}>${esc(g.label)}<span class="muted">${g.ids.length} 班</span></label>`).join("")}</div></details>` : ""}
+              <div class="row" style="gap:8px"><b>${esc(t.name)}</b><span class="small muted">${esc(t.email || "尚未填 Email")}</span><span class="sp"></span><span class="chip ${nOn ? "accent" : "outline"} small" data-scope-chip>${nOn ? `負責 ${nOn} 項` : "全部"}</span></div>
+              <div class="row wrap mt8" style="gap:6px 16px">${units.map((u) => u.site ? `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-site="${esc(u.site)}" ${u.on ? "checked" : ""}>${esc(u.label)}</label>` : `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-grp="${esc(u.ids.join(","))}" ${u.on ? "checked" : ""}>${esc(u.label)}</label>`).join("")}</div>
               ${[...mine].filter((x) => !sites2.includes(x)).length ? `<div class="small muted mt4">已不存在的據點：${esc([...mine].filter((x) => !sites2.includes(x)).join("、"))}（儲存後會移除）</div>` : ""}</div>`;
           }).join("")}
           <div class="small muted mt12" style="line-height:1.8">據點來自「班級與課表」裡每個班的據點欄位。社工本人、督導與腳本擁有者的權限不受影響；調整後，社工重新整理網頁就會生效。</div></div></div>`;
@@ -19482,7 +19483,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       });
       ctx.el.querySelectorAll("[data-scope-t]").forEach((row) => row.addEventListener("change", () => {
         const n = row.querySelectorAll("[data-scope-site]:checked").length, m = row.querySelectorAll("[data-scope-grp]:checked").length, chip = row.querySelector("[data-scope-chip]");
-        chip.textContent = n || m ? `負責 ${[n ? `${n} 個據點` : "", m ? `${m} 個國數／英數` : ""].filter(Boolean).join("＋")}` : "全部";
+        chip.textContent = n || m ? `負責 ${n + m} 項` : "全部";
         chip.className = `chip ${n || m ? "accent" : "outline"} small`;
       }));
       const frCount = () => {
