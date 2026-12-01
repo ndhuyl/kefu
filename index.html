@@ -13005,6 +13005,30 @@ ${lines.join("\n")}`;
     while (weekdayIdx(x) > 4) x = addDays2(x, 1);
     return x;
   };
+  var HL_SCHOOL_ORDER = [
+    "佳民",
+    "嘉里",
+    "中正", "中城", "忠孝", "鑄強",
+    "太昌", "化仁", "吉安", "光華", "南華",
+    "溪口", "豐裡",
+    "源城", "樂合",
+    "卓楓",
+    "富里"
+  ];
+  var hlRank = (site) => {
+    const s0 = String(site || "").trim().replace(/(國民小學|國小)$/, "");
+    const i = HL_SCHOOL_ORDER.indexOf(s0);
+    return i < 0 ? 999 : i;
+  };
+  var GRADE_RE2 = /[一二三四五六][甲乙丙丁戊己庚辛壬癸]/;
+  var GRADE_N = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
+  var clsKind = (c) => GRADE_RE2.test(String(c?.name || "").normalize("NFKC")) ? "國數" : "英數";
+  var clsNameKey = (name) => {
+    const n = String(name || "").normalize("NFKC");
+    const m = GRADE_RE2.exec(n);
+    return m ? "1" + GRADE_N[m[0][0]] + n.slice(m.index + 1) : "0" + n;
+  };
+  var clsCmp = (a, b) => hlRank(a.site) - hlRank(b.site) || String(a.site || "").localeCompare(String(b.site || ""), "zh-Hant") || clsNameKey(a.name).localeCompare(clsNameKey(b.name), "zh-Hant");
   function flowNeeded(c, d) {
     const sb = subOf(c.id, d);
     const t = get("teachers", sb?.teacherId || c.teacherId);
@@ -19354,25 +19378,39 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
           <div class="card-body">${!sws.length ? '<div class="small muted">老師名冊上還沒有角色是「社工」的人。</div>' : !sites2.length ? '<div class="small muted">還沒有班級，請先匯入編班報表。</div>' : sws.map((t) => {
             const mine = new Set(String(t.scopeSites || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean));
             const mineC = new Set(String(t.scopeClasses || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean));
-            const semC = classes().slice().sort((a, b) => String(a.site || "").localeCompare(String(b.site || ""), "zh-Hant") || String(a.name).localeCompare(String(b.name), "zh-Hant"));
-            const scopeLabel = () => mine.size || mineC.size ? [mine.size ? `${mine.size} 個據點` : "", mineC.size ? `${mineC.size} 個班` : ""].filter(Boolean).join("＋") : "全部";
+            const bySite = new Map();
+            for (const c of classes()) { const st0 = String(c.site || "").trim(); if (!st0) continue; if (!bySite.has(st0)) bySite.set(st0, { 國數: [], 英數: [] }); bySite.get(st0)[clsKind(c)].push(c.id); }
+            const grps = [...bySite.entries()].filter(([, g]) => g.國數.length && g.英數.length).sort((a, b) => hlRank(a[0]) - hlRank(b[0]) || a[0].localeCompare(b[0], "zh-Hant")).flatMap(([st0, g]) => ["國數", "英數"].map((k) => ({ label: st0 + k, ids: g[k] })));
+            const grpOn = grps.filter((g) => g.ids.every((id) => mineC.has(id)));
+            const scopeLabel = () => mine.size || grpOn.length ? [mine.size ? `${mine.size} 個據點` : "", grpOn.length ? `${grpOn.length} 個國數／英數` : ""].filter(Boolean).join("＋") : "全部";
             return `<div class="scope-row" data-scope-t="${esc(t.id)}" style="padding:10px 0;border-bottom:1px solid var(--line-2)">
-              <div class="row" style="gap:8px"><b>${esc(t.name)}</b><span class="small muted">${esc(t.email || "尚未填 Email")}</span><span class="sp"></span><span class="chip ${mine.size || mineC.size ? "accent" : "outline"} small" data-scope-chip>${mine.size || mineC.size ? `負責 ${scopeLabel()}` : "全部"}</span></div>
+              <div class="row" style="gap:8px"><b>${esc(t.name)}</b><span class="small muted">${esc(t.email || "尚未填 Email")}</span><span class="sp"></span><span class="chip ${mine.size || grpOn.length ? "accent" : "outline"} small" data-scope-chip>${mine.size || grpOn.length ? `負責 ${scopeLabel()}` : "全部"}</span></div>
               <div class="row wrap mt8" style="gap:6px 16px">${sites2.map((st) => `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-site="${esc(st)}" ${mine.has(st) ? "checked" : ""}>${esc(st)}</label>`).join("")}</div>
-              <details class="mt8" ${mineC.size ? "open" : ""}><summary class="small muted" style="cursor:pointer">只負責某幾班（同一間學校的班由不同社工負責時使用；${esc(S.semester)}）</summary>
-                <div class="row wrap mt4" style="gap:6px 16px">${semC.map((c) => `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-cls="${esc(c.id)}" ${mineC.has(c.id) ? "checked" : ""}>${esc(c.name)}<span class="muted">${esc(subjectOfClass(c) || "")}</span></label>`).join("")}</div></details>
+              ${grps.length ? `<details class="mt8" ${grpOn.length ? "open" : ""}><summary class="small muted" style="cursor:pointer">同校分國數／英數主責（只列出同時有國數班與英數班的學校；勾了就不用再勾上面的據點）</summary>
+                <div class="row wrap mt4" style="gap:6px 16px">${grps.map((g) => `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-grp="${esc(g.ids.join(","))}" ${g.ids.every((id) => mineC.has(id)) ? "checked" : ""}>${esc(g.label)}<span class="muted">${g.ids.length} 班</span></label>`).join("")}</div></details>` : ""}
               ${[...mine].filter((x) => !sites2.includes(x)).length ? `<div class="small muted mt4">已不存在的據點：${esc([...mine].filter((x) => !sites2.includes(x)).join("、"))}（儲存後會移除）</div>` : ""}</div>`;
           }).join("")}
           <div class="small muted mt12" style="line-height:1.8">據點來自「班級與課表」裡每個班的據點欄位。社工本人、督導與腳本擁有者的權限不受影響；調整後，社工重新整理網頁就會生效。</div></div></div>`;
       })() : ""}
 
       ${sup ? (() => {
-        const semCls = classes().filter((c) => c.teacherId);
-        const tch = [...new Set(semCls.map((c) => c.teacherId))].map((id) => DB.T.teachers.get(id)).filter((t) => t && !t.deleted && t.status !== "離職").sort((a, b) => String(a.name).localeCompare(String(b.name), "zh-Hant"));
+        const semCls = classes().filter((c) => c.teacherId).sort(clsCmp);
+        const okT = (id) => { const t = DB.T.teachers.get(id); return t && !t.deleted && t.status !== "離職" ? t : null; };
+        const tch = [...new Set(semCls.map((c) => c.teacherId))].map(okT).filter(Boolean);
         const on = tch.filter((t) => t.flowRequired === "V").length;
+        const groups = [];
+        for (const c of semCls) {
+          const t = okT(c.teacherId);
+          if (!t) continue;
+          let g = groups.find((x) => x.name === c.name && x.site === c.site);
+          if (!g) groups.push(g = { name: c.name, site: c.site, items: [] });
+          const it = g.items.find((x) => x.t.id === t.id);
+          if (it) it.subj.push(subjectOfClass(c)); else g.items.push({ t, subj: [subjectOfClass(c)] });
+        }
         return `<div class="card mt16"><div class="card-head"><h3>教學流程填寫對象</h3><span class="sub">勾選需要寫教學流程的老師（例如服務未滿兩學期）。沒勾的老師一樣可以寫，但不會出現在待完成與逾期提醒</span><span class="sp"></span>
           ${tch.length ? `<span class="chip ${on ? "accent" : "outline"} small" id="fr-chip">需寫 ${on} 位</span><button class="btn sm" id="fr-all">全選</button><button class="btn sm" id="fr-none">全不選</button><button class="btn sm primary" id="fr-save">${icon("save", "sm")}儲存</button>` : ""}</div>
-          <div class="card-body">${tch.length ? `<div class="grid g3" style="gap:8px 24px">${tch.map((t) => `<label class="row small" style="gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-fr="${esc(t.id)}" ${t.flowRequired === "V" ? "checked" : ""} style="margin-top:3px"><span><b>${esc(t.name)}</b><br><span class="muted">${esc(semCls.filter((c) => c.teacherId === t.id).map((c) => c.name).join("、"))}</span></span></label>`).join("")}</div>
+          <div class="card-body">${tch.length ? `<div class="grid g3" style="gap:12px 24px">${groups.map((g) => `<div style="border:1px solid var(--line-2);border-radius:8px;padding:8px 10px"><div class="small mb4"><b>${esc(g.name)}</b></div>${g.items.map(({ t, subj }) => `<label class="row small" style="gap:8px;cursor:pointer;padding:2px 0"><input type="checkbox" data-fr="${esc(t.id)}" ${t.flowRequired === "V" ? "checked" : ""}><span>${esc(t.name)}</span><span class="muted">${esc(subj.filter(Boolean).join("、"))}</span></label>`).join("")}</div>`).join("")}</div>
+          <div class="small muted mt8">依花蓮縣鄉鎮由北到南排列（秀林、新城、花蓮市、吉安、壽豐、玉里、卓溪、富里）。同一位老師帶好幾班時會出現好幾次，勾一個地方就會一起勾。</div>
           <div class="small muted mt12" style="line-height:1.8">每學期開學請重新確認名單。代課那一天，依代課老師有沒有勾選來判斷。</div>` : '<div class="small muted">這學期還沒有班級老師，請先匯入編班報表。</div>'}</div></div>`;
       })() : ""}
 
@@ -19443,20 +19481,25 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         }
       });
       ctx.el.querySelectorAll("[data-scope-t]").forEach((row) => row.addEventListener("change", () => {
-        const n = row.querySelectorAll("[data-scope-site]:checked").length, m = row.querySelectorAll("[data-scope-cls]:checked").length, chip = row.querySelector("[data-scope-chip]");
-        chip.textContent = n || m ? `負責 ${[n ? `${n} 個據點` : "", m ? `${m} 個班` : ""].filter(Boolean).join("＋")}` : "全部";
+        const n = row.querySelectorAll("[data-scope-site]:checked").length, m = row.querySelectorAll("[data-scope-grp]:checked").length, chip = row.querySelector("[data-scope-chip]");
+        chip.textContent = n || m ? `負責 ${[n ? `${n} 個據點` : "", m ? `${m} 個國數／英數` : ""].filter(Boolean).join("＋")}` : "全部";
         chip.className = `chip ${n || m ? "accent" : "outline"} small`;
       }));
       const frCount = () => {
-        const n = ctx.el.querySelectorAll("[data-fr]:checked").length, chip = $("#fr-chip");
+        const n = new Set([...ctx.el.querySelectorAll("[data-fr]:checked")].map((x) => x.dataset.fr)).size, chip = $("#fr-chip");
         if (chip) { chip.textContent = `需寫 ${n} 位`; chip.className = `chip ${n ? "accent" : "outline"} small`; }
       };
-      ctx.el.querySelectorAll("[data-fr]").forEach((x) => x.addEventListener("change", frCount));
+      ctx.el.querySelectorAll("[data-fr]").forEach((x) => x.addEventListener("change", () => {
+        ctx.el.querySelectorAll(`[data-fr="${CSS.escape(x.dataset.fr)}"]`).forEach((y) => y.checked = x.checked);
+        frCount();
+      }));
       $("#fr-all")?.addEventListener("click", () => { ctx.el.querySelectorAll("[data-fr]").forEach((x) => x.checked = true); frCount(); });
       $("#fr-none")?.addEventListener("click", () => { ctx.el.querySelectorAll("[data-fr]").forEach((x) => x.checked = false); frCount(); });
       $("#fr-save")?.addEventListener("click", async () => {
-        const changes = [];
+        const changes = [], seen2 = new Set();
         ctx.el.querySelectorAll("[data-fr]").forEach((x) => {
+          if (seen2.has(x.dataset.fr)) return;
+          seen2.add(x.dataset.fr);
           const t = DB.T.teachers.get(x.dataset.fr), v = x.checked ? "V" : "";
           if (t && String(t.flowRequired || "") !== v) changes.push({ ...t, flowRequired: v });
         });
@@ -19477,7 +19520,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
           const v = [...row.querySelectorAll("[data-scope-site]:checked")].map((x) => x.dataset.scopeSite).join("、");
           const semIds = new Set(classes().map((c) => c.id));
           const keepOld = String(t?.scopeClasses || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter((x) => x && !semIds.has(x));
-          const vc = [...keepOld, ...[...row.querySelectorAll("[data-scope-cls]:checked")].map((x) => x.dataset.scopeCls)].join("、");
+          const vc = [...new Set([...keepOld, ...[...row.querySelectorAll("[data-scope-grp]:checked")].flatMap((x) => x.dataset.scopeGrp.split(",").filter(Boolean))])].join("、");
           if (t && (String(t.scopeSites || "") !== v || String(t.scopeClasses || "") !== vc)) changes.push({ ...t, scopeSites: v, scopeClasses: vc });
         });
         if (!changes.length) return toast("負責範圍沒有變更");
