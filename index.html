@@ -401,7 +401,8 @@ table.flow { border-collapse: collapse; width: 100%; min-width: 760px; table-lay
 .flow select.prog { width: 100%; min-width: 120px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); padding: 3px 4px; font-size: 13px; }
 .flow .task .muted { color: var(--muted); }
 .seg.task-cat { align-self: flex-start; }
-.seg.task-cat button { height: 32px; padding: 0 14px; font-size: 13.5px; }
+.seg.task-cat button { height: 32px; padding: 0 9px; font-size: 13.5px; }
+.task-cat { flex-wrap: wrap; }
 
 /* ── 課後紀錄 ── */
 .kid-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line-2); }
@@ -8356,7 +8357,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     if (m = /^(.+?)\s*\d+(-\d+)?$/.exec(n)) return m[1];
     return "";
   }
-  var TASK_CATS = ["本科", "家課", "閱讀", "SEL", "其他"];
+  var TASK_CATS = ["本科", "家課", "閱讀", "SEL", "自學活動", "情緒日記本", "其他"];
   var SUBJECT_TASK_HINTS = [];      // 內建任務內容提示已清空：各分校在「系統清單 → 任務內容提示」匯入
   var OTHER_ACTS_EXTRA = [];
   var MATH_TESTS = [["1-1", "一年級", "第1回", "整數（一）"], ["1-2", "一年級", "第1回", "長度（一）"], ["1-3", "一年級", "第1回", "用錢（一）"], ["1-4", "一年級", "第1回", "時間（一）"], ["1-5", "一年級", "第1回", "綜合練習"], ["2-1", "一年級", "第2回", "整數（二）秘技一、二"], ["2-2", "一年級", "第2回", "整數（二）秘技三"], ["2-3", "一年級", "第2回", "整數（二）秘技四"], ["2-4", "一年級", "第2回", "圖形（一）、統計圖表（一）"], ["2-5", "一年級", "第2回", "綜合練習"], ["3-1", "二年級", "第3回", "整數（三）"], ["3-2", "二年級", "第3回", "圖形（二）"], ["3-3", "二年級", "第3回", "用錢（二）"], ["3-4", "二年級", "第3回", "時間（二）"], ["3-5", "二年級", "第3回", "綜合練習"], ["4-1", "二年級", "第4回", "整數（四）祕技一、二"], ["4-2", "二年級", "第4回", "整數（四）祕技三、四、五"], ["4-3", "二年級", "第4回", "長度（二）"], ["4-4", "二年級", "第4回", "容量（一）、重量（一）"], ["4-5", "二年級", "第4回", "綜合練習"], ["5-1", "三年級", "第5回", "整數（五）、圖形（三）"], ["5-2", "三年級", "第5回", "分數（一）"], ["5-3", "三年級", "第5回", "容量（二）、長度（三）"], ["5-4", "三年級", "第5回", "時間（三）"], ["5-5", "三年級", "第5回", "綜合練習"], ["6-1", "三年級", "第6回", "整數（六）"], ["6-2", "三年級", "第6回", "統計圖表（二）、重量（二）"], ["6-3", "三年級", "第6回", "周長與面積（一）"], ["6-4", "三年級", "第6回", "小數（一）"], ["6-5", "三年級", "第6回", "綜合練習"], ["7-1", "四年級", "第7回", "整數（七）"], ["7-2", "四年級", "第7回", "概數、分數（二）"], ["7-3", "四年級", "第7回", "長度（四）、體積（一）"], ["7-4", "四年級", "第7回", "統計圖表（三）、角與角度（一）"], ["7-5", "四年級", "第7回", "四上綜合練習"], ["8-1", "四年級", "第8回", "整數（八）、圖形（四）"], ["8-2", "四年級", "第8回", "分數（三）"], ["8-3", "四年級", "第8回", "小數（二）"], ["8-4", "四年級", "第8回", "周長與面積（二）"], ["8-5", "四年級", "第8回", "時間（四）"], ["9-1", "五年級", "第9回A", "整數（九）"], ["9-2", "五年級", "第9回A", "因數與倍數（一）"], ["9-3", "五年級", "第9回A", "圖形（五）、分數（四）"], ["9-4", "五年級", "第9回B", "小數（三）"], ["9-5", "五年級", "第9回B", "周長與面積（三）、小數（四）"], ["10-1", "五年級", "第10回A", "整數（十）"], ["10-2", "五年級", "第10回A", "因數與倍數（二）、分數（五）"], ["10-3", "五年級", "第10回B", "角與角度（二）、比率"], ["10-4", "五年級", "第10回B", "重量（三）、時間（五）"], ["10-5", "五年級", "第10回B", "體積（二）"], ["11-1", "六年級", "第11回A", "因數與倍數（三）"], ["11-2", "六年級", "第11回A", "分數（六）、統計圖表（四）"], ["11-3", "六年級", "第11回A", "小數（五）"], ["11-4", "六年級", "第11回B", "比與比值、速度"], ["11-5", "六年級", "第11回B", "圖形（六）"], ["12-1", "六年級", "第12回A", "基準量與比較量、等量公理、解題"], ["12-2", "六年級", "第12回A", "圖形（七）"], ["12-3", "六年級", "第12回B", "周長與面積（四）"], ["12-4", "六年級", "第12回B", "體積（三）、比例尺"], ["12-5", "六年級", "第12回B", "綜合練習"]];
@@ -9130,7 +9131,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   function isSupervisor2() {
     return !S.who || S.who.role !== "teacher";
   }
-  var isScoped2 = () => !!(S.who && S.who.role !== "teacher" && S.who.scope && S.who.scope.length);
+  var isScoped2 = () => !!(S.who && S.who.role !== "teacher" && (S.who.scope?.length || S.who.scopeCls?.length));
   var allSites = () => [...new Set([...DB.T.classes.values()].filter((c) => c && !c.deleted && c.site).map((c) => String(c.site)))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
   function isSocial2() {
     return !!S.who && S.who.role !== "teacher" && S.who.social !== false;
@@ -9245,7 +9246,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
   function taskCat(type) {
     if (!type) return "";
-    if (["家課", "閱讀", "SEL", "其他"].includes(type)) return type;
+    if (["家課", "閱讀", "SEL", "自學活動", "情緒日記本", "其他"].includes(type)) return type;
     if (type === "桌遊") return "其他";
     return "本科";
   }
@@ -13004,6 +13005,11 @@ ${lines.join("\n")}`;
     while (weekdayIdx(x) > 4) x = addDays2(x, 1);
     return x;
   };
+  function flowNeeded(c, d) {
+    const sb = subOf(c.id, d);
+    const t = get("teachers", sb?.teacherId || c.teacherId);
+    return !!t && t.flowRequired === "V";
+  }
   function formTodos(tid, today3 = todayISO()) {
     if (!tid || !S.idx) return [];
     const sem = semester();
@@ -13048,6 +13054,7 @@ ${lines.join("\n")}`;
     const horizon = nextSchoolDay(today3);
     for (const c of own) for (const d of expectedDates(c.id, today3, horizon)) {
       if (d === today3 && ended(c.id, d, today3)) continue;
+      if (!flowNeeded(c, d)) continue;
       const fsx = flowStatus(c.id, d);
       if (fsx.key === "done") continue;
       const sub = subOf(c.id, d);
@@ -15355,10 +15362,10 @@ ${lines.join("\n")}`;
   var auto6 = null;
   var ctxRef = null;
   var SERIES = ["--s1", "--s2", "--s3", "--s4", "--s5"];
-  var CAT_NOTE = { 本科: "永齡教材、習作、學習單等本科學習", 家課: "學校作業", 閱讀: "閱讀與閱讀理解", SEL: "社會情緒學習活動", 其他: "班級活動、桌遊、積木等" };
+  var CAT_NOTE = { 本科: "永齡教材、習作、學習單等本科學習", 家課: "學校作業", 閱讀: "閱讀與閱讀理解", SEL: "社會情緒學習活動", 自學活動: "孩子自主安排的學習", 情緒日記本: "情緒日記書寫", 其他: "班級活動、桌遊、積木等" };
   function catColor(cat) {
-    const i = TASK_CATS.indexOf(cat);
-    return i < 0 ? "var(--mark-neutral)" : `var(${SERIES[i]})`;
+    const i = ["本科", "家課", "閱讀", "SEL", "其他", "自學活動", "情緒日記本"].indexOf(cat);
+    return i < 0 ? "var(--mark-neutral)" : `var(${[...SERIES, "--s6", "--s7"][i]})`;
   }
   function typeTag(type) {
     if (!type) return "";
@@ -15712,6 +15719,9 @@ ${lines.join("\n")}`;
         ${t.unit && !all.includes(t.unit) ? `<option selected>${esc(t.unit)}</option>` : ""}</select></label>
       <label class="field"><span>任務內容</span><input class="input" data-x="content" value="${esc(t.content)}" list="task-subj" placeholder="選擇或輸入，例如：習作／學習單練習"></label></div>`;
     }
+    if (cat === "自學活動" || cat === "情緒日記本") {
+      return `<label class="field"><span>內容</span><input class="input" data-x="content" value="${esc(t.content)}" placeholder="${cat === "自學活動" ? "例：自選練習卷、查字典" : "例：寫今天的心情與原因"}"></label>`;
+    }
     if (cat === "家課") {
       const c = t.content === "學校作業" ? "" : t.content;
       return `<label class="field"><span>學校作業說明（選填）</span><input class="input" data-x="content" value="${esc(c)}" placeholder="例如：數學習作 p.20"></label>`;
@@ -15750,7 +15760,7 @@ ${lines.join("\n")}`;
     <datalist id="task-other">${otherActs().map((r) => `<option value="${esc(r)}">`).join("")}</datalist>
     <div class="row"><button class="btn sm" data-x="all">套用到這列所有孩子</button><button class="btn sm ghost" data-x="clear">清除</button><span class="sp"></span>
       <button class="btn sm primary" data-x="ok">完成</button></div></div>`);
-    const pop = popover(anchor, body, { width: 420 });
+    const pop = popover(anchor, body, { width: 460 });
     const read = () => {
       const v = (k) => ($(`[data-x=${k}]`, body)?.value || "").trim();
       const type = cat === "本科" ? subj : cat;
@@ -19327,7 +19337,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
             <label class="field"><span>刪除開錯或開太早的學期（只限還沒有任何紀錄的學期）</span><select class="select" id="del-sem">${sems.filter((s) => s.id !== S.settings.currentSemester).map((s) => `<option value="${esc(s.id)}">${esc(s.id)}　${esc(s.name)}</option>`).join("")}</select></label>
             <button class="btn danger" id="del-go">${icon("trash", "sm")}刪除學期</button></div>` : ""}</div></div>` : `<div class="card"><div class="card-head"><h3>這台電腦</h3></div><div class="card-body stack">
           <div class="row"><span class="grow">目前身分：<b>${esc(S.who?.name || "未選擇")}</b>（${esc(scoped ? S.who.title || "社工" : "課輔老師")}）</span><button class="btn sm" id="me-switch2">${icon(cloud ? "user" : "swap", "sm")}${cloud ? "我的帳號" : "切換身分"}</button></div>
-          ${scoped ? `<div class="callout small" style="line-height:1.8">${icon("lock", "sm")} 你負責的據點：<b>${esc(S.who.scope.join("、"))}</b><br>只看得到、也只改得到這些據點的班級、孩子與社工紀錄。學期、停課日、功能開關等系統設定由督導修改。</div>` : `<div class="small muted" style="line-height:1.8">你填寫的教學流程、課後紀錄與論壇發文，都存在 <code>${esc(st9?.myFile || "")}</code>。基本資料（孩子、班級、課表）由督導維護。</div>`}</div></div>`}
+          ${scoped ? `<div class="callout small" style="line-height:1.8">${icon("lock", "sm")} 你負責的範圍：<b>${esc([...(S.who.scope || []), ...(S.who.scopeCls || []).map((id) => get("classes", id)?.name).filter(Boolean)].join("、"))}</b><br>只看得到、也只改得到這些據點與班級的班級、孩子與社工紀錄。學期、停課日、功能開關等系統設定由督導修改。</div>` : `<div class="small muted" style="line-height:1.8">你填寫的教學流程、課後紀錄與論壇發文，都存在 <code>${esc(st9?.myFile || "")}</code>。基本資料（孩子、班級、課表）由督導維護。</div>`}</div></div>`}
       </div>
 
       ${sup ? `<div class="card mt16"><div class="card-head"><h3>功能開關</h3><span class="sub">關掉這個分校用不到的功能，選單和待辦提醒會一起隱藏；已經有的資料不會刪除，之後再打開就回來</span><span class="sp"></span>
@@ -19339,16 +19349,31 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       ${sup && isSocial2() ? (() => {
         const sws = [...DB.T.teachers.values()].filter((t) => t && t.role === "社工" && t.status !== "離職" && !t.deleted).sort((a, b) => String(a.id).localeCompare(String(b.id)));
         const sites2 = allSites();
-        return `<div class="card mt16"><div class="card-head"><h3>社工負責範圍</h3><span class="sub">替每位社工勾選負責的據點；沒有勾＝看得到全部。勾了之後，這位社工只看得到、也只改得到這些據點的班級、孩子與社工紀錄</span><span class="sp"></span>
+        return `<div class="card mt16"><div class="card-head"><h3>社工負責範圍</h3><span class="sub">替每位社工勾選負責的據點或班級；都沒有勾＝看得到全部。勾了之後，這位社工只看得到、也只改得到這些據點與班級的孩子與社工紀錄</span><span class="sp"></span>
           ${sws.length ? `<button class="btn sm primary" id="scope-save">${icon("save", "sm")}儲存負責範圍</button>` : ""}</div>
           <div class="card-body">${!sws.length ? '<div class="small muted">老師名冊上還沒有角色是「社工」的人。</div>' : !sites2.length ? '<div class="small muted">還沒有班級，請先匯入編班報表。</div>' : sws.map((t) => {
             const mine = new Set(String(t.scopeSites || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean));
+            const mineC = new Set(String(t.scopeClasses || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean));
+            const semC = classes().slice().sort((a, b) => String(a.site || "").localeCompare(String(b.site || ""), "zh-Hant") || String(a.name).localeCompare(String(b.name), "zh-Hant"));
+            const scopeLabel = () => mine.size || mineC.size ? [mine.size ? `${mine.size} 個據點` : "", mineC.size ? `${mineC.size} 個班` : ""].filter(Boolean).join("＋") : "全部";
             return `<div class="scope-row" data-scope-t="${esc(t.id)}" style="padding:10px 0;border-bottom:1px solid var(--line-2)">
-              <div class="row" style="gap:8px"><b>${esc(t.name)}</b><span class="small muted">${esc(t.email || "尚未填 Email")}</span><span class="sp"></span><span class="chip ${mine.size ? "accent" : "outline"} small" data-scope-chip>${mine.size ? `負責 ${mine.size} 個據點` : "全部"}</span></div>
+              <div class="row" style="gap:8px"><b>${esc(t.name)}</b><span class="small muted">${esc(t.email || "尚未填 Email")}</span><span class="sp"></span><span class="chip ${mine.size || mineC.size ? "accent" : "outline"} small" data-scope-chip>${mine.size || mineC.size ? `負責 ${scopeLabel()}` : "全部"}</span></div>
               <div class="row wrap mt8" style="gap:6px 16px">${sites2.map((st) => `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-site="${esc(st)}" ${mine.has(st) ? "checked" : ""}>${esc(st)}</label>`).join("")}</div>
+              <details class="mt8" ${mineC.size ? "open" : ""}><summary class="small muted" style="cursor:pointer">只負責某幾班（同一間學校的班由不同社工負責時使用；${esc(S.semester)}）</summary>
+                <div class="row wrap mt4" style="gap:6px 16px">${semC.map((c) => `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-cls="${esc(c.id)}" ${mineC.has(c.id) ? "checked" : ""}>${esc(c.name)}<span class="muted">${esc(subjectOfClass(c) || "")}</span></label>`).join("")}</div></details>
               ${[...mine].filter((x) => !sites2.includes(x)).length ? `<div class="small muted mt4">已不存在的據點：${esc([...mine].filter((x) => !sites2.includes(x)).join("、"))}（儲存後會移除）</div>` : ""}</div>`;
           }).join("")}
           <div class="small muted mt12" style="line-height:1.8">據點來自「班級與課表」裡每個班的據點欄位。社工本人、督導與腳本擁有者的權限不受影響；調整後，社工重新整理網頁就會生效。</div></div></div>`;
+      })() : ""}
+
+      ${sup ? (() => {
+        const semCls = classes().filter((c) => c.teacherId);
+        const tch = [...new Set(semCls.map((c) => c.teacherId))].map((id) => DB.T.teachers.get(id)).filter((t) => t && !t.deleted && t.status !== "離職").sort((a, b) => String(a.name).localeCompare(String(b.name), "zh-Hant"));
+        const on = tch.filter((t) => t.flowRequired === "V").length;
+        return `<div class="card mt16"><div class="card-head"><h3>教學流程填寫對象</h3><span class="sub">勾選需要寫教學流程的老師（例如服務未滿兩學期）。沒勾的老師一樣可以寫，但不會出現在待完成與逾期提醒</span><span class="sp"></span>
+          ${tch.length ? `<span class="chip ${on ? "accent" : "outline"} small" id="fr-chip">需寫 ${on} 位</span><button class="btn sm" id="fr-all">全選</button><button class="btn sm" id="fr-none">全不選</button><button class="btn sm primary" id="fr-save">${icon("save", "sm")}儲存</button>` : ""}</div>
+          <div class="card-body">${tch.length ? `<div class="grid g3" style="gap:8px 24px">${tch.map((t) => `<label class="row small" style="gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-fr="${esc(t.id)}" ${t.flowRequired === "V" ? "checked" : ""} style="margin-top:3px"><span><b>${esc(t.name)}</b><br><span class="muted">${esc(semCls.filter((c) => c.teacherId === t.id).map((c) => c.name).join("、"))}</span></span></label>`).join("")}</div>
+          <div class="small muted mt12" style="line-height:1.8">每學期開學請重新確認名單。代課那一天，依代課老師有沒有勾選來判斷。</div>` : '<div class="small muted">這學期還沒有班級老師，請先匯入編班報表。</div>'}</div></div>`;
       })() : ""}
 
       <div class="card mt16"><div class="card-head"><h3>資料夾與檔案</h3><span class="sub">每個人只寫自己的檔，系統把所有人的檔合併顯示；同一筆資料以最後修改的為準</span><span class="sp"></span>
@@ -19418,16 +19443,42 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         }
       });
       ctx.el.querySelectorAll("[data-scope-t]").forEach((row) => row.addEventListener("change", () => {
-        const n = row.querySelectorAll("[data-scope-site]:checked").length, chip = row.querySelector("[data-scope-chip]");
-        chip.textContent = n ? `負責 ${n} 個據點` : "全部";
-        chip.className = `chip ${n ? "accent" : "outline"} small`;
+        const n = row.querySelectorAll("[data-scope-site]:checked").length, m = row.querySelectorAll("[data-scope-cls]:checked").length, chip = row.querySelector("[data-scope-chip]");
+        chip.textContent = n || m ? `負責 ${[n ? `${n} 個據點` : "", m ? `${m} 個班` : ""].filter(Boolean).join("＋")}` : "全部";
+        chip.className = `chip ${n || m ? "accent" : "outline"} small`;
       }));
+      const frCount = () => {
+        const n = ctx.el.querySelectorAll("[data-fr]:checked").length, chip = $("#fr-chip");
+        if (chip) { chip.textContent = `需寫 ${n} 位`; chip.className = `chip ${n ? "accent" : "outline"} small`; }
+      };
+      ctx.el.querySelectorAll("[data-fr]").forEach((x) => x.addEventListener("change", frCount));
+      $("#fr-all")?.addEventListener("click", () => { ctx.el.querySelectorAll("[data-fr]").forEach((x) => x.checked = true); frCount(); });
+      $("#fr-none")?.addEventListener("click", () => { ctx.el.querySelectorAll("[data-fr]").forEach((x) => x.checked = false); frCount(); });
+      $("#fr-save")?.addEventListener("click", async () => {
+        const changes = [];
+        ctx.el.querySelectorAll("[data-fr]").forEach((x) => {
+          const t = DB.T.teachers.get(x.dataset.fr), v = x.checked ? "V" : "";
+          if (t && String(t.flowRequired || "") !== v) changes.push({ ...t, flowRequired: v });
+        });
+        if (!changes.length) return toast("填寫對象沒有變更");
+        try {
+          for (const row of changes) await post("/api/save", { table: "teachers", row });
+          await sync();
+          toast(`已更新 ${changes.length} 位老師`);
+          ctx.rerender ? ctx.rerender() : ctx.go(location.hash);
+        } catch (e) {
+          toast(e.message, "err");
+        }
+      });
       $("#scope-save")?.addEventListener("click", async () => {
         const changes = [];
         ctx.el.querySelectorAll("[data-scope-t]").forEach((row) => {
           const t = DB.T.teachers.get(row.dataset.scopeT);
           const v = [...row.querySelectorAll("[data-scope-site]:checked")].map((x) => x.dataset.scopeSite).join("、");
-          if (t && String(t.scopeSites || "") !== v) changes.push({ ...t, scopeSites: v });
+          const semIds = new Set(classes().map((c) => c.id));
+          const keepOld = String(t?.scopeClasses || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter((x) => x && !semIds.has(x));
+          const vc = [...keepOld, ...[...row.querySelectorAll("[data-scope-cls]:checked")].map((x) => x.dataset.scopeCls)].join("、");
+          if (t && (String(t.scopeSites || "") !== v || String(t.scopeClasses || "") !== vc)) changes.push({ ...t, scopeSites: v, scopeClasses: vc });
         });
         if (!changes.length) return toast("負責範圍沒有變更");
         try {
@@ -19856,15 +19907,16 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const st9 = flowStatus(c.id, d);
     const sub = subOf(c.id, d);
     const live2 = d > today3 || d === today3 && !ended(c.id, d, today3);
-    const urgent = !hol && st9.key !== "done" && live2 && (d === today3 ? "over" : d <= next ? "soon" : "");
-    return { st: st9, sub, live: live2, urgent, slot, mk: makeupOf(c.id, d), hol, offKids: st9.kids.filter((k) => kidOff(k.id, d)) };
+    const need = flowNeeded(c, d);
+    const urgent = need && !hol && st9.key !== "done" && live2 && (d === today3 ? "over" : d <= next ? "soon" : "");
+    return { exempt: !need, st: st9, sub, live: live2, urgent, slot, mk: makeupOf(c.id, d), hol, offKids: st9.kids.filter((k) => kidOff(k.id, d)) };
   }
   function cellHtml(c, d, x) {
     if (x.off) return '<td class="fm-off"></td>';
     if (x.hol) return `<td class="fm-off c small muted">停課<div>${esc(x.hol.name || "")}</div>${x.hol.makeup ? `<div>${md2(x.hol.makeup)} 補課</div>` : ""}</td>`;
     const { st: st9 } = x;
     const cls = st9.key === "done" ? "good" : st9.key === "partial" ? "warn" : x.urgent === "over" ? "critical" : x.urgent === "soon" ? "warn" : "outline";
-    const label2 = st9.key === "none" && !x.live ? "沒排" : st9.label;
+    const label2 = st9.key === "none" && x.exempt ? "免寫" : st9.key === "none" && !x.live ? "沒排" : st9.label;
     const detail2 = st9.key === "none" ? "" : `${st9.blocks.length} 段${st9.ind?.length ? `・${st9.kids.length - st9.missing.length}/${st9.kids.length} 位有任務` : "・全班活動"}`;
     return `<td class="fm-cell" data-c="${esc(c.id)}" data-d="${d}"><span class="chip small ${cls}">${st9.key === "done" ? "✓ " : ""}${label2}</span>
     ${detail2 ? `<div class="small muted num">${esc(detail2)}</div>` : ""}${x.sub ? `<div class="small muted">代課 ${esc(get("teachers", x.sub.teacherId)?.name || "")}</div>` : ""}${x.mk ? `<div class="small muted">補課（補 ${md2(x.mk)}）</div>` : ""}${x.hol ? `<div class="small" style="color:var(--critical)">停課（${esc(x.hol.name)}），流程保留</div>` : ""}${x.offKids?.length ? `<div class="small muted">${x.offKids.length} 位學校放假</div>` : ""}</td>`;
@@ -22007,7 +22059,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     if (!backend.writable) $("#ro-banner").classList.remove("hidden");
     if (backend.kind === "cloud") {
       const me2 = backend.me;
-      S.who = me2.role === "teacher" ? { role: "teacher", teacherId: me2.teacherId, name: me2.name } : { role: "supervisor", name: me2.name, title: me2.title || "", social: me2.social !== false, scope: me2.scope || [] };
+      S.who = me2.role === "teacher" ? { role: "teacher", teacherId: me2.teacherId, name: me2.name } : { role: "supervisor", name: me2.name, title: me2.title || "", social: me2.social !== false, scope: me2.scope || [], scopeCls: me2.scopeCls || [] };
       $("#who").title = "我的帳號";
       addEventListener("yl-auth", (e) => {
         toast((e.detail || "登入已失效") + "，請重新登入", "err");
