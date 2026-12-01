@@ -309,6 +309,9 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
   animation: toast-in .18s ease;
 }
 .toast.err { background: var(--critical); color: #fff; }
+.toast.busy .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: yl-spin .8s linear infinite; flex: none; }
+@keyframes yl-spin { to { transform: rotate(360deg); } }
+button.is-busy { opacity: .6; cursor: progress; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 .popover { max-height: calc(100vh - 20px); overflow-y: auto; overscroll-behavior: contain;
 
@@ -7437,7 +7440,28 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     const cls = v >= good ? "good" : v >= warn2 ? "warn" : "bad";
     return `<div class="meter-row"><div class="meter ${cls}"><i style="width:${Math.max(2, Math.min(100, v * 100))}%"></i></div><span class="num small">${pct2(v)}</span></div>`;
   }
+  var busyN = 0, busyEl = null, busyTimer = null, busyBtns = /* @__PURE__ */ new Set(), lastBtn = null, lastBtnAt = 0;
+  if (typeof document !== "undefined") document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("button");
+    if (b) { lastBtn = b; lastBtnAt = Date.now(); }
+  }, true);
+  function busyShow(text) {
+    clearTimeout(busyTimer);
+    if (!busyEl) {
+      busyEl = h('<div class="toast busy"><span class="spin"></span><span data-t></span></div>');
+      $("#toasts")?.appendChild(busyEl);
+    }
+    busyEl.querySelector("[data-t]").textContent = text;
+  }
+  function busyHide() {
+    clearTimeout(busyTimer);
+    busyEl?.remove();
+    busyEl = null;
+    for (const b of busyBtns) { b.disabled = false; b.classList.remove("is-busy"); }
+    busyBtns.clear();
+  }
   function toast(msg, type = "") {
+    if (!busyN) busyHide();
     const el = h(`<div class="toast ${type}">${type === "err" ? icon("alert", "sm") : icon("check", "sm")}<span>${esc(msg)}</span></div>`);
     $("#toasts").appendChild(el);
     setTimeout(() => el.remove(), type === "err" ? 5200 : 2600);
@@ -9332,7 +9356,23 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     }
   }
   var getJ = (p) => api(p);
-  var post = (p, body) => api(p, { method: "POST", body: body ?? {} });
+  var post = async (p, body) => {
+    const quiet = (S.quietUntil || 0) > Date.now();
+    if (!quiet) {
+      const b = Date.now() - lastBtnAt < 1500 ? lastBtn : null;
+      if (b && !b.disabled && b.isConnected) { b.disabled = true; b.classList.add("is-busy"); busyBtns.add(b); }
+      busyN++;
+      busyShow("儲存中，請稍候…");
+    }
+    try {
+      return await api(p, { method: "POST", body: body ?? {} });
+    } finally {
+      if (!quiet) {
+        busyN--;
+        if (!busyN) { busyShow("已存檔，正在更新畫面…"); busyTimer = setTimeout(busyHide, 6000); }
+      }
+    }
+  };
   setDownloadHandler((url) => {
     try {
       handleDownload(url);
