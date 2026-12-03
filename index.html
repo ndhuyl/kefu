@@ -16035,13 +16035,20 @@ ${lines.join("\n")}`;
   function planTimes(edit) {
     const main = st4.blocks.filter((x) => !isBackup2(x));
     const t = main.map((x) => ({ b: x, s: minutes(x.start), e: minutes(x.end) }));
-    edit(main, t);
     const S0 = minutes(st4.start), E0 = minutes(st4.end), range = `${st4.start}–${st4.end}`;
-    for (const v of t) {
-      if (S0 != null && v.s != null && v.s < S0) return { err: `時間不夠：前面的時段都已縮到 ${FLOW_MIN} 分鐘，「${v.b.title}」還是會從 ${t2(v.s)} 開始，早於上課時間 ${st4.start}（這堂課 ${range}）` };
-      if (E0 != null && v.e != null && v.e > E0) return { err: `時間不夠：後面的時段都已縮到 ${FLOW_MIN} 分鐘，「${v.b.title}」還是會到 ${t2(v.e)}，超過下課時間 ${st4.end}（這堂課 ${range}）` };
+    // 原本就超出上下課時間的部分（舊資料）不算這次的錯，只擋「這次讓它更超出」
+    const lo0 = Math.min(...t.map((v) => v.s ?? Infinity)), hi0 = Math.max(...t.map((v) => v.e ?? -Infinity));
+    edit(main, t);
+    const lo = Math.min(...t.map((v) => v.s ?? Infinity)), hi = Math.max(...t.map((v) => v.e ?? -Infinity));
+    if (S0 != null && lo < S0 && lo < lo0) {
+      const v = t.find((x) => x.s === lo);
+      return { err: `時間不夠：「${v.b.title}」會從 ${t2(v.s)} 開始，早於上課時間 ${st4.start}（這堂課 ${range}），前面已經沒有時段可以借時間了` };
     }
-    return { t };
+    if (E0 != null && hi > E0 && hi > hi0) {
+      const v = t.find((x) => x.e === hi);
+      return { err: `時間不夠：「${v.b.title}」會到 ${t2(v.e)}，超過下課時間 ${st4.end}（這堂課 ${range}），後面已經沒有時段可以借時間了` };
+    }
+    return { t, over: E0 != null && hi > E0 ? t.find((x) => x.e === hi) : null };
   }
   function applyTimes(t) {
     for (const v of t) {
@@ -16105,6 +16112,7 @@ ${lines.join("\n")}`;
       return false;
     }
     applyTimes(r.t);
+    if (r.over) toast(`已調整。提醒：「${r.over.b.title}」原本就到 ${t2(r.over.e)}，超過下課時間 ${st4.end}，可以點它把結束時間改回 ${st4.end}`, "warn");
     return true;
   }
   function insertAfter(b, bi) {
