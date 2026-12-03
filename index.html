@@ -9201,15 +9201,20 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
   var autoSeen = (s) => !!s && s.submit === "已送出" && s.feedbackStatus === "已看過" && !s.feedback && !!s.submittedAt && (s.feedbackAt || "").slice(0, 16) === String(s.submittedAt).slice(0, 16);
   var LATE_HOURS = 2;
+  // 東華修改11：課後紀錄的期限＝上課隔天中午 12:00（原版是下課後 2 小時）
+  var DUE_LABEL = "隔天中午 12 點";
+  function recordDue(date) {
+    const due = parseISO(date);
+    due.setDate(due.getDate() + 1);
+    due.setHours(12, 0, 0, 0);
+    return due;
+  }
   function lateUnsent(cid, date, session = null, slot = null) {
     const s = session || sessionFor(cid, date);
     if (s && s.submit === "已送出") return false;
     const end = s?.end || slot?.end || slotFor(cid, date)?.end;
     if (!end) return false;
-    const [hh, mm] = end.split(":").map(Number);
-    const due = parseISO(date);
-    due.setHours(hh + LATE_HOURS, mm, 0, 0);
-    return Date.now() > due.getTime();
+    return Date.now() > recordDue(date).getTime();
   }
   var subOf = (cid, date) => get("substitutes", `SUB-${cid}-${date}`);
   function mySubs() {
@@ -13130,7 +13135,7 @@ ${lines.join("\n")}`;
       if (!s || s.submit !== "已送出") {
         if (!ended(c.id, d, today3)) continue;
         const end = slotFor(c.id, d)?.end || "";
-        const late = d < today3 || end && addHours(end, 2) <= nowHM();
+        const late = Date.now() > recordDue(d).getTime();
         add("record", late ? "over" : "soon", d, { date: d, cls: c, text: `${mdw(d)}${s ? "（草稿）" : "（還沒寫）"}`, href });
         continue;
       }
@@ -14977,7 +14982,7 @@ ${lines.join("\n")}`;
     let meta;
     if (st9.key === "unsent" || st9.key === "draft") {
       meta = `<div class="jcard-meta">有排課（${kids ? `${kids} 位孩子` : "尚未建立孩子名單"}），還沒送出課後紀錄。
-      ${st9.key === "draft" ? `<span class="chip warn">草稿 ${esc((x.session.updatedAt || "").slice(11, 16))}</span>` : ""}${lateUnsent(x.cls.id, x.date, x.session, x.slot) ? `<span class="chip critical">下課超過 ${LATE_HOURS} 小時還沒送出</span>` : ""}
+      ${st9.key === "draft" ? `<span class="chip warn">草稿 ${esc((x.session.updatedAt || "").slice(11, 16))}</span>` : ""}${lateUnsent(x.cls.id, x.date, x.session, x.slot) ? `<span class="chip critical">超過${DUE_LABEL}還沒送出</span>` : ""}
       <a href="#/record?class=${x.cls.id}&date=${x.date}" onclick="event.stopPropagation()">${isSupervisor2() ? "查看" : "前往填寫"} ›</a></div>`;
     } else {
       const early = isSupervisor2() && !classEnded(x.cls.id, x.date, x.session);
