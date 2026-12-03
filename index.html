@@ -9167,6 +9167,8 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     LS.del(oldDraft(kind, cid, date));
   }
   var REMOVED_FEATURES = ["gathering", "ai"];      // 這一版拿掉的功能：選單、待辦、提醒都不出現；舊資料保留
+  var goLive = () => S.settings?.goLiveDate || "";      // 東華修改7：正式開始日期，之前的課不提醒、不算未交
+  var beforeLive = (d) => !!goLive() && !!d && d < goLive();
   var featureOn = (id) => REMOVED_FEATURES.includes(id) ? false : id === "ai" ? S.settings?.aiEnabled === true : !(S.settings?.featuresOff || []).includes(id);
   function isSupervisor2() {
     return !S.who || S.who.role !== "teacher";
@@ -13086,6 +13088,7 @@ ${lines.join("\n")}`;
   };
   var clsCmp = (a, b) => hlRank(a.site) - hlRank(b.site) || String(a.site || "").localeCompare(String(b.site || ""), "zh-Hant") || clsNameKey(a.name).localeCompare(clsNameKey(b.name), "zh-Hant");
   function flowNeeded(c, d) {
+    if (beforeLive(d)) return false;
     const sb = subOf(c.id, d);
     const t = get("teachers", sb?.teacherId || c.teacherId);
     return !!t && t.flowRequired === "V";
@@ -13114,6 +13117,7 @@ ${lines.join("\n")}`;
       if (c && c.semesterId === S.semester) days0.push([c, r.date]);
     }
     for (const [c, d] of days0) {
+      if (beforeLive(d)) continue;
       if (closedFor(c.id, d) && !makeupOf(c.id, d)) continue;
       const ros = roster(c.id);
       if (ros.length && ros.every((k) => kidOff(k.id, d) || joinedAfter(c.id, k.id, d))) continue;
@@ -13469,6 +13473,7 @@ ${lines.join("\n")}`;
       const missing = [];
       for (const c of classes().filter((c2) => sup || mine.has(c2.id))) {
         for (const d of expectedDates(c.id, addDays2(today3, -7), addDays2(today3, -1))) {
+          if (beforeLive(d)) continue;
           const s = sessionFor(c.id, d);
           if (!s || s.submit !== "已送出") missing.push({ c, d, s });
         }
@@ -13576,6 +13581,7 @@ ${lines.join("\n")}`;
     for (const c of classes()) {
       const t = map.get(c.teacherId) || { name: teacherOfClass(c), exp: 0, sent: 0 };
       for (const d of expectedDates(c.id, addDays2(today3, -7), today3)) {
+        if (beforeLive(d)) continue;
         t.exp++;
         if (sessionFor(c.id, d)?.submit === "已送出") t.sent++;
       }
@@ -19187,6 +19193,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       kids += rosterIds(c.id).length;
       for (const s of slotsOf(c.id)) hours += Math.max(0, (minutes(s.end) - minutes(s.start)) / 60);
       for (const d of expectedDates(c.id, "0000-01-01", today3)) {
+        if (beforeLive(d)) continue;
         exp++;
         const s = sessionFor(c.id, d);
         if (s?.submit === "已送出") {
@@ -19456,6 +19463,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         <div class="card"><div class="card-head"><h3>基本設定</h3><span class="sub">${sup ? "存在 基本資料.json" : "由督導設定"}</span></div><div class="card-body stack">
           <label class="field"><span>機構名稱（分校全名，會印在點名表、訪視單、考卷需求表的抬頭）</span><input class="input" id="set-org" value="${esc(S.settings.orgName || "")}" placeholder="例：永齡希望小學雲科大分校" ${dis}></label>
           <label class="field"><span>目前學期（大家開啟時預設的學期）</span><select class="select" id="set-sem" ${dis}>${sems.map((s) => `<option value="${esc(s.id)}" ${s.id === S.settings.currentSemester ? "selected" : ""}>${esc(s.id)}　${esc(s.name)}</option>`).join("")}</select></label>
+          <label class="field"><span>正式開始日期（這天以前的課，不提醒教學流程與課後紀錄、也不算未交；空白＝不限制）</span><input type="date" class="input" id="set-live" value="${esc(S.settings.goLiveDate || "")}" ${dis}></label>
           ${sup ? `<div class="row wrap" style="gap:8px"><button class="btn primary" id="set-save">${icon("save", "sm")}儲存設定</button>${S.settings.setupHidden ? `<button class="btn" id="set-steps">${icon("check", "sm")}重新顯示開站步驟</button>` : ""}</div>` : ""}</div></div>
         ${sup ? `<div class="card"><div class="card-head"><h3>開新學期</h3><span class="sub">複製班級與上課時段，可選擇一併複製孩子名單</span></div><div class="card-body stack">
           <div class="grid g2" style="gap:10px"><label class="field"><span>從哪個學期複製</span><select class="select" id="ro-from">${sems.map((s) => `<option value="${esc(s.id)}">${esc(s.id)}</option>`).join("")}</select></label>
@@ -19574,6 +19582,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         try {
           if ($("#set-org").value !== (S.settings.orgName || "")) await post("/api/settings", { key: "orgName", value: $("#set-org").value });
           if ($("#set-sem").value !== S.settings.currentSemester) await post("/api/settings", { key: "currentSemester", value: $("#set-sem").value });
+          if ($("#set-live") && $("#set-live").value !== (S.settings.goLiveDate || "")) await post("/api/settings", { key: "goLiveDate", value: $("#set-live").value });
           await sync();
           toast("設定已儲存");
         } catch (e) {
@@ -21296,6 +21305,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const kids = roster(c.id);
       if (!kids.length) continue;
       for (const d of expectedDates(c.id, first, upto)) {
+        if (beforeLive(d)) continue;
         const s = sessionFor(c.id, d);
         if (!s) {
           none.push(`${c.name}${subjectOfClass(c)} ${md2(d)}`);
