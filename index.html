@@ -16022,30 +16022,71 @@ ${lines.join("\n")}`;
       }
     });
   }
-  // 東華修改9：側邊改某一段的時間，下面各段跟著平移（各段長度不變），上一段的結束接到新的開始
+  // 東華修改9：側邊改某一段的時間，下面各段跟著平移（各段長度不變），上一段的結束接到新的開始；不能超出整堂課的上下課時間
   function normHM(v) {
     const m = String(v || "").trim().replace("：", ":").match(/^(\d{1,2}):(\d{2})$/);
     return m && +m[1] < 24 && +m[2] < 60 ? `${m[1].padStart(2, "0")}:${m[2]}` : null;
   }
-  function shiftAfter(b, delta) {
-    if (!delta) return;
+  // 先在副本上算好每一段的新時間；超出上下課時間就回傳錯誤訊息，什麼都不改
+  function planTimes(edit) {
     const main = st4.blocks.filter((x) => !isBackup2(x));
-    for (const x of main.slice(main.indexOf(b) + 1)) {
-      if (minutes(x.start) != null) x.start = t2(minutes(x.start) + delta);
-      if (minutes(x.end) != null) x.end = t2(minutes(x.end) + delta);
+    const t = new Map(main.map((x) => [x, { start: x.start, end: x.end }]));
+    const shift = (from, delta) => {
+      if (!delta) return;
+      for (const x of main.slice(from)) {
+        const v = t.get(x);
+        if (minutes(v.start) != null) v.start = t2(minutes(v.start) + delta);
+        if (minutes(v.end) != null) v.end = t2(minutes(v.end) + delta);
+      }
+    };
+    edit(main, t, shift);
+    const S0 = minutes(st4.start), E0 = minutes(st4.end);
+    const range = `${st4.start}–${st4.end}`;
+    for (const x of main) {
+      const v = t.get(x);
+      if (S0 != null && minutes(v.start) != null && minutes(v.start) < S0) return { err: `「${x.title}」會從 ${v.start} 開始，早於上課時間 ${st4.start}（這堂課 ${range}）` };
+      if (E0 != null && minutes(v.end) != null && minutes(v.end) > E0) return { err: `「${x.title}」會到 ${v.end}，超過下課時間 ${st4.end}（這堂課 ${range}）。請縮短這一段或後面的時段` };
     }
-    const last = main[main.length - 1];
-    if (last && st4.end && minutes(last.end) > minutes(st4.end)) toast(`最後一段到 ${last.end}，超過下課時間 ${st4.end}，請確認`, "warn");
+    return { t };
+  }
+  function applyTimes(t) {
+    for (const [x, v] of t) {
+      x.start = v.start;
+      x.end = v.end;
+    }
   }
   function retimeBlock(b, ns, ne) {
-    const os = b.start, oe = b.end;
-    b.start = ns;
-    b.end = ne;
-    if (isBackup2(b)) return;
-    const main = st4.blocks.filter((x) => !isBackup2(x));
-    const prev = main[main.indexOf(b) - 1];
-    if (prev && ns !== os && prev.end === os && minutes(ns) > minutes(prev.start)) prev.end = ns;
-    if (minutes(oe) != null) shiftAfter(b, minutes(ne) - minutes(oe));
+    if (isBackup2(b)) {
+      b.start = ns;
+      b.end = ne;
+      return true;
+    }
+    const r = planTimes((main, t, shift) => {
+      const i = main.indexOf(b), v = t.get(b), os = v.start, oe = v.end;
+      v.start = ns;
+      v.end = ne;
+      const prev = main[i - 1] && t.get(main[i - 1]);
+      if (prev && ns !== os && prev.end === os && minutes(ns) > minutes(prev.start)) prev.end = ns;
+      if (minutes(oe) != null) shift(i + 1, minutes(ne) - minutes(oe));
+    });
+    if (r.err) {
+      toast(r.err, "err");
+      return false;
+    }
+    applyTimes(r.t);
+    return true;
+  }
+  function insertAfter(b, bi) {
+    const nb = { id: null, title: "新區塊", start: b.end, end: t2(minutes(b.end) + 20), mode: "個別", content: "", tasks: {} };
+    st4.blocks.splice(bi + 1, 0, nb);
+    const r = planTimes((main, t, shift) => shift(main.indexOf(nb) + 1, 20));
+    if (r.err) {
+      st4.blocks.splice(bi + 1, 1);
+      toast("插入 20 分鐘會超過這堂課的下課時間，請先縮短其他時段再插入", "err");
+      return false;
+    }
+    applyTimes(r.t);
+    return true;
   }
   function editBlock(anchor, bi) {
     const b = st4.blocks[bi];
@@ -16072,16 +16113,14 @@ ${lines.join("\n")}`;
         const ns = normHM($("[data-x=start]", body).value), ne = normHM($("[data-x=end]", body).value);
         if (!ns || !ne) return toast("時間格式請用 16:00", "err");
         if (minutes(ne) <= minutes(ns)) return toast("結束時間要比開始時間晚", "err");
-        retimeBlock(b, ns, ne);
+        if (!retimeBlock(b, ns, ne)) return;
         b.title = $("[data-x=title]", body).value.trim() || b.title;
         b.mode = $(".seg button.on", body)?.dataset.v || b.mode;
         b.content = $("[data-x=content]", body).value.trim();
       } else if (x === "up" && bi > 0) [st4.blocks[bi - 1], st4.blocks[bi]] = [st4.blocks[bi], st4.blocks[bi - 1]];
       else if (x === "down" && bi < st4.blocks.length - 1) [st4.blocks[bi + 1], st4.blocks[bi]] = [st4.blocks[bi], st4.blocks[bi + 1]];
       else if (x === "insert") {
-        const nb = { id: null, title: "新區塊", start: b.end, end: t2(minutes(b.end) + 20), mode: "個別", content: "", tasks: {} };
-        st4.blocks.splice(bi + 1, 0, nb);
-        shiftAfter(nb, 20);
+        if (!insertAfter(b, bi)) return;
       }
       else if (x === "del") st4.blocks.splice(bi, 1);
       st4.blocks = withBackups(st4.blocks);
