@@ -16022,7 +16022,11 @@ ${lines.join("\n")}`;
       }
     });
   }
-  // 東華修改9：側邊改某一段的時間，下面各段跟著平移（各段長度不變），上一段的結束接到新的開始；不能超出整堂課的上下課時間
+  // 東華修改9：側邊改某一段的時間＝跟相鄰的時段借時間（下課時間固定，整堂課不會超時）
+  //   改結束 → 下一段的開始跟著移；下一段被借到不足 FLOW_MIN 分鐘，再往下一段借
+  //   改開始 → 上一段的結束跟著移；同理往上借
+  //   連第一段／最後一段都借光才擋下
+  var FLOW_MIN = 5;
   function normHM(v) {
     const m = String(v || "").trim().replace("：", ":").match(/^(\d{1,2}):(\d{2})$/);
     return m && +m[1] < 24 && +m[2] < 60 ? `${m[1].padStart(2, "0")}:${m[2]}` : null;
@@ -16030,29 +16034,57 @@ ${lines.join("\n")}`;
   // 先在副本上算好每一段的新時間；超出上下課時間就回傳錯誤訊息，什麼都不改
   function planTimes(edit) {
     const main = st4.blocks.filter((x) => !isBackup2(x));
-    const t = new Map(main.map((x) => [x, { start: x.start, end: x.end }]));
-    const shift = (from, delta) => {
-      if (!delta) return;
-      for (const x of main.slice(from)) {
-        const v = t.get(x);
-        if (minutes(v.start) != null) v.start = t2(minutes(v.start) + delta);
-        if (minutes(v.end) != null) v.end = t2(minutes(v.end) + delta);
-      }
-    };
-    edit(main, t, shift);
-    const S0 = minutes(st4.start), E0 = minutes(st4.end);
-    const range = `${st4.start}–${st4.end}`;
-    for (const x of main) {
-      const v = t.get(x);
-      if (S0 != null && minutes(v.start) != null && minutes(v.start) < S0) return { err: `「${x.title}」會從 ${v.start} 開始，早於上課時間 ${st4.start}（這堂課 ${range}）` };
-      if (E0 != null && minutes(v.end) != null && minutes(v.end) > E0) return { err: `「${x.title}」會到 ${v.end}，超過下課時間 ${st4.end}（這堂課 ${range}）。請縮短這一段或後面的時段` };
+    const t = main.map((x) => ({ b: x, s: minutes(x.start), e: minutes(x.end) }));
+    edit(main, t);
+    const S0 = minutes(st4.start), E0 = minutes(st4.end), range = `${st4.start}–${st4.end}`;
+    for (const v of t) {
+      if (S0 != null && v.s != null && v.s < S0) return { err: `時間不夠：前面的時段都已縮到 ${FLOW_MIN} 分鐘，「${v.b.title}」還是會從 ${t2(v.s)} 開始，早於上課時間 ${st4.start}（這堂課 ${range}）` };
+      if (E0 != null && v.e != null && v.e > E0) return { err: `時間不夠：後面的時段都已縮到 ${FLOW_MIN} 分鐘，「${v.b.title}」還是會到 ${t2(v.e)}，超過下課時間 ${st4.end}（這堂課 ${range}）` };
     }
     return { t };
   }
   function applyTimes(t) {
-    for (const [x, v] of t) {
-      x.start = v.start;
-      x.end = v.end;
+    for (const v of t) {
+      if (v.s != null) v.b.start = t2(v.s);
+      if (v.e != null) v.b.end = t2(v.e);
+    }
+  }
+  // 第 i 段結束改成 to：往下借（變長）或把時間還給相連的下一段（變短）
+  function borrowDown(t, i, from, to) {
+    const nx = t[i + 1];
+    if (!nx || nx.s == null) return;
+    if (to < from) {
+      if (nx.s === from) nx.s = to;
+      return;
+    }
+    let edge = to;
+    for (let j = i + 1; j < t.length; j++) {
+      const v = t[j];
+      if (v.s == null || v.s >= edge) break;
+      v.s = edge;
+      if (v.e != null && v.e - v.s < FLOW_MIN) {
+        v.e = v.s + FLOW_MIN;
+        edge = v.e;
+      } else break;
+    }
+  }
+  // 第 i 段開始改成 to：往上借（提早）或把時間還給相連的上一段（延後）
+  function borrowUp(t, i, from, to) {
+    const pv = t[i - 1];
+    if (!pv || pv.e == null) return;
+    if (to > from) {
+      if (pv.e === from) pv.e = to;
+      return;
+    }
+    let edge = to;
+    for (let j = i - 1; j >= 0; j--) {
+      const v = t[j];
+      if (v.e == null || v.e <= edge) break;
+      v.e = edge;
+      if (v.s != null && v.e - v.s < FLOW_MIN) {
+        v.s = v.e - FLOW_MIN;
+        edge = v.s;
+      } else break;
     }
   }
   function retimeBlock(b, ns, ne) {
@@ -16061,13 +16093,12 @@ ${lines.join("\n")}`;
       b.end = ne;
       return true;
     }
-    const r = planTimes((main, t, shift) => {
-      const i = main.indexOf(b), v = t.get(b), os = v.start, oe = v.end;
-      v.start = ns;
-      v.end = ne;
-      const prev = main[i - 1] && t.get(main[i - 1]);
-      if (prev && ns !== os && prev.end === os && minutes(ns) > minutes(prev.start)) prev.end = ns;
-      if (minutes(oe) != null) shift(i + 1, minutes(ne) - minutes(oe));
+    const r = planTimes((main, t) => {
+      const i = main.indexOf(b), v = t[i], os = v.s, oe = v.e;
+      v.s = minutes(ns);
+      v.e = minutes(ne);
+      if (os != null && v.s !== os) borrowUp(t, i, os, v.s);
+      if (oe != null && v.e !== oe) borrowDown(t, i, oe, v.e);
     });
     if (r.err) {
       toast(r.err, "err");
@@ -16079,10 +16110,13 @@ ${lines.join("\n")}`;
   function insertAfter(b, bi) {
     const nb = { id: null, title: "新區塊", start: b.end, end: t2(minutes(b.end) + 20), mode: "個別", content: "", tasks: {} };
     st4.blocks.splice(bi + 1, 0, nb);
-    const r = planTimes((main, t, shift) => shift(main.indexOf(nb) + 1, 20));
+    const r = planTimes((main, t) => {
+      const i = main.indexOf(nb);
+      borrowDown(t, i, t[i].s, t[i].e);
+    });
     if (r.err) {
       st4.blocks.splice(bi + 1, 1);
-      toast("插入 20 分鐘會超過這堂課的下課時間，請先縮短其他時段再插入", "err");
+      toast(`插入 20 分鐘的時間不夠：後面的時段都縮到 ${FLOW_MIN} 分鐘還是會超過下課時間 ${st4.end}，請先縮短其他時段`, "err");
       return false;
     }
     applyTimes(r.t);
