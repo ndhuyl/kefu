@@ -3585,7 +3585,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
           },
           {
             "key": "text",
-            "label": "專員留言",
+            "label": "社工留言",
             "kind": "longtext"
           },
           {
@@ -5979,7 +5979,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   var ALL_TABLES = [...BASE_TABLES, ...TX_TABLES, ...SOCIAL_TABLES];
   var BASE_FILE = "基本資料.json";
   var SUP_FILE = "督導.json";
-  var SW_FILE = "專員紀錄.json";
+  var SW_FILE = "社工紀錄.json";
   var TEACHER_DIR = "老師";
   var BACKUP_DIR = "備份";
   var BACKUP_DAYS = 30;
@@ -8803,7 +8803,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     },
     {
       key: "social",
-      sheet: "專員選項",
+      sheet: "社工選項",
       what: "特殊事件與個案工作的選項（「自傷風險」會在追蹤清單置頂，建議保留這個名稱）",
       head: ["類別", "選項"],
       rows: () => Object.entries(SOCIAL_OPTS).flatMap(([k, l]) => l.map((x) => [SOC[k], x])),
@@ -19513,7 +19513,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const today3 = todayISO();
       const list3 = [...S.data.teachers].sort((a2, b) => (a2.status === "離職") - (b.status === "離職") || (a2.role === "課輔老師" ? 0 : 1) - (b.role === "課輔老師" ? 0 : 1) || byName(a2, b));
       ctx.title("老師名冊", `${list3.filter((t) => t.status !== "離職").length} 位在職・送出率＝本學期至今已送出課後紀錄 ÷ 應上課堂數`);
-      const a = ctx.actions(isSupervisor2() ? `${isScoped2() ? "" : `<button class="btn" id="t-import" title="Excel：姓名、Email、角色（課輔老師／專員／督導）">${icon("upload", "sm")}匯入帳號清單</button>`}
+      const a = ctx.actions(isSupervisor2() ? `${isScoped2() ? "" : `<button class="btn" id="t-import" title="Excel：姓名、Email、角色（課輔老師／社工／督導；專員請填「社工」）">${icon("upload", "sm")}匯入帳號清單</button>`}
       <button class="btn primary" id="t-new">${icon("plus", "sm")}新增老師</button>` : "");
       a.querySelector("#t-new")?.addEventListener("click", () => openRecordDrawer("teachers", null, { defaults: { role: "課輔老師", status: "在職" } }));
       a.querySelector("#t-import")?.addEventListener("click", () => importAccountsFlow());
@@ -19796,7 +19796,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         const sites2 = allSites();
         return `<div class="card mt16"><div class="card-head"><h3>專員負責範圍</h3><span class="sub">替每位專員勾選負責的學校；同一間學校有國數班和英數班時，分成「○○英數」「○○國數」兩項。都沒有勾＝看得到全部</span><span class="sp"></span>
           ${sws.length ? `<button class="btn sm primary" id="scope-save">${icon("save", "sm")}儲存負責範圍</button>` : ""}</div>
-          <div class="card-body">${!sws.length ? '<div class="small muted">老師名冊上還沒有角色是「專員」的人。</div>' : !sites2.length ? '<div class="small muted">還沒有班級，請先匯入編班報表。</div>' : sws.map((t) => {
+          <div class="card-body">${!sws.length ? '<div class="small muted">老師名冊上還沒有角色是「社工」（專員）的人。</div>' : !sites2.length ? '<div class="small muted">還沒有班級，請先匯入編班報表。</div>' : sws.map((t) => {
             const mine = new Set(String(t.scopeSites || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean));
             const mineC = new Set(String(t.scopeClasses || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean));
             const bySite = new Map();
