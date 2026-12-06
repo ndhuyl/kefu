@@ -884,6 +884,18 @@ table.vfp.vfp-head th { width: auto; } table.vfp.vfp-head td { min-width: 18mm; 
 .g-letter-moment { margin-top: 4px; }
 .g-letter-note { margin-top: 20px; padding: 12px 16px; border: 1px dashed #bbb; border-radius: 10px; break-inside: avoid; }
 
+
+/* 東華修改13：手機版小視窗改成從下方滑出的面板；避免 iPhone 自動放大表格文字 */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.pop-backdrop { position: fixed; inset: 0; background: rgba(28, 22, 16, .38); z-index: 69; }
+@media (max-width: 640px) {
+  .popover.sheet { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100% !important; max-width: 100%; max-height: 82vh;
+    border-radius: 18px 18px 0 0; border-bottom: 0; padding: 22px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0,0,0,.2); }
+  .popover.sheet::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: -10px auto 14px; }
+  .flow th.time, .flow td.time { width: 104px; min-width: 104px; }
+  .flow td.time b { font-size: 12.5px; }
+  .flow td.time span { font-size: 11px; }
+}
 </style>
   <script>
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -7584,17 +7596,28 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     const p = h(`<div class="popover" style="width:min(${width}px, calc(100vw - 20px))"></div>`);   // 東華修改12：手機上小視窗不超出螢幕
     if (typeof content === "string") p.innerHTML = content;
     else p.appendChild(content);
+    const sheet = innerWidth <= 640;      // 東華修改13：手機上改成下方面板＋半透明底
+    const back = sheet ? h('<div class="pop-backdrop"></div>') : null;
+    if (back) document.body.appendChild(back);
     document.body.appendChild(p);
-    const r = anchor.getBoundingClientRect();
-    const pr = p.getBoundingClientRect();
-    let left = Math.min(r.left, innerWidth - pr.width - 10);
-    let top2 = r.bottom + 6;
-    if (top2 + pr.height > innerHeight - 10) top2 = Math.max(10, r.top - pr.height - 6);
-    if (top2 + pr.height > innerHeight - 10) top2 = Math.max(10, innerHeight - pr.height - 10);
-    p.style.left = Math.max(10, left) + "px";
-    p.style.top = top2 + "px";
+    const prevOverflow = document.body.style.overflow;
+    if (sheet) {
+      p.classList.add("sheet");
+      document.body.style.overflow = "hidden";
+    } else {
+      const r = anchor.getBoundingClientRect();
+      const pr = p.getBoundingClientRect();
+      let left = Math.min(r.left, innerWidth - pr.width - 10);
+      let top2 = r.bottom + 6;
+      if (top2 + pr.height > innerHeight - 10) top2 = Math.max(10, r.top - pr.height - 6);
+      if (top2 + pr.height > innerHeight - 10) top2 = Math.max(10, innerHeight - pr.height - 10);
+      p.style.left = Math.max(10, left) + "px";
+      p.style.top = top2 + "px";
+    }
     const close = () => {
       p.remove();
+      back?.remove();
+      if (sheet) document.body.style.overflow = prevOverflow;
       document.removeEventListener("mousedown", outside, true);
       document.removeEventListener("keydown", key);
       onClose?.();
