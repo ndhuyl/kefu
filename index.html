@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0510">
+  <meta name="app-build" content="20261207-0520">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -22850,11 +22850,12 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       // 東華修改14：自動檢查網站新版本（加到主畫面的 App 也適用）
       const mine = document.querySelector('meta[name="app-build"]')?.content || "";
       if (!mine || !/^https?:/.test(location.protocol)) return;
-      let shown = false, busy = false, hiddenAt = 0;
+      let shown = false, busy = false, hiddenAt = 0, lastCheck = 0;
       const dirty = () => { try { return !!current.mod?.isDirty?.(); } catch { return false; } };
       const go = (b) => { location.replace(location.pathname + "?v=" + encodeURIComponent(b) + location.hash); };
       async function latest() {
-        const r = await fetch(location.pathname + "?vc=" + Date.now(), { cache: "no-store" });
+        lastCheck = Date.now();
+        const r = await fetch(location.pathname + "?vc=" + Date.now(), { cache: "no-store", headers: { Range: "bytes=0-4095" } });
         if (!r.ok) return "";
         const t = await r.text();
         return (t.match(/<meta name="app-build" content="([^"]+)"/) || [])[1] || "";
@@ -22882,6 +22883,9 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       }
       setTimeout(() => check(false), 15e3);
       setInterval(() => check(false), 5 * 6e4);
+      addEventListener("hashchange", () => {      // 東華修改24：換頁（含「上一頁」）時順便檢查，有新版且沒有未存內容就直接換新版
+        if (Date.now() - lastCheck > 20e3) setTimeout(() => check(true), 300);
+      });
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") hiddenAt = Date.now();
         else check(hiddenAt && Date.now() - hiddenAt > 6e4);
