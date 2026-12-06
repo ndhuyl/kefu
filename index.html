@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0400">
+  <meta name="app-build" content="20261207-0410">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -933,7 +933,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .yl-viewbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--surface-2, #f1efea); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; margin-bottom: 12px; font-size: 14px; }
 .yl-viewbar span { flex: 1; min-width: 160px; }
 .yl-viewbar.edit { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
-.yl-view input, .yl-view select, .yl-view textarea, .yl-view button { pointer-events: none; }
+.yl-view select, .yl-view button { pointer-events: none; }
+.yl-view textarea, .yl-view input { background: var(--surface-2, #f6f4ef); }
+.yl-view textarea { resize: none; overflow: auto; }
+.yl-bottools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 8px; }
+.yl-viewbar .btn { white-space: nowrap; }
 .yl-view .sticky-foot { display: none; }
 .yl-view .yl-viewbar button { pointer-events: auto; }
 .yl-editlog { margin: 0 0 8px; text-align: right; }
@@ -22271,9 +22275,26 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const s = viewSession();
     return s && s.staffEditBy ? `<div class="yl-editlog small muted">${icon("edit", "sm")} ${esc(s.staffEditBy)} ${esc(String(s.staffEditAt || "").slice(5, 16).replace("-", "/"))} 修改過${s.staffEditWhat ? `（${esc(s.staffEditWhat)}）` : ""}</div>` : "";
   }
+  var ylObs = null;
+  function lockFields(el) {
+    el.querySelectorAll('textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])').forEach((x) => {
+      if (!x.readOnly) x.readOnly = true;
+      if (x.tagName === "TEXTAREA" && !x.dataset.ylGrow) {
+        x.dataset.ylGrow = "1";
+        requestAnimationFrame(() => { x.style.height = "auto"; x.style.height = x.scrollHeight + 4 + "px"; });
+      }
+    });
+  }
+  function viewTools(cid, d) {
+    const q = new URLSearchParams((location.hash.split("?")[1] || ""));
+    const c = q.get("class"), dt = q.get("date");
+    if (!c || !dt || !isSocial2()) return "";
+    return `<a class="btn sm" href="#/visits/new?class=${esc(c)}&date=${esc(dt)}">${icon("eye", "sm")}寫巡堂紀錄</a>`;
+  }
   function viewGuard(route) {
     const el = $("#content");
     if (!el) return;
+    if (ylObs) { ylObs.disconnect(); ylObs = null; }
     el.classList.remove("yl-view");
     window.__ylEdit = null;
     if (ylUnlock && ylUnlock !== viewKey(route)) ylUnlock = "";
@@ -22285,10 +22306,12 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     if (!VIEW_PAGES[route.id]) return;
     bot.innerHTML = editNote();
     if (!S.who || S.who.role === "teacher") return;
+    const tools = viewTools();
+    if (tools) bot.insertAdjacentHTML("beforeend", `<div class="yl-bottools no-print"><span class="small muted">看完了？</span>${tools}</div>`);
     const key = viewKey(route);
     const unlocked = ylUnlock === key;
     const bar = h(unlocked ? `<div class="yl-viewbar edit no-print">${icon("edit", "sm")}<span><b>正在修改老師的${VIEW_PAGES[route.id]}</b>　存檔後會留下你的名字與時間，老師也看得到</span><button class="btn sm" data-yl-lock>改回檢視</button></div>`
-      : `<div class="yl-viewbar no-print">${icon("eye", "sm")}<span><b>檢視模式</b>・只能看，不會改到老師的紀錄</span><button class="btn sm" data-yl-unlock>我要修改</button></div>`);
+      : `<div class="yl-viewbar no-print">${icon("eye", "sm")}<span><b>檢視模式</b>・只能看，不會改到老師的紀錄</span>${viewTools()}<button class="btn sm" data-yl-unlock>我要修改</button></div>`);
     top.appendChild(bar);
     if (unlocked) {
       window.__ylEdit = { what: VIEW_PAGES[route.id] };
@@ -22296,6 +22319,9 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       return;
     }
     el.classList.add("yl-view");
+    lockFields(el);
+    ylObs = new MutationObserver(() => lockFields(el));
+    ylObs.observe(el, { childList: true, subtree: true });
     bar.querySelector("[data-yl-unlock]").onclick = async () => {
       if (!await confirmBox(`確定要修改這堂課老師的${VIEW_PAGES[route.id]}嗎？存檔後會留下你的名字與修改時間，老師也看得到。`, { okText: "我要修改" })) return;
       ylUnlock = key;
@@ -22307,6 +22333,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const el = document.getElementById("content");
       if (!el || !el.classList.contains("yl-view") || !el.contains(e.target)) return;
       if (e.target.closest(".yl-viewbar, a[href]")) return;
+      if (e.target.readOnly && ["focusin", "click", "keydown"].includes(e.type)) return;
       if (e.type === "focusin") { if (e.target.matches("input, textarea, select, [contenteditable]")) e.target.blur(); return; }
       if (e.type === "keydown" && !e.target.matches("input, textarea, select, [contenteditable]")) return;
       e.preventDefault();
