@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0410">
+  <meta name="app-build" content="20261207-0420">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -936,14 +936,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .yl-view select, .yl-view button { pointer-events: none; }
 .yl-view textarea, .yl-view input { background: var(--surface-2, #f6f4ef); }
 .yl-view textarea { resize: none; overflow: auto; }
-.yl-bottools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 8px; }
+.yl-after { margin: 4px 0 8px; }
+.yl-after-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (max-width: 640px) {
+  .yl-after-acts { display: grid; grid-template-columns: 1fr 1fr; }
+  .yl-after-acts > a.btn { grid-column: 1 / -1; justify-content: center; }
+  .yl-after-acts > .sp { display: none; }
+  .yl-after-acts > button.btn { justify-content: center; }
+}
 .yl-viewbar .btn { white-space: nowrap; }
 .yl-view .sticky-foot { display: none; }
 .yl-view .yl-viewbar button { pointer-events: auto; }
 .yl-editlog { margin: 0 0 8px; text-align: right; }
 .yl-slot { padding: 0 28px; max-width: 1480px; }
 #yl-top:not(:empty) { padding-top: 16px; margin-bottom: -8px; }
-#yl-bot:not(:empty) { margin-top: -40px; padding-bottom: 28px; }
+#yl-bot:not(:empty) { margin-top: -40px; padding-bottom: 80px; }
 @media (max-width: 640px) { .yl-slot { padding: 0 16px; } }
 .ver-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); z-index: 90; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 11px 20px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); white-space: nowrap; cursor: pointer; }
 @media print { .ver-banner { display: none !important; } }
@@ -22291,6 +22298,39 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     if (!c || !dt || !isSocial2()) return "";
     return `<a class="btn sm" href="#/visits/new?class=${esc(c)}&date=${esc(dt)}">${icon("eye", "sm")}寫巡堂紀錄</a>`;
   }
+  // 東華修改22c：專員／督導看完日誌後的下一步：專員回饋、標記已看過、寫巡堂紀錄（不必退回日誌總覽）
+  function afterPanel(route) {
+    const s = viewSession();
+    const tools = viewTools();
+    const wrap = h(`<div class="yl-after card no-print"><div class="card-body"></div></div>`);
+    const body = wrap.querySelector(".card-body");
+    const sent = s && s.submit === "已送出";
+    const fbLine = () => s && s.feedbackStatus && s.feedbackStatus !== "待回饋" ? `<span class="small muted">${esc(s.feedbackStatus)}${s.feedbackBy ? `：${esc(s.feedbackBy)} ${esc(s.feedbackAt || "")}` : ""}</span>` : "";
+    if (route.id === "record" && sent) {
+      body.innerHTML = `<div class="section-title">${icon("message", "sm")}看完了？給老師專員回饋</div>
+        <textarea class="textarea" id="yl-fb" rows="3" placeholder="給老師的回饋（可留空，只標記已看過）">${esc(s.feedback || "")}</textarea>
+        <div class="yl-after-acts mt8">${tools}<span class="sp"></span><button class="btn sm" data-yl-fb="已看過">${icon("eye", "sm")}標記已看過</button><button class="btn sm primary" data-yl-fb="已回饋">${icon("send", "sm")}送出回饋</button></div>
+        <div class="mt4" id="yl-fbst">${fbLine()}</div>`;
+      body.querySelectorAll("[data-yl-fb]").forEach((b) => b.onclick = async () => {
+        const text = $("#yl-fb", body).value || "";
+        const status2 = b.dataset.ylFb === "已回饋" && !text.trim() ? "已看過" : b.dataset.ylFb;
+        b.disabled = true;
+        try {
+          await mutate("/api/session/feedback", { sessionId: s.id, feedback: text, status: status2 }, status2 === "已回饋" ? "已送出回饋" : "已標記看過");
+          $("#yl-fbst", body).innerHTML = `<span class="small muted">${esc(status2)}：${esc(S.who?.name || "")}（剛剛）</span>`;
+        } catch {
+        } finally {
+          b.disabled = false;
+        }
+      });
+    } else if (route.id === "record" && s) {
+      body.innerHTML = `<div class="row wrap"><span class="small muted">老師還沒送出這堂日誌，送出後才能回饋。</span><span class="sp"></span>${tools}</div>`;
+    } else {
+      if (!tools) return document.createDocumentFragment();
+      body.innerHTML = `<div class="row wrap"><span class="small muted">看完了？</span><span class="sp"></span>${tools}</div>`;
+    }
+    return wrap;
+  }
   function viewGuard(route) {
     const el = $("#content");
     if (!el) return;
@@ -22304,10 +22344,9 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     top.innerHTML = "";
     bot.innerHTML = "";
     if (!VIEW_PAGES[route.id]) return;
-    bot.innerHTML = editNote();
+    bot.innerHTML = `<div id="yl-elog">${editNote()}</div>`;
     if (!S.who || S.who.role === "teacher") return;
-    const tools = viewTools();
-    if (tools) bot.insertAdjacentHTML("beforeend", `<div class="yl-bottools no-print"><span class="small muted">看完了？</span>${tools}</div>`);
+    bot.appendChild(afterPanel(route));
     const key = viewKey(route);
     const unlocked = ylUnlock === key;
     const bar = h(unlocked ? `<div class="yl-viewbar edit no-print">${icon("edit", "sm")}<span><b>正在修改老師的${VIEW_PAGES[route.id]}</b>　存檔後會留下你的名字與時間，老師也看得到</span><button class="btn sm" data-yl-lock>改回檢視</button></div>`
@@ -22342,7 +22381,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     ["click", "change", "input", "keydown", "focusin", "dblclick"].forEach((t) => document.addEventListener(t, block, true));
   }
   function onDataChanged() {
-    try { const yb = $("#yl-bot"); if (yb && VIEW_PAGES[current.id]) yb.innerHTML = editNote(); } catch {}
+    try { const yb = $("#yl-elog"); if (yb && VIEW_PAGES[current.id]) yb.innerHTML = editNote(); } catch {}
     if (S.meta) S.meta.ai = { enabled: aiOn() };
     if (!S.semester && (S.data.semesters || []).length) {
       const ids = S.data.semesters.map((s) => s.id).sort();
