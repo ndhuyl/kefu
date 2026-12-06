@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0215">
+  <meta name="app-build" content="20261207-0300">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -672,7 +672,7 @@ table.flow { border-collapse: collapse; width: 100%; min-width: 760px; table-lay
 .ts-preview { zoom: .55; display: flex; flex-direction: column; gap: 8mm; }
 .ts-preview .ts-page { margin: 0 auto; box-shadow: 0 1px 8px rgba(0,0,0,.25); }
 
-/* ───────── 社工專區 ───────── */
+/* ───────── 專員專區 ───────── */
 .kp-sel { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .kp-chip { display: inline-flex; align-items: center; gap: 4px; height: 30px; font-size: 13.5px; }
 .kp-chip small { color: var(--muted); font-weight: 400; }
@@ -920,6 +920,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .fm-grp-in { position: sticky; left: 12px; display: inline-block; max-width: calc(100vw - 72px); white-space: normal; }
 .fm-red { color: var(--critical, #c0392b); }
 .chip.fm-exempt { background: transparent; border: 1px dashed var(--line); color: var(--muted, #9a9189); font-size: 11px; padding: 1px 7px; }
+.fm-wrap { max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); overflow: auto; }
+.tbl.fm thead th { position: sticky; top: 0; z-index: 3; background: var(--surface-2, #f6f4ef); }
+.tbl.fm tbody tr:not(.fm-grp) > td:first-child, .tbl.fm thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface); box-shadow: 1px 0 0 var(--line-2); }
+.tbl.fm thead th:first-child { z-index: 4; background: var(--surface-2, #f6f4ef); }
+@media (max-width: 640px) {
+  .fm-wrap { max-height: calc(100vh - 200px); max-height: calc(100dvh - 200px); }
+  .tbl.fm tbody tr:not(.fm-grp) > td:first-child { white-space: normal; min-width: 96px; max-width: 110px; }
+}
+.jgrp { background: var(--accent-soft); color: var(--ink); border-radius: var(--radius); padding: 10px 14px; margin: 14px 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.jgrp.other { background: var(--surface-2, #f3f1ec); cursor: pointer; }
 .ver-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); z-index: 90; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 11px 20px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); white-space: nowrap; cursor: pointer; }
 @media print { .ver-banner { display: none !important; } }
 </style>
@@ -2857,7 +2867,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "global",
         "group": "social",
-        "note": "教學訪視／指導員訪視（只有社工／督導看得到）",
+        "note": "教學訪視／指導員訪視（只有專員／督導看得到）",
         "cols": [
           {
             "key": "id",
@@ -3101,7 +3111,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "global",
         "group": "social",
-        "note": "個案工作紀錄（只有社工／督導看得到）",
+        "note": "個案工作紀錄（只有專員／督導看得到）",
         "cols": [
           {
             "key": "id",
@@ -3206,7 +3216,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "global",
         "group": "social",
-        "note": "特殊事件紀錄（只有社工／督導看得到）",
+        "note": "特殊事件紀錄（只有專員／督導看得到）",
         "cols": [
           {
             "key": "id",
@@ -3333,7 +3343,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "global",
         "group": "social",
-        "note": "孩子結案（日期、永齡結案原因代碼 A-1～C-3）；登記後孩子狀態改為結案、離開本學期的班；只有社工／督導看得到。id：EX-學期-孩子ID",
+        "note": "孩子結案（日期、永齡結案原因代碼 A-1～C-3）；登記後孩子狀態改為結案、離開本學期的班；只有專員／督導看得到。id：EX-學期-孩子ID",
         "cols": [
           {
             "key": "id",
@@ -3499,7 +3509,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "global",
         "group": "record",
-        "note": "id：RF-老師ID~M-年月（老師每月的問卷，存在老師自己的檔）、RF-老師ID~L-學期（學期末社工留言）",
+        "note": "id：RF-老師ID~M-年月（老師每月的問卷，存在老師自己的檔）、RF-老師ID~L-學期（學期末專員留言）",
         "cols": [
           {
             "key": "id",
@@ -3575,7 +3585,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
           },
           {
             "key": "text",
-            "label": "社工留言",
+            "label": "專員留言",
             "kind": "longtext"
           },
           {
@@ -3669,7 +3679,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "semester",
         "group": "record",
-        "note": "社工排的英語檢測（卷名、日期）與老師登錄的階數、版本、各大題錯誤題數；id：EN-班級~孩子~序號",
+        "note": "專員排的英語檢測（卷名、日期）與老師登錄的階數、版本、各大題錯誤題數；id：EN-班級~孩子~序號",
         "cols": [
           {
             "key": "id",
@@ -3764,7 +3774,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "semester",
         "group": "record",
-        "note": "社工排的國語評量（冊別、課次／單元、日期）與老師登錄的結果；id：ZH-班級~孩子~序號",
+        "note": "專員排的國語評量（冊別、課次／單元、日期）與老師登錄的結果；id：ZH-班級~孩子~序號",
         "cols": [
           {
             "key": "id",
@@ -3861,7 +3871,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "semester",
         "group": "record",
-        "note": "社工安排的指導員訪視（取代訪視時程表）；id：VP-班級~序號",
+        "note": "專員安排的指導員訪視（取代訪視時程表）；id：VP-班級~序號",
         "cols": [
           {
             "key": "id",
@@ -4034,7 +4044,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "semester",
         "group": "master",
-        "note": "社工安排的代課：一天一筆；代課老師只看得到這一天的這個班；id：SUB-班級-日期",
+        "note": "專員安排的代課：一天一筆；代課老師只看得到這一天的這個班；id：SUB-班級-日期",
         "cols": [
           {
             "key": "id",
@@ -4858,8 +4868,8 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
       "有病"
     ],
     "suggestions": {
-      "attendance_rate": "與家長聯繫了解缺席原因，確認接送與健康狀況，必要時由社工關懷",
-      "recent_absent": "近期缺席增加，請老師或社工主動關心家庭狀況",
+      "attendance_rate": "與家長聯繫了解缺席原因，確認接送與健康狀況，必要時由專員關懷",
+      "recent_absent": "近期缺席增加，請老師或專員主動關心家庭狀況",
       "absent_streak": "連續未到課，建議本週內電話聯繫家長確認",
       "no_record": "確認孩子近期是否到班，並提醒老師補登出席",
       "score_low": "安排個別補強：降低任務難度、拆成小步驟並即時回饋",
@@ -4870,9 +4880,9 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
       "progress_stagnant": "進度停滯：檢視教材是否過難，可先回到前一單元複習",
       "incident_high": "有高嚴重度事件，請督導確認處理情形與後續追蹤",
       "incident": "持續追蹤事件後續，必要時與家長或學校聯繫",
-      "urgent": "紀錄出現需立即關注的字詞，請督導／社工當天了解並依通報流程處理",
+      "urgent": "紀錄出現需立即關注的字詞，請督導／專員當天了解並依通報流程處理",
       "note_專注力": "座位安排靠近老師、任務分段並給予明確時間",
-      "note_情緒": "留意情緒變化，必要時轉介社工或學校輔導室",
+      "note_情緒": "留意情緒變化，必要時轉介專員或學校輔導室",
       "note_人際互動": "觀察同儕互動，事件發生時立即處理並說明規範",
       "note_學習理解": "針對卡住的概念用具體操作或圖像重新說明",
       "note_作業": "與家長溝通作業狀況，課輔時段優先完成家課",
@@ -5969,7 +5979,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   var ALL_TABLES = [...BASE_TABLES, ...TX_TABLES, ...SOCIAL_TABLES];
   var BASE_FILE = "基本資料.json";
   var SUP_FILE = "督導.json";
-  var SW_FILE = "社工紀錄.json";
+  var SW_FILE = "專員紀錄.json";
   var TEACHER_DIR = "老師";
   var BACKUP_DIR = "備份";
   var BACKUP_DAYS = 30;
@@ -6265,11 +6275,11 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
   function targetPath(table) {
     if (SOCIAL_TABLES.includes(table)) {
-      if (!isSocial()) throw new DbError("訪視、個案與特殊事件只有社工／督導可以填寫");
+      if (!isSocial()) throw new DbError("訪視、個案與特殊事件只有專員／督導可以填寫");
       return SW_FILE;
     }
     if (BASE_TABLES.includes(table)) {
-      if (!isSupervisor()) throw new DbError("基本資料只有社工／督導可以修改（請通知督導）");
+      if (!isSupervisor()) throw new DbError("基本資料只有專員／督導可以修改（請通知督導）");
       return BASE_FILE;
     }
     return myFile();
@@ -6299,7 +6309,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     const byPath = /* @__PURE__ */ new Map();
     for (const op of ops) {
       const p = op.settings || op.rules ? BASE_FILE : targetPath(op.table);
-      if ((op.settings || op.rules) && !isSupervisor()) throw new DbError("設定只有社工／督導可以修改");
+      if ((op.settings || op.rules) && !isSupervisor()) throw new DbError("設定只有專員／督導可以修改");
       if (!byPath.has(p)) byPath.set(p, []);
       byPath.get(p).push(op);
     }
@@ -6395,7 +6405,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     if (!t.idPrefix) throw new DbError(`「${t.sheet}」的 ID 需要手動輸入`);
     let mx = 0;
     for (const id of [...DB.T[table].keys(), ...taken]) if (id.startsWith(t.idPrefix) && /^\d+$/.test(id.slice(t.idPrefix.length))) mx = Math.max(mx, +id.slice(t.idPrefix.length));
-    mx = Math.max(mx, Number(DB.settings?.idFloor?.[table]) || 0);      // 只看得到部分資料時（有範圍的社工），雲端告訴我們目前最大的編號
+    mx = Math.max(mx, Number(DB.settings?.idFloor?.[table]) || 0);      // 只看得到部分資料時（有範圍的專員），雲端告訴我們目前最大的編號
     return `${t.idPrefix}${String(mx + 1).padStart(t.idWidth || 3, "0")}`;
   }
   function prepare(table, row, taken) {
@@ -6579,7 +6589,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { session: getRow("sessions", id), version: DB.version };
   }
   async function importSessions(list3, user) {
-    if (!isSupervisor()) throw new DbError("只有社工／督導可以匯入舊紀錄");
+    if (!isSupervisor()) throw new DbError("只有專員／督導可以匯入舊紀錄");
     const stamp = nowStr(), ops = [], ids = [];
     for (const p of list3 || []) {
       const r = sessionOps({ ...p, parts: ["flow", "record"], submit: true, replaceRecords: true }, stamp);
@@ -6593,7 +6603,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { saved: ids.length, ids, version: DB.version };
   }
   async function importSel(list3, user) {
-    if (!isSupervisor()) throw new DbError("只有社工／督導可以匯入 SEL 紀錄");
+    if (!isSupervisor()) throw new DbError("只有專員／督導可以匯入 SEL 紀錄");
     const stamp = nowStr(), ops = [];
     const KEYS = ["selActivity", "selContent", "selTime", "selResponse", "selWhy", "selRecord", "selQuestion"];
     const FB = ["feedback", "feedbackStatus", "feedbackBy", "feedbackAt", "feedbackVersion", "feedbackHistory"];
@@ -6627,7 +6637,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { saved: ops.filter((o) => o.table === "sessions").length, version: DB.version };
   }
   async function importAttendance(list3, overwrite, user) {
-    if (!isSupervisor()) throw new DbError("只有社工／督導可以匯入點名表");
+    if (!isSupervisor()) throw new DbError("只有專員／督導可以匯入點名表");
     const stamp = nowStr(), ops = [];
     const KEYS = ["attendance", "homework", "taskDone", "undone", "learning", "learningTags", "behavior", "behaviorTags", "progress", "score", "note", "polished", "summary", "tags"];
     let added = 0, changed = 0, kept = 0, sessions = 0;
@@ -6669,7 +6679,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return WD7[(new Date(y, m - 1, dd).getDay() + 6) % 7];
   };
   async function tidyAttendance() {
-    if (!isSupervisor()) throw new DbError("只有社工／督導可以整理");
+    if (!isSupervisor()) throw new DbError("只有專員／督導可以整理");
     const stamp = nowStr(), ops = [];
     const withBlocks = new Set(rows("blocks").map((b) => b.sessionId));
     const importOnly2 = (s) => !!s && String(s.note || "").includes("由點名表匯入") && !withBlocks.has(s.id);
@@ -6774,7 +6784,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
       const old = getRow("enTests", id);
       if (it.delete) {
         if (!old) continue;
-        if (teacher && old.by !== "老師") throw new DbError("社工排好的檢測，請社工刪除");
+        if (teacher && old.by !== "老師") throw new DbError("專員排好的檢測，請專員刪除");
         ops.push({ table: "enTests", id, delete: true });
         continue;
       }
@@ -6829,7 +6839,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
       const old = getRow("zhTests", id);
       if (it.delete) {
         if (!old) continue;
-        if (teacher && old.by !== "老師") throw new DbError("社工排好的評量，請社工刪除");
+        if (teacher && old.by !== "老師") throw new DbError("專員排好的評量，請專員刪除");
         ops.push({ table: "zhTests", id, delete: true });
         continue;
       }
@@ -6888,7 +6898,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     const c = getRow("classes", it?.classId);
     if (!c) throw new DbError("班級不存在");
     if (!isSupervisor() && c.teacherId !== DB.me?.teacherId) throw new DbError("只能填自己班的問卷");
-    if (!isSupervisor()) {      // 老師：開放日到了才能填（社工／督導不受限）
+    if (!isSupervisor()) {      // 老師：開放日到了才能填（專員／督導不受限）
       const w = roundsOf(c.semesterId)[it.round];
       if (!w?.start || todayISO() < w.start) throw new DbError(w?.start ? `${md2(w.start)} 才開放填寫，到時候再填` : "這次問卷還沒排時段");
     }
@@ -6901,15 +6911,15 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     await commit([{ table: "selSurveys", row }]);
     return { survey: getRow("selSurveys", id), version: DB.version };
   }
-  // 社工／督導：清除一份問卷（例如老師在開放前填錯）
+  // 專員／督導：清除一份問卷（例如老師在開放前填錯）
   async function deleteSelSurvey(id) {
-    if (!isSupervisor()) throw new DbError("只有社工／督導可以清除問卷");
+    if (!isSupervisor()) throw new DbError("只有專員／督導可以清除問卷");
     if (!getRow("selSurveys", id)) throw new DbError("找不到這份問卷");
     await commit([{ table: "selSurveys", id: String(id), delete: true }]);
     return { ok: true, version: DB.version };
   }
   async function importSelSurveys(list3) {
-    if (!isSupervisor()) throw new DbError("只有社工／督導可以匯入");
+    if (!isSupervisor()) throw new DbError("只有專員／督導可以匯入");
     const stamp = nowStr(), ops = [];
     for (const it of list3 || []) ops.push({ table: "selSurveys", row: surveyRow({ ...it, submit: true, source: "匯入" }, getRow("selSurveys", `SS-${it.classId}~${it.round}`), stamp) });
     if (ops.length) await commit(ops);
@@ -6918,7 +6928,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   var VP_ID = /^VP-[^~]+~[\w.-]+$/;
   var VF_ID = /^VF-[^~]+~[\w.-]+~(pre|post)$/;
   async function importSocial(tables) {
-    if (!isSocial()) throw new DbError("只有社工／督導可以匯入社工紀錄");
+    if (!isSocial()) throw new DbError("只有專員／督導可以匯入專員紀錄");
     const ops = [];
     for (const [t, list3] of Object.entries(tables || {})) {
       if (!SOCIAL_TABLES.includes(t)) throw new DbError("只能匯入訪視、個案工作、特殊事件");
@@ -6928,7 +6938,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { saved: ops.length, version: DB.version };
   }
   async function saveVisitPlans(list3) {
-    if (!isSupervisor()) throw new DbError("訪視排程由社工安排");
+    if (!isSupervisor()) throw new DbError("訪視排程由專員安排");
     const ops = [];
     for (const it of list3 || []) {
       const id = String(it.id || "");
@@ -6960,7 +6970,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { form: getRow("visitForms", id), version: DB.version };
   }
   async function unsubmitSession(sessionId) {
-    if (!isSupervisor()) throw new DbError("只有社工／督導可以改回未送出");
+    if (!isSupervisor()) throw new DbError("只有專員／督導可以改回未送出");
     const old = getRow("sessions", sessionId);
     if (!old) throw new DbError("課堂不存在");
     if (old.submit !== "已送出") return { session: old, version: DB.version };
@@ -7089,7 +7099,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     };
   }
   async function mergeStudents(keepId, dropId) {
-    if (!isSupervisor()) throw new DbError("只有社工／督導可以合併孩子資料");
+    if (!isSupervisor()) throw new DbError("只有專員／督導可以合併孩子資料");
     const keep = getRow("students", keepId), drop = getRow("students", dropId);
     if (!keep || !drop || String(keepId) === String(dropId)) throw new DbError("請選兩筆不同的孩子資料");
     const name = keep.name || drop.name;
@@ -7166,7 +7176,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
   var SCHED_TABLES = ["daySlots", "lunchDuty", "schedEvents", "substitutes"];
   async function saveSchedule(list3) {
-    if (!isSupervisor()) throw new DbError("班表由社工／督導安排");
+    if (!isSupervisor()) throw new DbError("班表由專員／督導安排");
     const ops = [], taken = /* @__PURE__ */ new Set();
     for (const op of list3 || []) {
       if (!SCHED_TABLES.includes(op.table)) throw new DbError("不能用班表修改：" + op.table);
@@ -7193,7 +7203,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { ok: true, version: DB.version };
   }
   async function saveExit(input) {
-    if (!isSocial()) throw new DbError("結案紀錄只有社工／督導可以登記");
+    if (!isSocial()) throw new DbError("結案紀錄只有專員／督導可以登記");
     const sid2 = String(input.studentId || ""), semId = String(input.semesterId || "");
     const kid = getRow("students", sid2);
     if (!kid) throw new DbError("找不到這位孩子");
@@ -7221,7 +7231,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { row: getRow("exits", id) || row, version: DB.version };
   }
   async function removeExit(id) {
-    if (!isSocial()) throw new DbError("結案紀錄只有社工／督導可以修改");
+    if (!isSocial()) throw new DbError("結案紀錄只有專員／督導可以修改");
     const ex = getRow("exits", id);
     if (!ex) throw new DbError("找不到這筆結案紀錄");
     const ops = [{ table: "exits", id: String(id), delete: true }];
@@ -7235,7 +7245,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { ok: true, version: DB.version };
   }
   async function saveClassInfo(list3) {
-    if (!isSocial()) throw new DbError("E12 編班表只有社工／督導可以編輯");
+    if (!isSocial()) throw new DbError("E12 編班表只有專員／督導可以編輯");
     const ops = [];
     for (const it of list3 || []) for (const id of it.ids || []) {
       const c = getRow("classes", id);
@@ -7259,7 +7269,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { cids: [...cids], base, used };
   }
   async function deleteSemester(id) {
-    if (!isSupervisor()) throw new DbError("只有社工／督導可以刪除學期");
+    if (!isSupervisor()) throw new DbError("只有專員／督導可以刪除學期");
     if (!getRow("semesters", id)) throw new DbError("學期不存在");
     if (DB.settings.currentSemester === id) throw new DbError("這是「目前學期」，請先在基本設定把目前學期改成別的學期再刪除");
     const u = semesterUsage(id);
@@ -7313,7 +7323,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { row: getRow("reflections", row.id), version: DB.version };
   }
   async function saveLetterNote(it) {
-    if (!isSupervisor()) throw new DbError("只有社工／督導可以寫學期留言");
+    if (!isSupervisor()) throw new DbError("只有專員／督導可以寫學期留言");
     if (!reflectReady()) throw new DbError("雲端主機還沒更新，請重新部署 Apps Script");
     const tid = String(it.teacherId || ""), sem = String(it.semesterId || "");
     if (!getRow("teachers", tid)) throw new DbError("找不到這位老師");
@@ -7331,7 +7341,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     if (!getRow("students", sid2)) throw new DbError("找不到這位孩子");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new DbError("日期不正確");
     if (!["事假", "病假", "其他"].includes(it.type)) throw new DbError("請選假別");
-    if (!canLeave(cid, date)) throw new DbError("只有這個班的老師、當天的代課老師、社工或督導可以登記請假");
+    if (!canLeave(cid, date)) throw new DbError("只有這個班的老師、當天的代課老師、專員或督導可以登記請假");
     if (!leaveReady()) throw new DbError("雲端主機還沒更新，暫時不能登記請假，請通知督導重新部署 Apps Script");
     const row = { id: `LV-${date}-${sid2}`, studentId: sid2, date, type: it.type, note: String(it.note || "").trim(), classId: cid, by: DB.me?.name || "" };
     await commit([{ table: "kidLeaves", row }]);
@@ -7340,7 +7350,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   async function removeLeave(id, classId) {
     const r = getRow("kidLeaves", id);
     if (!r) throw new DbError("找不到這筆請假");
-    if (!canLeave(String(classId || r.classId || ""), r.date)) throw new DbError("只有這個班的老師、當天的代課老師、社工或督導可以取消請假");
+    if (!canLeave(String(classId || r.classId || ""), r.date)) throw new DbError("只有這個班的老師、當天的代課老師、專員或督導可以取消請假");
     if (!leaveReady()) throw new DbError("雲端主機還沒更新，請通知督導重新部署 Apps Script");
     await commit([{ table: "kidLeaves", id: String(id), delete: true }]);
     return { ok: true, version: DB.version };
@@ -8793,7 +8803,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     },
     {
       key: "social",
-      sheet: "社工選項",
+      sheet: "專員選項",
       what: "特殊事件與個案工作的選項（「自傷風險」會在追蹤清單置頂，建議保留這個名稱）",
       head: ["類別", "選項"],
       rows: () => Object.entries(SOCIAL_OPTS).flatMap(([k, l]) => l.map((x) => [SOC[k], x])),
@@ -9222,6 +9232,8 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   var beforeLive = (d) => !!goLive() && !!d && d < goLive();
   var canLogin = (tid) => !!String(get("teachers", tid)?.email || "").trim();     // 東華修改8：只提醒名冊上有 Email（可以登入）的老師
   // 東華修改18：測試期間只提醒指定專員負責的班級（settings.remindStaff＝老師名冊 ID 清單；未設定時預設婉瑄、汎儀；設成 [] 即恢復全部提醒）
+  var ROLE_LABEL = { 社工: "專員", 行政: "執秘" };
+  var roleLabel = (r) => ROLE_LABEL[r] || r;
   var REMIND_STAFF_NAMES = ["婉瑄", "汎儀"];
   var remindClass = (cid) => {
     const st = S.settings || {};
@@ -9237,6 +9249,15 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     });
   };
   var skipRemind = (c, d) => beforeLive(d) || !remindClass(c.id) || !canLogin(subOf(c.id, d)?.teacherId || c.teacherId);
+  // 東華修改21：分區用——只有提醒名單上的專員（婉瑄、汎儀）各自一區，其餘班級歸「其他班級」
+  var spList = (v) => String(v || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean);
+  function groupStaff() {
+    const st = S.settings || {};
+    const list3 = Array.isArray(st.remindStaff) ? st.remindStaff.map((id) => get("teachers", id)).filter(Boolean) : (S.data?.teachers || []).filter((t) => t.role !== "課輔老師" && REMIND_STAFF_NAMES.some((n) => String(t.name || "").includes(n)));
+    const rank = (t) => { const i = REMIND_STAFF_NAMES.findIndex((n) => String(t.name || "").includes(n)); return i < 0 ? 99 : i; };
+    return list3.filter((t) => spList(t.scopeSites).length || spList(t.scopeClasses).length).sort((a, b) => rank(a) - rank(b) || String(a.name).localeCompare(String(b.name), "zh-Hant"));
+  }
+  var classOwner = (c, staff) => staff.find((t) => spList(t.scopeClasses).includes(c.id) || spList(t.scopeSites).includes(String(c.site || "").trim()));
   var fbPending = (s) => !!s && sessionState(s).key === "pending" && !beforeLive(s.date) && remindClass(s.classId);
   var featureOn = (id) => REMOVED_FEATURES.includes(id) ? false : id === "ai" ? S.settings?.aiEnabled === true : !(S.settings?.featuresOff || []).includes(id);
   function isSupervisor2() {
@@ -9294,6 +9315,8 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   function lateUnsent(cid, date, session = null, slot = null) {
     const s = session || sessionFor(cid, date);
     if (s && s.submit === "已送出") return false;
+    const c0 = get("classes", cid);
+    if (c0 && skipRemind(c0, date)) return false;
     const end = s?.end || slot?.end || slotFor(cid, date)?.end;
     if (!end) return false;
     return Date.now() > recordDue(date).getTime();
@@ -10084,7 +10107,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
       $("#v-more", a).onclick = () => exportMenu(list3);
     }
     ctx.title("指導員訪視", sup ? `${esc(S.semester)}・${list3.length} 場` : "訪視前填提問單，訪視後填自評與隔週調整");
-    const info3 = sup ? `社工安排訪視後，課輔老師會在總覽看到要填的表單：訪視提問單（訪視前 ${preDays()} 天）、訪視後自評（3 天內）、隔週調整（14 天內）。表單可以列印或存成 PDF 寄給指導員、歸檔。` : `每一場訪視有三份要填：<b>訪視提問單</b>（訪視前 ${preDays()} 天交）、<b>訪視後自評</b>（訪視後 3 天內）、<b>隔週調整</b>（訪視後 14 天內）。都能存成 PDF。`;
+    const info3 = sup ? `專員安排訪視後，課輔老師會在總覽看到要填的表單：訪視提問單（訪視前 ${preDays()} 天）、訪視後自評（3 天內）、隔週調整（14 天內）。表單可以列印或存成 PDF 寄給指導員、歸檔。` : `每一場訪視有三份要填：<b>訪視提問單</b>（訪視前 ${preDays()} 天交）、<b>訪視後自評</b>（訪視後 3 天內）、<b>隔週調整</b>（訪視後 14 天內）。都能存成 PDF。`;
     if (view === "cal" && sup) {
       ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} ${info3}</div>${calendar(list3)}`;
       bindList(ctx);
@@ -10384,9 +10407,9 @@ ${lines.join("\n")}`;
       <textarea class="textarea mt4" rows="2" data-g2="${i}" placeholder="具體說明調整的情況，或無法執行的原因">${esc(g.review || "")}</textarea></div>`).join(""))}
     ${fld("目標執行度", pills("exec", ["無具體執行目標調整", "執行部分的目標調整", "確實執行所有的調整目標"], d.exec))}
     ${fld("教學改善程度", pills("improve", ["切實有效", "尚佳", "尚可", "待改進", "不良"], d.improve))}
-    ${fld("期待社工團隊提供的資源或協助", ta("resource", d.resource, 2))}
+    ${fld("期待專員團隊提供的資源或協助", ta("resource", d.resource, 2))}
     ${fld("未來上課期待進行的方向或策略", ta("future", d.future, 2))}
-    ${fld("二次訪視需求", pills("second", ["是", "否"], d.second), "是：期待指導員／社工再入班訪視")}
+    ${fld("二次訪視需求", pills("second", ["是", "否"], d.second), "是：期待指導員／專員再入班訪視")}
     ${d.second === "是" ? fld("期待指導的面向", ta("secondDetail", d.secondDetail, 2)) : ""}
   </div></div>`;
   }
@@ -10545,7 +10568,7 @@ ${lines.join("\n")}`;
     <table class="vfp mt8"><tr class="vfp-sec"><td colspan="2">訪視後隔週・調整自我評估</td></tr>
       <tr><th>目標執行度</th><td>${box(["無具體執行目標調整", "執行部分的目標調整", "確實執行所有的調整目標"], d.exec)}</td></tr>
       <tr><th>教學改善程度</th><td>${box(["切實有效", "尚佳", "尚可", "待改進", "不良"], d.improve)}</td></tr>
-      <tr><th>期待社工團隊提供的資源或協助</th><td>${nl(d.resource)}</td></tr><tr><th>未來上課期待進行的方向或策略</th><td>${nl(d.future)}</td></tr>
+      <tr><th>期待專員團隊提供的資源或協助</th><td>${nl(d.resource)}</td></tr><tr><th>未來上課期待進行的方向或策略</th><td>${nl(d.future)}</td></tr>
       <tr><th>二次訪視需求</th><td>${box(["是", "否"], d.second)}${d.secondDetail ? `<div>期待指導的面向：${nl(d.secondDetail)}</div>` : ""}</td></tr></table></div>`;
   }
   var N2C = (s) => String(s).replace(/\d/g, (d) => cnum[+d] || d);
@@ -10939,7 +10962,7 @@ ${lines.join("\n")}`;
     $("#m-period", a).onchange = (e) => leave(() => ctx.go(`#/math?class=${st.cid}&period=${encodeURIComponent(e.target.value)}`));
     $("#m-g", a).onclick = () => downloadG([c]);
     ctx.title("數學月檢測", `${esc(c.name)}・${esc(teacherOfClass(c))}・${esc(periodLabel(st.period, st.sem))}`);
-    ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} ${st.period === "前測" ? "前測用來記之前的成績（例如系統上線前、轉班前考過的考卷），選考卷後直接填分數。系統裡以前學期的成績會自動算進進度格。" : `${((w) => w.set ? `<b>這次檢測：${mdOf(w.start)}${w.start !== w.end ? `–${mdOf(w.end)}` : ""}，請在 ${mdOf(w.end)} 前登好分數。</b><br>` : "")(mathWindow(st.period, st.sem))}考前：替每位孩子選這次要考的考卷（可以選好幾張），社工會依此準備考卷。考完：把分數填進去，${MATH_RULE.pass} 分以上算通過；沒通過的下次再考同一張。`}</div>
+    ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} ${st.period === "前測" ? "前測用來記之前的成績（例如系統上線前、轉班前考過的考卷），選考卷後直接填分數。系統裡以前學期的成績會自動算進進度格。" : `${((w) => w.set ? `<b>這次檢測：${mdOf(w.start)}${w.start !== w.end ? `–${mdOf(w.end)}` : ""}，請在 ${mdOf(w.end)} 前登好分數。</b><br>` : "")(mathWindow(st.period, st.sem))}考前：替每位孩子選這次要考的考卷（可以選好幾張），專員會依此準備考卷。考完：把分數填進去，${MATH_RULE.pass} 分以上算通過；沒通過的下次再考同一張。`}</div>
     <div class="card"><div class="card-head"><h3>孩子</h3><span class="sub" id="m-count"></span><span class="sp"></span>${legend2()}</div>
       <div class="card-body" id="m-kids">${st.kids.map(kidRow).join("") || `<div class="empty">${icon("users")}<div>這個班還沒有孩子名單</div></div>`}</div></div>
     <div class="sticky-foot"><span id="m-foot" class="small muted"></span><span class="sp"></span><button class="btn primary" id="m-save">${icon("save", "sm")}儲存</button></div>`;
@@ -11658,7 +11681,7 @@ ${lines.join("\n")}`;
     $("#z-term", a).onchange = (e) => leave2(() => ctx.go(`#/chinese?class=${st2.cid}&term=${encodeURIComponent(e.target.value)}`));
     $("#z-xlsx", a).onclick = () => downloadRecord([c], st2.term);
     ctx.title("國語評量", `${esc(c.name)}・${esc(teacherOfClass(c))}・${esc(termLabel(st2.term))}`);
-    ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} ${canPlan() ? "學期初替每位孩子選冊別、排好課評量和單元評量的日期（可用「整班排一場」）。老師考完填結果：" : "社工已排好評量。考完填實際評量日期與結果："}
+    ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} ${canPlan() ? "學期初替每位孩子選冊別、排好課評量和單元評量的日期（可用「整班排一場」）。老師考完填結果：" : "專員已排好評量。考完填實際評量日期與結果："}
       奇妙文字國課評量填三大題的<b>答對題數</b>，系統算答對率；奇妙閱讀村課評量、單元評量填<b>分數</b>。${ZH_RULE.pass} 以上藍色、未滿紅色；單元評量未滿 ${ZH_RULE.pass} 請寫未進階原因。</div>
     ${canPlan() ? `<div class="card mb8"><div class="card-body row wrap" style="gap:8px"><b>整班排一場</b><input type="date" class="input" id="z-bdate" value="${todayISO()}" style="width:auto">
       <button class="btn sm" id="z-batch">${icon("plus", "sm")}替每位孩子排一個評量</button><span class="small muted">會依孩子的冊別建議下一個評量，排好可以再改</span></div></div>` : ""}
@@ -12157,8 +12180,8 @@ ${lines.join("\n")}`;
     const r = g ? myRef(g.month) : null;
     ctx.el.innerHTML = `
     <div class="card"><div class="card-head"><h3>${icon("heart", "sm")} ${g ? `${mdw(g.date)} 月聚會小問卷` : "月聚會小問卷"}</h3>
-      <span class="sub">${g ? r ? `已填寫・${esc((r.updatedAt || "").slice(5, 16))}，下次開放前都還能修改` : "兩分鐘就好；只有你和社工、督導看得到" : ""}</span></div>
-      <div class="card-body stack" style="gap:16px">${g ? reflectReady() ? formHtml2() : `<div class="callout warn">${icon("info", "sm")} 雲端主機還沒更新，暫時不能填寫，請通知督導重新部署 Apps Script。</div>` : '<div class="small muted">社工排好月聚會日期後，聚會前一週會在這裡開放小問卷。</div>'}</div></div>
+      <span class="sub">${g ? r ? `已填寫・${esc((r.updatedAt || "").slice(5, 16))}，下次開放前都還能修改` : "兩分鐘就好；只有你和專員、督導看得到" : ""}</span></div>
+      <div class="card-body stack" style="gap:16px">${g ? reflectReady() ? formHtml2() : `<div class="callout warn">${icon("info", "sm")} 雲端主機還沒更新，暫時不能填寫，請通知督導重新部署 Apps Script。</div>` : '<div class="small muted">專員排好月聚會日期後，聚會前一週會在這裡開放小問卷。</div>'}</div></div>
     <div class="card mt16"><div class="card-head"><h3>我的每個月</h3><span class="sp"></span>
       <button class="btn sm" id="g-letter">${icon("print", "sm")}我的這學期</button></div>
       <div class="card-body">${mine.length ? mine.map((x) => `<div class="g-hist"><div class="g-hist-m">${esc(monthLabel(x.month))}</div>
@@ -12178,7 +12201,7 @@ ${lines.join("\n")}`;
     <div><div class="g-q">3. 這個月最需要的支持（可複選）</div>
       <div class="g-needs">${NEEDS.map((n) => `<button type="button" data-need="${esc(n)}" class="${f.needs.has(n) ? "on" : ""}">${esc(n)}</button>`).join("")}</div></div>
     <label class="row small" style="gap:6px"><input type="checkbox" id="g-share" ${f.share ? "checked" : ""}>我的瞬間可以<b>匿名</b>在月聚會分享</label>
-    <div class="row"><span class="small muted">只有你和社工、督導看得到；這不是考核，是想知道大家過得好不好。</span><span class="sp"></span>
+    <div class="row"><span class="small muted">只有你和專員、督導看得到；這不是考核，是想知道大家過得好不好。</span><span class="sp"></span>
       <button class="btn primary" id="g-save">${icon("save", "sm")}${myRef(f.month) ? "更新" : "送出"}</button></div>`;
   }
   function bindForm2(ctx) {
@@ -12338,7 +12361,7 @@ ${lines.join("\n")}`;
     const low = weeks.filter((x) => x.v <= 2.5).map((x) => x.w);
     const silent = low.length >= 2 && !refs.some((r) => /我自己的狀態|班級經營|某位孩子|教材|時間/.test(r.needs || ""));
     return `<div class="row wrap mb8" style="gap:8px"><select class="select" id="g-teacher" style="width:auto">${pool.map((t) => `<option value="${t.id}" ${t.id === tid ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>
-      <span class="small muted">只有社工和督導看得到；用來照顧與支持，不是考核。</span></div>
+      <span class="small muted">只有專員和督導看得到；用來照顧與支持，不是考核。</span></div>
     <div class="card"><div class="card-head"><h3>課堂心情（每週平均）</h3><span class="sub">老師每堂課後紀錄的「課堂氣氛」，很好＝5、很糟＝1</span></div>
       <div class="card-body">${moodSvg(weeks)}
         ${low.length ? `<div class="callout warn mt8">${icon("eye", "sm")} 第 ${low.join("、")} 週平均偏低${silent ? "，但小問卷沒有勾過需要支持，可以主動關心一下" : ""}。</div>` : ""}</div></div>
@@ -12422,10 +12445,10 @@ ${lines.join("\n")}`;
     }
   }
   function render(ctx) {
-    ctx.title("月聚會", isSupervisor2() ? "老師每月的小問卷與聚會素材・只有社工和督導看得到全部" : "每月一次，聊聊這個月和孩子相處的感受");
+    ctx.title("月聚會", isSupervisor2() ? "老師每月的小問卷與聚會素材・只有專員和督導看得到全部" : "每月一次，聊聊這個月和孩子相處的感受");
     if (isSocial2()) socialView(ctx);
     else if (myTeacherId()) teacherView(ctx);
-    else ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>月聚會的內容只有課輔老師本人和社工、督導看得到。</div></div></div>`;
+    else ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>月聚會的內容只有課輔老師本人和專員、督導看得到。</div></div></div>`;
   }
   var gathering_default = {
     render(ctx) {
@@ -12649,7 +12672,7 @@ ${lines.join("\n")}`;
     const note = `圖例說明："1"：表示學童有到（遲到、早退也記 1）； X：表示學童曠課； 事：事假；病：病假；假：其他假或沒有填假別； 灰底：這位孩子當天沒有課
 
 備註：
- 1.到校後，須先點名，確認學童出席狀況並且做回報，若有緊急狀況請立即通知社工
+ 1.到校後，須先點名，確認學童出席狀況並且做回報，若有緊急狀況請立即通知專員
  2.學童請假需於兩天前告知課輔老師，並由家長填寫完學童請假單
  （請假單黏貼於請假當天的學童聯絡簿上；否則不算完成請假）
  3.課輔期程：${span}
@@ -13039,7 +13062,7 @@ ${lines.join("\n")}`;
     ctx.actions(`<a class="btn ghost" href="#/selsurvey">${icon("left", "sm")}問卷清單</a>${rounds().map((r) => `<a class="btn ${r === round ? "primary" : ""}" href="#/selsurvey/${encodeURIComponent(cid)}/${encodeURIComponent(r)}">${r}</a>`).join("")}`);
     const prev = rounds().slice(0, rounds().indexOf(round)).map((r) => surveyOf(cid, r)).filter((x) => x?.submittedAt).pop();
     ctx.el.innerHTML = `<div class="row wrap mb8" style="gap:6px">${chipOf(st9)}${s?.submittedAt ? `<span class="small muted">送出於 ${esc(s.submittedAt.slice(0, 16))}${s.source === "匯入" ? "（由 Google 表單匯入）" : ""}</span>` : ""}
-      ${st9.w.start && todayISO() < st9.w.start && isSupervisor2() ? `<span class="small muted">${md2(st9.w.start)} 開放；老師到時候才能填，社工／督導可以先填</span>` : ""}
+      ${st9.w.start && todayISO() < st9.w.start && isSupervisor2() ? `<span class="small muted">${md2(st9.w.start)} 開放；老師到時候才能填，專員／督導可以先填</span>` : ""}
       ${isSupervisor2() && s ? `<span class="sp"></span><button class="btn sm ghost" id="ss-clear">${icon("trash", "sm")}清除這份問卷</button>` : ""}</div>
     ${early && mine ? `<div class="callout warn mb8">${icon("info", "sm")} ${st9.w.start ? `${md2(st9.w.start)}–${md2(st9.w.end)} 才開放填寫` : "這次問卷還沒排時段"}，現在可以先看題目，到時候再填。</div>` : ""}
     ${!surveyReady() ? `<div class="callout warn mb8">${icon("alert", "sm")} 雲端主機還沒更新，暫時不能填問卷，請通知督導。</div>` : ""}
@@ -13422,7 +13445,7 @@ ${lines.join("\n")}`;
     <div data-part="site"><div class="small mb4"><b>停課的據點</b>（這些據點的班整天不上課）</div><div class="row wrap" style="gap:6px 14px">${sites().map((s) => `<label class="small"><input type="checkbox" data-site value="${esc(s)}" ${ss.has(s) ? "checked" : ""}> ${esc(s)}</label>`).join("") || '<span class="muted small">班級還沒填據點</span>'}</div>
       <details class="mt8" ${cs.size ? "open" : ""}><summary class="small muted">只停某幾班</summary><div class="row wrap mt4" style="gap:6px 14px">${classes().map((c) => `<label class="small"><input type="checkbox" data-cls value="${esc(c.id)}" ${cs.has(c.id) ? "checked" : ""}> ${esc(c.name)}（${esc(subjectOfClass(c))}・${esc(teacherOfClass(c))}）</label>`).join("")}</div></details></div>
     <div data-part="kids"><div class="small mb4"><b>放假的國小</b>（班照上，就讀這些學校的孩子那天自動帶入「請假」）</div><div class="row wrap" style="gap:6px 14px">${schools().map((s) => `<label class="small"><input type="checkbox" data-school value="${esc(s)}" ${sc.has(s) ? "checked" : ""}> ${esc(s)}</label>`).join("") || '<span class="muted small">孩子資料還沒填就讀學校</span>'}</div></div>
-    <label class="field" data-part="makeup"><span>補課日（社工統一決定，沒有就空白）</span><input class="input" type="date" data-k="makeup" value="${esc(x.makeup)}"><span class="hint">補課日照原本那天的課表上課，老師一樣要排流程、寫紀錄，點名表也會多一欄。</span></label>
+    <label class="field" data-part="makeup"><span>補課日（專員統一決定，沒有就空白）</span><input class="input" type="date" data-k="makeup" value="${esc(x.makeup)}"><span class="hint">補課日照原本那天的課表上課，老師一樣要排流程、寫紀錄，點名表也會多一欄。</span></label>
     <label class="field"><span>說明</span><input class="input" data-k="note" value="${esc(x.note)}"></label>
     <div class="small" data-aff></div>
     <div class="row"><span class="sp"></span><button class="btn" data-x="cancel">取消</button><button class="btn primary" data-x="save">${icon("save", "sm")}儲存</button></div></div>`);
@@ -13689,14 +13712,14 @@ ${lines.join("\n")}`;
   ];
   var EXIT_REASONS = [
     ["A-1", "家庭經濟弱勢改善、家長經濟收入增加，欲轉校外課輔系統"],
-    ["A-2", "課輔學童的學校成績明顯進步或已達該學習年級的學習程度，社工評估結案"],
+    ["A-2", "課輔學童的學校成績明顯進步或已達該學習年級的學習程度，專員評估結案"],
     ["A-3", "課輔學童學習狀況穩定，家長主動要求結案"],
     ["A-4", "有其它家庭資源或社會福利資源介入"],
     ["A-5", "轉向校內其它課輔或安親方案。例如：導師自辦課輔、攜手計劃或夜光天使"],
     ["A-6", "學童參與校內其它方案，培養一技之長。例如：學校球隊訓練"],
     ["B-1", "課輔學童家長因故無法接送：工作因素、交通工具、…"],
     ["B-2", "學校成績無具體進步或導師、家長不認同永齡課輔機制，主動要求結案"],
-    ["B-3", "家長不配合永齡課輔要求，社工評估結案"],
+    ["B-3", "家長不配合永齡課輔要求，專員評估結案"],
     ["B-4", "課輔學童無法適應學校與課輔學習壓力"],
     ["B-5", "課輔學童行為偏差，輔導困難"],
     ["B-6", "課輔學童有身心症狀或疾病，需尋求醫師鑑定或長期休養"],
@@ -13758,7 +13781,7 @@ ${lines.join("\n")}`;
   var dimAvg = (v, d) => avg3(VISIT_ITEMS2.filter((x) => x[2] === d).map(([k]) => scoreNum(v[k])));
   function denied(ctx, title) {
     ctx.title(title);
-    ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>這一頁只有社工和督導可以使用。</div></div></div>`;
+    ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>這一頁只有專員和督導可以使用。</div></div></div>`;
   }
   var byDateDesc = (a, b) => (b.date || "").localeCompare(a.date || "") || (b.updatedAt || "").localeCompare(a.updatedAt || "");
   function pills2(name, opts2, value, { multi: multi2 = false, tone = null } = {}) {
@@ -13861,7 +13884,7 @@ ${lines.join("\n")}`;
     auto5?.touch();
   };
   async function leave3(go2) {
-    if (!await saveBeforeLeave(auto5, () => confirmBox("表單還沒存到雲端，確定要離開？（社工紀錄不會在這台電腦留下草稿）", { okText: "離開" }))) return;
+    if (!await saveBeforeLeave(auto5, () => confirmBox("表單還沒存到雲端，確定要離開？（專員紀錄不會在這台電腦留下草稿）", { okText: "離開" }))) return;
     dirty = false;
     go2();
   }
@@ -13903,7 +13926,7 @@ ${lines.join("\n")}`;
     const sem = q.get("sem") || S.semester;
     const list3 = S.data.visits.filter((v) => (!sem || v.semesterId === sem || !v.semesterId && sem === S.semester) && (!kind || v.kind === kind) && (!tid || v.teacherId === tid)).sort(byDateDesc);
     const teachers = [...new Map(S.data.visits.map((v) => [v.teacherId, v.teacherName || nameOf("teachers", v.teacherId)])).entries()].filter((x) => x[0]).sort((a2, b) => collator.compare(a2[1], b[1]));
-    ctx.title("訪視紀錄", `教學訪視與指導員訪視・只有社工和督導看得到・${esc(sem || "")}`);
+    ctx.title("訪視紀錄", `教學訪視與指導員訪視・只有專員和督導看得到・${esc(sem || "")}`);
     const a = ctx.actions(`<select class="select" id="v-kind"><option value="">全部類別</option>${["教學訪視", "指導員訪視"].map((k) => `<option ${k === kind ? "selected" : ""}>${k}</option>`).join("")}</select>
     <select class="select" id="v-teacher"><option value="">全部老師</option>${teachers.map(([id, n]) => `<option value="${esc(id)}" ${id === tid ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
     <button class="btn" id="v-xlsx">${icon("download", "sm")}Excel</button><button class="btn" id="v-imp">${icon("upload", "sm")}匯入表單回覆</button><a class="btn primary" href="#/visits/new">${icon("plus", "sm")}新增訪視</a>`);
@@ -13916,7 +13939,7 @@ ${lines.join("\n")}`;
       list3.slice().reverse().map((v) => [v.date, v.recorder, v.kind, v.school, v.className, v.subject, v.teacherName, ...VISIT_ITEMS2.map(([k]) => scoreNum(v[k]) ?? (v[k] || "")), v.teachNote, v.kidNote, kidNames(v.kidIds)]),
       [11, 8, 10, 10, 6, 6, 10, ...VISIT_ITEMS2.map(() => 8), 50, 50, 16]
     );
-    ctx.el.innerHTML = `<div class="callout small mb8">${icon("lock", "sm")} 訪視紀錄用來評估課輔老師是否適任，只有社工和督導看得到，課輔老師的畫面上不會出現。</div>
+    ctx.el.innerHTML = `<div class="callout small mb8">${icon("lock", "sm")} 訪視紀錄用來評估課輔老師是否適任，只有專員和督導看得到，課輔老師的畫面上不會出現。</div>
     <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>日期</th><th>類別</th><th>班級</th><th>課輔老師</th>${DIMS.map((d) => `<th class="c">${d}</th>`).join("")}<th class="c">平均</th><th>填表人</th></tr></thead><tbody>
     ${list3.map((v) => `<tr class="click" data-href="#/visits/${esc(v.id)}"><td class="nowrap">${mdw(v.date)}</td><td>${esc(v.kind)}</td>
       <td class="nowrap">${esc(v.school)} ${esc(v.className)}<div class="small muted">${esc(v.subject)}</div></td><td class="nowrap"><a href="#/teachereval/${esc(v.teacherId)}">${esc(v.teacherName)}</a></td>
@@ -13976,7 +13999,7 @@ ${lines.join("\n")}`;
         <textarea class="textarea" id="vf-teach" rows="7" placeholder="看到的教學做法、亮點、建議，可以用 1. 2. 3. 分點">${esc(v.teachNote || "")}</textarea></div></div>
       <div class="card"><div class="card-head"><h3>學童行為說明</h3></div><div class="card-body">
         <textarea class="textarea" id="vf-kid" rows="5" placeholder="孩子的狀況與互動">${esc(v.kidNote || "")}</textarea>
-        ${kids.length ? `<div class="field mt12"><span class="small ink2">提到的孩子（會出現在孩子的學習檔案，只有社工和督導看得到）</span>${pills2("kidIds", kids.map((k) => k.name), split(v.kidIds).map((id) => nameOf("students", id)).join(SEP), { multi: true })}</div>` : ""}</div></div>
+        ${kids.length ? `<div class="field mt12"><span class="small ink2">提到的孩子（會出現在孩子的學習檔案，只有專員和督導看得到）</span>${pills2("kidIds", kids.map((k) => k.name), split(v.kidIds).map((id) => nameOf("students", id)).join(SEP), { multi: true })}</div>` : ""}</div></div>
     </div>
     <div class="stack gap16">
       <div class="card"><div class="card-head"><h3>這堂課</h3><span class="sub">${mdw(v.date)}</span></div><div class="card-body">${v.classId ? sessionPeek(v.classId, v.date) : '<div class="small muted">—</div>'}</div></div>
@@ -13984,7 +14007,7 @@ ${lines.join("\n")}`;
         ${DIMS.map((d) => `<div class="row"><span>${d}</span><span class="sp"></span><b class="num">${f13(dimAvg(prev, d))}</b></div>`).join("")}
         <div class="mt8 muted" style="line-height:1.7;max-height:160px;overflow:auto">${esc(prev.teachNote || "")}</div><a class="btn sm ghost mt8" href="#/teachereval/${esc(v.teacherId)}">看這位老師的全部訪視</a></div></div>` : ""}
     </div></div>
-    <div class="sticky-foot"><span class="small muted">${icon("lock", "sm")} 只有社工和督導看得到</span><span id="sw-auto"></span><span class="sp"></span>
+    <div class="sticky-foot"><span class="small muted">${icon("lock", "sm")} 只有專員和督導看得到</span><span id="sw-auto"></span><span class="sp"></span>
       ${isNew ? "" : `<button class="btn danger" id="vf-del">${icon("trash", "sm")}刪除</button>`}
       <button class="btn" id="vf-case">${icon("plus", "sm")}儲存並寫個案工作</button>
       <button class="btn primary" id="vf-save">${icon("save", "sm")}儲存</button></div>`;
@@ -14278,7 +14301,7 @@ ${lines.join("\n")}`;
           const all2 = avg3(vs2.map(visitAvg));
           return { id, name: name2, vs: vs2, dims: dims2, all: all2 };
         }).sort((a, b) => (a.vs.length ? 0 : 1) - (b.vs.length ? 0 : 1) || (a.all ?? 9) - (b.all ?? 9) || collator.compare(a.name, b.name));
-        ctx.el.innerHTML = `<div class="callout small mb8">${icon("lock", "sm")} 用來評估課輔老師是否適任，只有社工和督導看得到。平均較低的老師排在前面；還沒訪視過的排在最後。</div>
+        ctx.el.innerHTML = `<div class="callout small mb8">${icon("lock", "sm")} 用來評估課輔老師是否適任，只有專員和督導看得到。平均較低的老師排在前面；還沒訪視過的排在最後。</div>
         <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>課輔老師</th><th class="c">訪視次數</th><th>最近一次</th>${DIMS.map((d) => `<th class="c">${d}</th>`).join("")}<th class="c">整體平均</th></tr></thead><tbody>
         ${rowsHtml.map((r) => `<tr class="click" data-href="#/teachereval/${esc(r.id)}"><td><b>${esc(r.name)}</b></td><td class="c num">${r.vs.length || '<span class="muted">0</span>'}</td>
           <td class="small">${r.vs[0] ? `${mdw(r.vs[0].date)}・${esc(r.vs[0].kind)}` : '<span class="muted">尚未訪視</span>'}</td>
@@ -14319,7 +14342,7 @@ ${lines.join("\n")}`;
     const st9 = q.get("status") || "";
     const kw = (q.get("q") || "").trim();
     const list3 = S.data.cases.filter((c) => (!st9 || c.status === st9) && (!kw || kidNames(c.studentIds).includes(kw) || (c.goal || "").includes(kw) || (c.school || "").includes(kw))).sort(byDateDesc);
-    ctx.title("個案工作", "只有社工和督導看得到");
+    ctx.title("個案工作", "只有專員和督導看得到");
     const a = ctx.actions(`<div class="search"><span>${icon("search", "sm")}</span><input class="input" id="c-q" placeholder="孩子、學校、目標" value="${esc(kw)}" style="width:160px"></div>
     <select class="select" id="c-st"><option value="">全部狀態</option>${["追蹤中", "結案"].map((s) => `<option ${s === st9 ? "selected" : ""}>${s}</option>`).join("")}</select>
     <button class="btn" id="c-xlsx">${icon("download", "sm")}Excel</button><a class="btn primary" href="#/cases/new">${icon("plus", "sm")}新增個案工作</a>`);
@@ -14358,7 +14381,7 @@ ${lines.join("\n")}`;
     const ev = c.eventId ? get("specialEvents", c.eventId) : null;
     const quick = visit?.classId && get("classes", visit.classId) ? roster(visit.classId) : [];
     const tg = splitKnown(c.targets, SOCIAL_OPTS.targets);
-    ctx.title(isNew ? "新增個案工作" : "個案工作紀錄", isNew ? "只有社工和督導看得到" : `${esc(kidNames(c.studentIds))}・${mdw(c.date)}`);
+    ctx.title(isNew ? "新增個案工作" : "個案工作紀錄", isNew ? "只有專員和督導看得到" : `${esc(kidNames(c.studentIds))}・${mdw(c.date)}`);
     ctx.actions(`<button class="btn ghost" id="cf-back">${icon("left", "sm")}回個案工作</button>`);
     $("#cf-back").onclick = () => leave3(() => ctx.go("#/cases"));
     const history5 = isNew ? [] : S.data.cases.filter((x) => x.id !== c.id && split(x.studentIds).some((id) => split(c.studentIds).includes(id))).sort(byDateDesc).slice(0, 6);
@@ -14382,7 +14405,7 @@ ${lines.join("\n")}`;
       ${ev ? `<div class="card"><div class="card-head"><h3>相關特殊事件</h3></div><div class="card-body small"><a href="#/events/${esc(ev.id)}">${mdw(ev.date)} ${esc(ev.types)}</a><div class="muted mt8">${esc((ev.description || "").slice(0, 120))}</div></div></div>` : ""}
       ${history5.length ? `<div class="card"><div class="card-head"><h3>這幾位孩子之前的紀錄</h3></div><div class="card-body small">${history5.map((x) => `<div class="ev-note"><a href="#/cases/${esc(x.id)}">${mdw(x.date)}・${esc(x.goal || x.methods || "個案工作")}</a><div class="muted">${esc(x.status)}・${esc(x.recorder || "")}</div></div>`).join("")}</div></div>` : ""}
     </div></div>
-    <div class="sticky-foot"><span class="small muted">${icon("lock", "sm")} 只有社工和督導看得到</span><span id="sw-auto"></span><span class="sp"></span>
+    <div class="sticky-foot"><span class="small muted">${icon("lock", "sm")} 只有專員和督導看得到</span><span id="sw-auto"></span><span class="sp"></span>
       ${isNew ? "" : `<button class="btn danger" id="cf-del">${icon("trash", "sm")}刪除</button>`}<button class="btn primary" id="cf-save">${icon("save", "sm")}儲存</button></div>`;
     dirty = false;
     const el = ctx.el;
@@ -14489,7 +14512,7 @@ ${lines.join("\n")}`;
     const st9 = q.get("status") || "";
     const ty = q.get("type") || "";
     const list3 = S.data.specialEvents.filter((e) => (!st9 || e.status === st9) && (!ty || split(e.types).includes(ty))).sort(byDateDesc);
-    ctx.title("特殊事件", "由社工填寫；課輔時間以外的事件也記在這裡・只有社工和督導看得到");
+    ctx.title("特殊事件", "由專員填寫；課輔時間以外的事件也記在這裡・只有專員和督導看得到");
     const a = ctx.actions(`<select class="select" id="e-ty"><option value="">全部類型</option>${SOCIAL_OPTS.eventTypes.map((s) => `<option ${s === ty ? "selected" : ""}>${s}</option>`).join("")}</select>
     <select class="select" id="e-st"><option value="">全部狀態</option>${["處理中", "追蹤中", "結案"].map((s) => `<option ${s === st9 ? "selected" : ""}>${s}</option>`).join("")}</select>
     <button class="btn" id="e-xlsx">${icon("download", "sm")}Excel</button><a class="btn primary" href="#/events/new">${icon("plus", "sm")}新增特殊事件</a>`);
@@ -14532,7 +14555,7 @@ ${lines.join("\n")}`;
     const quick = incSes ? roster(incSes.classId) : [];
     const ty = splitKnown(e.types, SOCIAL_OPTS.eventTypes);
     const relCases = isNew ? [] : S.data.cases.filter((c) => c.eventId === e.id).sort(byDateDesc);
-    ctx.title(isNew ? "新增特殊事件" : "特殊事件", "只有社工和督導看得到");
+    ctx.title(isNew ? "新增特殊事件" : "特殊事件", "只有專員和督導看得到");
     ctx.actions(`<button class="btn ghost" id="ef-back">${icon("left", "sm")}回特殊事件</button>`);
     $("#ef-back").onclick = () => leave3(() => ctx.go("#/events"));
     ctx.el.innerHTML = `<div class="grid g-main"><div class="stack gap16">
@@ -14564,7 +14587,7 @@ ${lines.join("\n")}`;
       <div class="card"><div class="card-head"><h3>後續個案工作</h3></div><div class="card-body small">${relCases.map((c) => `<div class="ev-note"><a href="#/cases/${esc(c.id)}">${mdw(c.date)}・${esc(c.goal || c.methods || "個案工作")}</a><div class="muted">${esc(c.status)}</div></div>`).join("") || '<div class="muted">還沒有</div>'}
         ${isNew ? "" : `<a class="btn sm mt8" href="#/cases/new?event=${esc(e.id)}">${icon("plus", "sm")}寫一筆個案工作</a>`}</div></div>
     </div></div>
-    <div class="sticky-foot"><span class="small muted">${icon("lock", "sm")} 只有社工和督導看得到</span><span id="sw-auto"></span><span class="sp"></span>
+    <div class="sticky-foot"><span class="small muted">${icon("lock", "sm")} 只有專員和督導看得到</span><span id="sw-auto"></span><span class="sp"></span>
       ${isNew ? "" : `<button class="btn danger" id="ef-del">${icon("trash", "sm")}刪除</button>`}<button class="btn primary" id="ef-save">${icon("save", "sm")}儲存</button></div>`;
     dirty = false;
     const el = ctx.el;
@@ -14777,7 +14800,7 @@ ${lines.join("\n")}`;
       ...S.data.visits.filter((v) => has(v.kidIds)).map((v) => ({ date: v.date, html: `<a href="#/visits/${esc(v.id)}"><b>訪視時提到</b>・${esc(v.school)} ${esc(v.className)} ${esc(v.subject)}</a><div class="small muted">${esc(v.recorder || "")}</div>` })),
       ...(S.data.exits || []).filter((x) => x.studentId === sid2).map((x) => ({ date: x.date, html: `<a href="#/exits?kid=${esc(sid2)}"><b>結案</b>・${esc(x.semesterId)} ${esc(x.phase)}</a><div>${esc(x.reason)} ${esc(exitText(x.reason))}</div><div class="small muted">${esc(x.recorder || "")}</div>` }))
     ].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-    return `<div class="card social-card"><div class="card-head"><h3>${icon("lock", "sm")} 社工紀錄</h3><span class="sub">只有社工和督導看得到</span><span class="sp"></span>
+    return `<div class="card social-card"><div class="card-head"><h3>${icon("lock", "sm")} 專員紀錄</h3><span class="sub">只有專員和督導看得到</span><span class="sp"></span>
       <a class="btn sm" href="#/cases/new?kid=${esc(sid2)}">${icon("plus", "sm")}個案工作</a><a class="btn sm" href="#/events/new?kid=${esc(sid2)}">${icon("plus", "sm")}特殊事件</a>${get("students", sid2)?.status !== "結案" ? `<a class="btn sm" href="#/exits?kid=${esc(sid2)}">${icon("plus", "sm")}登記結案</a>` : ""}</div>
     <div class="card-body">${recentBlock(sid2)}${items.length ? `<div class="timeline">${items.map((x) => `<div class="tl-item"><div class="tl-date">${md2(x.date)}</div><div>${x.html}</div></div>`).join("")}</div>` : '<div class="small muted">還沒有個案工作或特殊事件紀錄</div>'}</div></div>`;
   }
@@ -14787,7 +14810,7 @@ ${lines.join("\n")}`;
     return done ? `<a class="btn sm ghost" href="#/events/${esc(done.id)}">${icon("lock", "sm")}已轉特殊事件</a>` : `<a class="btn sm" href="#/events/new?incident=${esc(inc2.id)}">${icon("lock", "sm")}轉為特殊事件</a>`;
   }
   function reportSocial(kind) {
-    if (!isSocial2()) throw new Error("只有社工和督導可以下載");
+    if (!isSocial2()) throw new Error("只有專員和督導可以下載");
     if (kind === "visits") {
       const list4 = S.data.visits.filter((v) => v.semesterId === S.semester || !v.semesterId && v.date >= (get("semesters", S.semester)?.start || "")).sort(byDateDesc);
       return xlsx(
@@ -14994,7 +15017,27 @@ ${lines.join("\n")}`;
   // src/js/pages/journal.js
   var FILTERS = [["all", "全部"], ["pending", "待處理"], ["done", "已處理"], ["unsent", "未送出"]];
   var open = /* @__PURE__ */ new Set();
+  var jOpen = /* @__PURE__ */ new Set();
   var dirtyFb = false;
+  // 東華修改21：每日日誌依專員分區（婉瑄、汎儀各一區，其餘為「其他班級」預設收合），區內依花蓮學校順序
+  function jGroups(shown, items) {
+    if (!shown.length) return "";
+    const staff = groupStaff();
+    const groups = [...staff.map((t) => ({ key: t.id, name: `${t.name} 負責`, list: [], all: [] })), { key: "_other", name: "其他班級", list: [], all: [], other: true }];
+    const gOf = (x) => { const o = classOwner(x.cls, staff); return groups.find((g) => g.key === (o ? o.id : "_other")); };
+    for (const x of items) gOf(x).all.push(x);
+    for (const x of shown) gOf(x).list.push(x);
+    const cmp = (a, b) => clsCmp(a.cls, b.cls) || String(subjectOfClass(a.cls)).localeCompare(String(subjectOfClass(b.cls)), "zh-Hant");
+    return groups.map((g) => {
+      if (!g.list.length) return "";
+      if (!staff.length) return g.list.sort(cmp).map(card).join("");
+      const ks = g.all.map((x) => bucket(sessionState(x.session).key));
+      const nPend = g.other ? 0 : g.all.filter((x) => fbPending(x.session)).length, nUns = ks.filter((k) => k === "unsent").length, nDone = ks.filter((k) => k === "done").length;
+      const closed = g.other && !jOpen.has("_other");
+      return `<div class="jgrp${g.other ? " other" : ""}" data-grp="${esc(g.key)}"><b>${esc(g.name)}</b><span class="small"> ${g.all.length} 班</span>
+        <span class="small jgrp-stat">${g.other ? "不列入提醒" : `<b class="${nPend ? "fm-red" : ""}">待回饋 ${nPend}</b>｜已處理 ${nDone}｜<span class="${nUns ? "fm-red" : ""}">未送出 ${nUns}</span>`}</span>${g.other ? `<span class="small muted">（點這裡${closed ? "展開" : "收合"}）</span>` : ""}</div>` + (closed ? "" : g.list.sort(cmp).map(card).join(""));
+    }).join("");
+  }
   function bucket(key) {
     if (key === "pending") return "pending";
     if (key === "seen" || key === "replied") return "done";
@@ -15026,7 +15069,7 @@ ${lines.join("\n")}`;
     }
     const incs = view ? view.incidents : incidentsOf(s.id);
     const pend = x.session.pendingEdit === "是";
-    return `${pend ? `<div class="callout warn mb8">${icon("info", "sm")} ${sup ? `老師送出後又修改了內容、還沒重新送出；下面是第 ${esc(view?.version || s.submitVersion || "")} 版（${esc((view?.at || s.submittedAt || "").slice(0, 16))} 送出）的內容。` : "你在送出後修改了內容，社工看到的仍是上一次送出的版本；改好後請到課後紀錄按「更新並重新送出」。"}</div>` : ""}
+    return `${pend ? `<div class="callout warn mb8">${icon("info", "sm")} ${sup ? `老師送出後又修改了內容、還沒重新送出；下面是第 ${esc(view?.version || s.submitVersion || "")} 版（${esc((view?.at || s.submittedAt || "").slice(0, 16))} 送出）的內容。` : "你在送出後修改了內容，專員看到的仍是上一次送出的版本；改好後請到課後紀錄按「更新並重新送出」。"}</div>` : ""}
     <div class="grid g2" style="gap:10px 24px">
       <dl class="kv"><dt>時間</dt><dd>${esc(s.start || x.slot.start || "")}–${esc(s.end || x.slot.end || "")}　${hoursText(s.start || x.slot.start, s.end || x.slot.end)}</dd>
         <dt>靜心活動</dt><dd>${esc(s.mindful || "—")}</dd><dt>教學重點</dt><dd>${esc(s.focus || "—")}</dd></dl>
@@ -15115,12 +15158,16 @@ ${lines.join("\n")}`;
       <div class="pills no-print" style="margin-bottom:14px">${FILTERS.map(([k, l]) => `<button class="pill ${filter === k ? "on" : ""}" data-f="${k}">${l} <b>${cnt[k]}</b></button>`).join("")}</div>
       ${holiday ? `<div class="callout warn mb8">${icon("info", "sm")} ${esc(holiday.name)}（全分校停課）${holiday.makeup ? `，${esc(holiday.makeup.slice(5).replace("-", "/"))} 補課` : ""}</div>` : ""}
       ${closuresOn(date).map((r) => `<div class="callout ${r.kind === "孩子學校放假" ? "accent" : "warn"} mb8">${icon("info", "sm")} ${r.kind === "孩子學校放假" ? `${esc(r.schools)} 放假（${esc(r.name)}），這些學校的孩子請假，班照常上課` : `${esc([r.sites, (r.classIds || "").split("、").filter(Boolean).map((id) => get("classes", id)?.name).filter(Boolean).join("、")].filter(Boolean).join("、"))} 停課（${esc(r.name)}）`}${r.makeup ? `，${esc(r.makeup.slice(5).replace("-", "/"))} 補課` : ""}</div>`).join("")}
-      <div id="jlist">${shown.map(card).join("") || `<div class="card"><div class="empty">${icon("journal")}<div>${items.length ? "這個篩選沒有班級" : "這天沒有排課"}</div></div></div>`}</div>`;
+      <div id="jlist">${jGroups(shown, items) || `<div class="card"><div class="empty">${icon("journal")}<div>${items.length ? "這個篩選沒有班級" : "這天沒有排課"}</div></div></div>`}</div>`;
       ctx.el.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => ctx.go(`#/journal?date=${date}&f=${b.dataset.f}`));
       ctx.el.querySelectorAll('.jcard-head[data-toggle="1"]').forEach((hd) => hd.onclick = () => {
         const cid = hd.parentElement.dataset.cid;
         if (open.has(cid)) open.delete(cid);
         else open.add(cid);
+        this.render(ctx);
+      });
+      ctx.el.querySelectorAll('.jgrp[data-grp="_other"]').forEach((hd) => hd.onclick = () => {
+        jOpen.has("_other") ? jOpen.delete("_other") : jOpen.add("_other");
         this.render(ctx);
       });
       ctx.el.querySelectorAll("[data-unsub]").forEach((b) => b.onclick = async (e) => {
@@ -15688,7 +15735,7 @@ ${lines.join("\n")}`;
     const rows2 = st4.blocks.map((b, i) => {
       if (isBackup2(b)) {
         const no = backupNo(b);
-        const head2 = i === firstBackup ? `<tr class="backup-head"><td colspan="${n + 1}"><b>備用任務</b>　孩子提早完成時使用；第 1 項須為${esc(subjectOfClass(st4.cls))}學習任務並優先執行，第 2、3 項可選其他類，執行方式請與社工討論。</td></tr>` : "";
+        const head2 = i === firstBackup ? `<tr class="backup-head"><td colspan="${n + 1}"><b>備用任務</b>　孩子提早完成時使用；第 1 項須為${esc(subjectOfClass(st4.cls))}學習任務並優先執行，第 2、3 項可選其他類，執行方式請與專員討論。</td></tr>` : "";
         return `${head2}<tr class="backup"><td class="time nolink"><b>備用 ${no}</b><span>${no === 1 ? esc(subjectOfClass(st4.cls)) + "學習任務" : "可選其他類"}</span></td>${kids.map((k) => {
           if (leaveOf(k.id, st4.date)) return `<td style="${LEAVE_BG}"></td>`;
           const c = b.tasks[k.id]?.content || "";
@@ -16058,7 +16105,7 @@ ${lines.join("\n")}`;
     const isOther = !!cur && !list3.includes(cur);
     const kidName2 = get("students", kid)?.name || "";
     const body = h(`<div class="stack gap12"><div class="row"><b>${esc(kidName2)}</b><span class="muted small">備用任務第 ${no} 項</span></div>
-    <div class="small muted">${no === 1 ? `第 1 項須為${esc(subj)}學習任務，並優先執行。` : "可選本科或其他類，執行方式請與社工討論。"}</div>
+    <div class="small muted">${no === 1 ? `第 1 項須為${esc(subj)}學習任務，並優先執行。` : "可選本科或其他類，執行方式請與專員討論。"}</div>
     <label class="field"><span>備用任務</span><select class="select" data-x="pick"><option value="">請選擇</option>${list3.map((x) => `<option ${!isOther && x === cur ? "selected" : ""}>${esc(x)}</option>`).join("")}<option value="__other__" ${isOther ? "selected" : ""}>其他（自行輸入）</option></select></label>
     <label class="field" data-x="otherwrap" ${isOther ? "" : "hidden"}><span>自行輸入</span><input class="input" data-x="other" value="${esc(isOther ? cur : "")}" placeholder="例：摺紙、數學桌遊"></label>
     <div class="row wrap"><button class="btn sm" data-x="all">套用到這列所有孩子</button><button class="btn sm" data-x="allrows">這位孩子的 3 項都套用到全班</button>
@@ -16420,11 +16467,11 @@ ${lines.join("\n")}`;
     const body = h(lv ? `<div class="stack" style="gap:8px"><b>${esc(k?.name || "")}　${mdw(st4.date)} 請假</b>
       <div class="small">假別：${esc(lv.type)}${lv.note ? `・${esc(lv.note)}` : ""}<div class="muted">登記人：${esc(lv.by || "")}</div></div>
       <div class="small muted">這一天的所有課都算請假，課後紀錄會自動帶入「請假」。</div>
-      ${ok2 ? '<div class="row"><span class="sp"></span><button class="btn sm danger" data-lv="del">取消請假</button></div>' : '<div class="small muted">只有這個班的老師、當天的代課老師、社工或督導可以修改。</div>'}</div>` : ok2 ? `<div class="stack" style="gap:8px"><b>${esc(k?.name || "")}　${mdw(st4.date)} 請假</b>
+      ${ok2 ? '<div class="row"><span class="sp"></span><button class="btn sm danger" data-lv="del">取消請假</button></div>' : '<div class="small muted">只有這個班的老師、當天的代課老師、專員或督導可以修改。</div>'}</div>` : ok2 ? `<div class="stack" style="gap:8px"><b>${esc(k?.name || "")}　${mdw(st4.date)} 請假</b>
       <div class="seg pick" data-lvt>${["事假", "病假", "其他"].map((t) => `<button type="button" data-v="${t}">${t}</button>`).join("")}</div>
       <input class="input" data-lv-note placeholder="說明（選填），例：家長來電，回診">
       <div class="small muted">只登記這一天；這一天的所有課都算請假，課後紀錄會自動帶入。</div>
-      <div class="row"><span class="sp"></span><button class="btn sm primary" data-lv="save">登記請假</button></div></div>` : `<div class="small muted">只有這個班的老師、當天的代課老師、社工或督導可以登記請假。</div>`);
+      <div class="row"><span class="sp"></span><button class="btn sm primary" data-lv="save">登記請假</button></div></div>` : `<div class="small muted">只有這個班的老師、當天的代課老師、專員或督導可以登記請假。</div>`);
     const pop = popover(anchor, body, { width: 300 });
     let type = "";
     body.addEventListener("click", async (e) => {
@@ -16678,7 +16725,7 @@ ${lines.join("\n")}`;
           ${S.meta?.ai?.enabled ? `<button class="btn sm" data-ai="${k.id}">${icon("sparkle", "sm")}AI 潤稿</button>` : ""}
           ${r.tags ? r.tags.split(/[、,]/).filter(Boolean).map((t) => `<span class="chip outline">${esc(t)}</span>`).join("") : ""}</div>` : ""}
         ${suggestBox(k.id, rs.suggest[k.id])}
-        ${r.polished ? `<label class="field mt8"><span>整理後紀錄（社工與家長看到的版本，可再修改）</span><textarea class="textarea" data-f="polished" rows="2">${esc(r.polished)}</textarea></label>` : ""}`)}
+        ${r.polished ? `<label class="field mt8"><span>整理後紀錄（專員與家長看到的版本，可再修改）</span><textarea class="textarea" data-f="polished" rows="2">${esc(r.polished)}</textarea></label>` : ""}`)}
       <div><button type="button" class="btn sm dashed" data-help="${k.id}">${icon("plus", "sm")}需要協助／事件</button></div>
     </div></div>`;
   }
@@ -16747,10 +16794,10 @@ ${lines.join("\n")}`;
     <div class="card mt16"><div class="card-head"><h3>點名與學習紀錄</h3><span class="sub" id="r-count"></span><span class="sp"></span>
       ${canOrder(rs.cid) && rs.kids.length > 1 ? `<button class="btn sm" id="r-order">${icon("users", "sm")}孩子順序</button>` : ""}<button class="btn sm" id="r-allin">${icon("check", "sm")}全部出席</button><button class="btn sm" id="r-tidyall">${icon("sparkle", "sm")}全部整理文字</button></div>
       <div class="card-body" id="r-kids">${rs.kids.map(kidRow2).join("") || `<div class="empty">${icon("users")}<div>這個班還沒有孩子名單，請到「班級與課表」設定。</div></div>`}</div></div>
-    <div class="card mt16"><div class="card-head"><h3>事件</h3><span class="sub">衝突、受傷、身體不適、情緒等需要社工知道的事</span><span class="sp"></span>
+    <div class="card mt16"><div class="card-head"><h3>事件</h3><span class="sub">衝突、受傷、身體不適、情緒等需要專員知道的事</span><span class="sp"></span>
       <button class="btn sm" id="r-addinc">${icon("plus", "sm")}新增事件</button></div>
       <div class="card-body" id="r-incs">${rs.incidents.map(incidentRow).join("") || '<div class="small muted">沒有事件</div>'}</div></div>
-    <div class="card mt16"><div class="card-head"><h3>課後紀錄（整體）</h3><span class="sub">今天全班的狀況、需要社工協助的事</span></div>
+    <div class="card mt16"><div class="card-head"><h3>課後紀錄（整體）</h3><span class="sub">今天全班的狀況、需要專員協助的事</span></div>
       <div class="card-body"><textarea class="textarea" data-info="note" rows="3" placeholder="例：全班大致穩定，有兩位孩子進度落後，下次個別加強">${esc(rs.info.note)}</textarea>
         <div class="row mt8"><button class="btn sm" data-tidy="__session">${icon("sparkle", "sm")}整理文字</button>
           ${S.meta?.ai?.enabled ? `<button class="btn sm" data-ai="__session">${icon("sparkle", "sm")}AI 潤稿</button>` : ""}</div>
@@ -17041,7 +17088,7 @@ ${lines.join("\n")}`;
       b.disabled = true;
     });
     try {
-      await mutate("/api/session/save", payload, submit ? "課後紀錄已送出，社工會在每日日誌看到" : "草稿已儲存");
+      await mutate("/api/session/save", payload, submit ? "課後紀錄已送出，專員會在每日日誌看到" : "草稿已儲存");
       const noNote = rs.kids.filter((k) => {
         const r = rs.recs[k.id];
         return isHere(r.attendance || "出席") && emoSeen(r) && !r.note.trim();
@@ -17257,7 +17304,7 @@ ${lines.join("\n")}`;
     $("#e-need", a).onclick = () => needModal([c], st5.term);
     $("#e-xlsx", a).onclick = () => downloadFile([c]);
     ctx.title("英語檢測", `${esc(c.name)}・${esc(teacherOfClass(c))}・${esc(termLabel(st5.term))}`);
-    ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} ${canPlan2() ? "學期初替每位孩子排好檢測卷與日期（可用「整班排一場」一次排）；老師會依孩子上課的反應選階數與版本，考完填各大題錯誤題數。" : "社工已排好檢測卷與日期。考前依孩子上課的反應選<b>階數</b>與<b>版本</b>（系統會給建議），考完填各大題錯誤題數（全對填 0）和答題狀況，系統會依準則評估。"}</div>
+    ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} ${canPlan2() ? "學期初替每位孩子排好檢測卷與日期（可用「整班排一場」一次排）；老師會依孩子上課的反應選階數與版本，考完填各大題錯誤題數。" : "專員已排好檢測卷與日期。考前依孩子上課的反應選<b>階數</b>與<b>版本</b>（系統會給建議），考完填各大題錯誤題數（全對填 0）和答題狀況，系統會依準則評估。"}</div>
     ${canPlan2() ? `<div class="card mb8"><div class="card-body row wrap" style="gap:8px"><b>整班排一場</b><input type="date" class="input" id="e-bdate" value="${todayISO()}" style="width:auto">
       <button class="btn sm" id="e-batch">${icon("plus", "sm")}替每位孩子排一張</button><span class="small muted">會依孩子的紀錄建議下一張，排好可以再改</span></div></div>` : ""}
     <div class="card"><div class="card-head"><h3>孩子</h3><span class="sub" id="e-count"></span><span class="sp"></span>
@@ -17873,7 +17920,7 @@ ${lines.join("\n")}`;
           <td class="num">${m.incidents || '<span class="muted">0</span>'}</td>
           <td class="small nowrap">${m.lastAttended ? md2(m.lastAttended) : '<span class="muted">—</span>'}</td></tr>`;
     }).join("") || `<tr><td colspan="10"><div class="empty">${icon("users")}<div>沒有符合條件的孩子</div></div></td></tr>`}</tbody></table></div></div>
-    <p class="small muted mt12">${icon("info", "sm")} 風險由系統規則計算（出席、學習表現、任務完成、事件、老師紀錄關鍵字），不是診斷；請搭配老師與社工的觀察判斷。規則可在「系統設定」查看。</p>`;
+    <p class="small muted mt12">${icon("info", "sm")} 風險由系統規則計算（出席、學習表現、任務完成、事件、老師紀錄關鍵字），不是診斷；請搭配老師與專員的觀察判斷。規則可在「系統設定」查看。</p>`;
     ctx.el.querySelectorAll("[data-level]").forEach((b) => b.onclick = () => go2({ level: b.dataset.level }));
     ctx.el.querySelectorAll("[data-sort]").forEach((b) => b.onclick = () => go2({ sort: b.dataset.sort }));
     ctx.el.querySelectorAll("tr[data-id]").forEach((tr) => tr.onclick = () => ctx.go(`#/kids/${tr.dataset.id}`));
@@ -18089,7 +18136,7 @@ ${lines.join("\n")}`;
         <label class="field"><span>急迫程度</span><select class="select" id="pe-urgent">${["一般", "急"].map((u) => `<option ${u === (row.urgent || "一般") ? "selected" : ""}>${u}</option>`).join("")}</select></label>
       </div>
       <div id="pe-warn"></div>
-      <div class="small muted">${icon("info", "sm")} 發文會存到你自己的檔案（${S.who?.role === "teacher" ? `老師/${esc(S.who.name)}.json` : "督導.json"}），所有老師都看得到。涉及孩子隱私的細節請斟酌，需要立即處理的狀況請同時通知督導／社工。</div>
+      <div class="small muted">${icon("info", "sm")} 發文會存到你自己的檔案（${S.who?.role === "teacher" ? `老師/${esc(S.who.name)}.json` : "督導.json"}），所有老師都看得到。涉及孩子隱私的細節請斟酌，需要立即處理的狀況請同時通知督導／專員。</div>
     </div>`,
       foot: `${!isNew && canEdit(p) ? `<button class="btn danger" data-del>${icon("trash", "sm")}刪除</button>` : ""}<span class="sp"></span>
       <button class="btn" data-cancel>取消</button><button class="btn primary" data-save>${icon("send", "sm")}${isNew ? "發表" : "儲存"}</button>`
@@ -18369,7 +18416,7 @@ ${lines.join("\n")}`;
         input = `<input class="input" name="${col4.key}" ${al} value="${esc(v)}" placeholder="16:00" pattern="\\d{1,2}:\\d{2}">`;
         break;
       case "enum":
-        input = `<select class="select" name="${col4.key}" ${al}><option value=""></option>${col4.options.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+        input = `<select class="select" name="${col4.key}" ${al}><option value=""></option>${col4.options.map((o) => `<option value="${esc(o)}" ${o === v ? "selected" : ""}>${esc(roleLabel(o))}</option>`).join("")}</select>`;
         break;
       case "ref":
         input = `<select class="select" name="${col4.key}" ${al}><option value=""></option>${refOptions(col4.ref).map((o) => `<option value="${esc(o.value)}" ${String(o.value) === String(v) ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
@@ -18412,7 +18459,7 @@ ${lines.join("\n")}`;
       title: title || `${isNew ? "新增" : "編輯"}${t.label}`,
       wide,
       body: `<div class="small muted mb8">${icon("database", "sm")} 資料表「${esc(t.sheet)}」・${BASE_TABLES.includes(key) ? "存在 基本資料.json（督導維護）" : "存在你自己的檔案"}${t.note ? "・" + esc(t.note) : ""}</div>
-      ${locked ? `<div class="callout warn small mb8">${icon("lock", "sm")} 基本資料由社工／督導維護，老師只能查看。需要修改請在論壇或直接通知督導。</div>` : ""}
+      ${locked ? `<div class="callout warn small mb8">${icon("lock", "sm")} 基本資料由專員／督導維護，老師只能查看。需要修改請在論壇或直接通知督導。</div>` : ""}
       <form class="rec-form">${formHtml3(key, data, { hide })}</form>${extra}`,
       foot: locked ? `<span class="sp"></span><button class="btn" data-cancel>關閉</button>` : `${isNew ? "" : `<button class="btn danger" data-del>${icon("trash", "sm")}刪除</button>`}<span class="sp"></span>
       <button class="btn" data-cancel>取消</button><button class="btn primary" data-save>${icon("save", "sm")}儲存</button>`
@@ -19121,8 +19168,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       ${editing ? `<div class="small">日期：<b>${mdw(row.date)}</b></div>` : `<div class="row wrap" style="gap:8px"><label class="field"><span>從</span><input class="input" type="date" data-k="from" value="${st9.from}"></label>
         <label class="field"><span>到</span><input class="input" type="date" data-k="to" value="${st9.to}"></label></div>
         <div><div class="small muted mb4">這段期間有上課的日期（取消勾選的不排代課）</div><div class="row wrap" style="gap:6px 14px">${ds.map((d) => `<label class="row small" style="gap:4px"><input type="checkbox" data-d="${d}" ${st9.picked.set.has(d) ? "checked" : ""}>${mdw(d)}${get("substitutes", `SUB-${st9.classId}-${d}`) ? '<span class="chip warn small">已排</span>' : ""}</label>`).join("") || '<span class="small muted">這段期間這個班沒有課</span>'}</div></div>`}
-      <label class="field"><span>代課老師</span><select class="select" data-k="teacherId"><option value="">請選擇</option>${ppl.map((t) => `<option value="${t.id}" ${t.id === st9.teacherId ? "selected" : ""}>${esc(t.name)}${t.role && t.role !== "課輔老師" ? `（${esc(t.role)}）` : ""}</option>`).join("")}</select></label>
-      <div class="small muted" style="margin-top:-6px">名冊上沒有的人，先到「老師名冊」新增並填 Email，他才能登入。社工自己代課也選自己。</div>
+      <label class="field"><span>代課老師</span><select class="select" data-k="teacherId"><option value="">請選擇</option>${ppl.map((t) => `<option value="${t.id}" ${t.id === st9.teacherId ? "selected" : ""}>${esc(t.name)}${t.role && t.role !== "課輔老師" ? `（${esc(roleLabel(t.role))}）` : ""}</option>`).join("")}</select></label>
+      <div class="small muted" style="margin-top:-6px">名冊上沒有的人，先到「老師名冊」新增並填 Email，他才能登入。專員自己代課也選自己。</div>
       <div class="row wrap" style="gap:8px"><label class="field"><span>原因</span><select class="select" data-k="reason">${SUB_REASONS.map((x) => `<option ${x === st9.reason ? "selected" : ""}>${x}</option>`).join("")}</select></label>
         <label class="field grow"><span>備註</span><input class="input" data-k="note" value="${esc(st9.note)}" placeholder="例：教學流程已由原老師排好"></label></div>`;
     };
@@ -19221,7 +19268,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       }));
     });
     const tot = list3.reduce((s, r) => s + hoursOf(r), 0);
-    return `<div class="callout small mb8">${icon("info", "sm")} 原本的老師先排好那天的教學流程，代課老師登入後，在「課後紀錄」寫當天的紀錄並送出。代課老師只看得到排到的那一天、那一個班。${sup ? "" : "（代課由社工安排）"}</div>
+    return `<div class="callout small mb8">${icon("info", "sm")} 原本的老師先排好那天的教學流程，代課老師登入後，在「課後紀錄」寫當天的紀錄並送出。代課老師只看得到排到的那一天、那一個班。${sup ? "" : "（代課由專員安排）"}</div>
     <div class="row wrap mb8" style="gap:8px">${sup ? `<button class="btn primary" id="sb-new">${icon("plus", "sm")}安排代課</button>` : ""}
       <select class="select" id="sb-m" style="width:auto"><option value="">全部月份</option>${months.map((m) => `<option value="${m}" ${m === month ? "selected" : ""}>${+m.slice(5)} 月</option>`).join("")}</select>
       <span class="sp"></span><span class="small muted">${list3.length} 天・${Math.round(tot * 10) / 10} 小時</span>${sup ? `<button class="btn" id="sb-xls">${icon("download", "sm")}代課統計 Excel</button>` : ""}</div>
@@ -19415,7 +19462,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const pool = sup ? classes() : myClasses();
       ctx.title("班級與課表", `${esc(S.semester)}・${pool.length} 個班・${new Set(pool.flatMap((c) => rosterIds(c.id))).size} 位孩子`);
       const a = ctx.actions(`<div class="btn-group">${TABS2.map(([k, l]) => `<button class="btn ${tab === k ? "primary" : ""}" data-tab="${k}">${l}</button>`).join("")}</div>
-      ${sup ? `${isScoped2() ? "" : `<button class="btn" id="c-roster" title="匯入「課輔編班報表」：國語／數學／英語的班級、老師、孩子與上課時段">${icon("upload", "sm")}匯入編班報表</button>`}<button class="btn" id="c-new">${icon("plus", "sm")}新增班級</button>` : ""}${isSocial2() ? `<button class="btn" id="c-e12" title="E12 本期班級編班總表（只有社工／督導）">${icon("download", "sm")}E12 編班表</button>` : ""}<button class="btn ghost" id="c-print" title="列印">${icon("print")}</button>`);
+      ${sup ? `${isScoped2() ? "" : `<button class="btn" id="c-roster" title="匯入「課輔編班報表」：國語／數學／英語的班級、老師、孩子與上課時段">${icon("upload", "sm")}匯入編班報表</button>`}<button class="btn" id="c-new">${icon("plus", "sm")}新增班級</button>` : ""}${isSocial2() ? `<button class="btn" id="c-e12" title="E12 本期班級編班總表（只有專員／督導）">${icon("download", "sm")}E12 編班表</button>` : ""}<button class="btn ghost" id="c-print" title="列印">${icon("print")}</button>`);
       a.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => ctx.go(`#/classes?tab=${b.dataset.tab}`));
       $("#c-new", a)?.addEventListener("click", () => openClassDrawer(null));
       $("#c-roster", a)?.addEventListener("click", () => importRosterFlow());
@@ -19466,7 +19513,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const today3 = todayISO();
       const list3 = [...S.data.teachers].sort((a2, b) => (a2.status === "離職") - (b.status === "離職") || (a2.role === "課輔老師" ? 0 : 1) - (b.role === "課輔老師" ? 0 : 1) || byName(a2, b));
       ctx.title("老師名冊", `${list3.filter((t) => t.status !== "離職").length} 位在職・送出率＝本學期至今已送出課後紀錄 ÷ 應上課堂數`);
-      const a = ctx.actions(isSupervisor2() ? `${isScoped2() ? "" : `<button class="btn" id="t-import" title="Excel：姓名、Email、角色（課輔老師／社工／督導）">${icon("upload", "sm")}匯入帳號清單</button>`}
+      const a = ctx.actions(isSupervisor2() ? `${isScoped2() ? "" : `<button class="btn" id="t-import" title="Excel：姓名、Email、角色（課輔老師／專員／督導）">${icon("upload", "sm")}匯入帳號清單</button>`}
       <button class="btn primary" id="t-new">${icon("plus", "sm")}新增老師</button>` : "");
       a.querySelector("#t-new")?.addEventListener("click", () => openRecordDrawer("teachers", null, { defaults: { role: "課輔老師", status: "在職" } }));
       a.querySelector("#t-import")?.addEventListener("click", () => importAccountsFlow());
@@ -19564,7 +19611,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       <div class="grow"><div><b>${esc(k.name)}</b>　<span class="small muted">${esc(k.id)}</span>　<span class="chip outline">${esc(k.status || "—")}</span></div>
         <div class="small">學號 ${esc(k.studentNo || "—")}・${esc(k.school || "學校未填")}・${k.grade ? esc(k.grade) + " 年級" : "年級未填"}</div>
         <div class="small muted">班級：${cls.length ? esc(cls.join("、")) : "沒有分班"}</div>
-        <div class="small muted">課後紀錄 ${l.records}・任務 ${l.tasks}・檢測成績 ${l.scores}・評語 ${l.evaluations}・事件 ${l.incidents}・社工紀錄 ${l.social}</div></div></label>`;
+        <div class="small muted">課後紀錄 ${l.records}・任務 ${l.tasks}・檢測成績 ${l.scores}・評語 ${l.evaluations}・事件 ${l.incidents}・專員紀錄 ${l.social}</div></div></label>`;
     }).join("")}
     <div class="row mt8"><span class="small muted grow">選好要保留的那筆，其他筆的資料會移過來</span><button class="btn primary sm" data-merge="${gi}">${icon("check", "sm")}合併成一筆</button></div></div>`;
   }
@@ -19574,7 +19621,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const kids = rows("students").sort((a, b) => String(a.name).localeCompare(String(b.name), "zh-Hant"));
       const opt = (sel) => kids.map((k2) => `<option value="${esc(k2.id)}" ${k2.id === sel ? "selected" : ""}>${esc(k2.name)}（${esc(k2.studentNo || k2.id)}・${esc(k2.school || "")}）</option>`).join("");
       const body = document.createElement("div");
-      body.innerHTML = `<p class="small muted" style="margin:0;line-height:1.7">同學號、或同姓名又同學校的孩子會列在這裡。合併後，另一筆的分班、課後紀錄、任務、成績、評語、事件與社工紀錄都會改到保留的那筆，另一筆會刪除。</p>
+      body.innerHTML = `<p class="small muted" style="margin:0;line-height:1.7">同學號、或同姓名又同學校的孩子會列在這裡。合併後，另一筆的分班、課後紀錄、任務、成績、評語、事件與專員紀錄都會改到保留的那筆，另一筆會刪除。</p>
       ${groups.length ? groups.map(groupHtml).join("") : `<div class="callout mt12 small">${icon("check", "sm")} 沒有找到疑似重複的孩子。</div>`}
       <details class="mt12"><summary class="small" style="cursor:pointer">名字打錯的兩筆？手動選兩位合併</summary>
         <div class="grid g2 mt8" style="gap:8px"><label class="field"><span>保留</span><select class="select" id="mm-keep"><option value="">選擇孩子</option>${opt("")}</select></label>
@@ -19605,7 +19652,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const k = getRow("students", pick3.keep);
       const lines = pick3.drops.map((id) => {
         const d = getRow("students", id), { l } = kidInfo(d);
-        return `<li><b>${esc(d.name)}</b>（${esc(d.studentNo || d.id)}）：分班 ${l.enrollments.length}、課後紀錄 ${l.records}、任務 ${l.tasks}、檢測成績 ${l.scores}、評語 ${l.evaluations}、事件 ${l.incidents}、社工紀錄 ${l.social}</li>`;
+        return `<li><b>${esc(d.name)}</b>（${esc(d.studentNo || d.id)}）：分班 ${l.enrollments.length}、課後紀錄 ${l.records}、任務 ${l.tasks}、檢測成績 ${l.scores}、評語 ${l.evaluations}、事件 ${l.incidents}、專員紀錄 ${l.social}</li>`;
       }).join("");
       const ok2 = await confirmBox(`保留 <b>${esc(k.name)}</b>（${esc(k.studentNo || k.id)}・${esc(k.school || "")}），把下面的資料移過來後刪除：<ul style="margin:8px 0;padding-left:20px;line-height:1.8">${lines}</ul><span class="small muted">合併後不能直接復原；每天第一次存檔前的備份仍保留在「備份」資料夾。</span>`, { okText: "合併", title: "確認合併" });
       if (!ok2) continue;
@@ -19651,6 +19698,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
   function cell(col4, v) {
     if (v == null || v === "") return '<span class="muted">—</span>';
     if (col4.kind === "ref") return esc(refLabel(col4.ref, v));
+    if (col4.key === "role") return esc(roleLabel(String(v)));
     const s = String(v);
     return esc(s.length > 40 ? s.slice(0, 40) + "…" : s);
   }
@@ -19733,22 +19781,22 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
           ${sems.length > 1 ? `<div class="row wrap" style="gap:8px;align-items:flex-end;border-top:1px solid var(--line-2);padding-top:12px">
             <label class="field"><span>刪除開錯或開太早的學期（只限還沒有任何紀錄的學期）</span><select class="select" id="del-sem">${sems.filter((s) => s.id !== S.settings.currentSemester).map((s) => `<option value="${esc(s.id)}">${esc(s.id)}　${esc(s.name)}</option>`).join("")}</select></label>
             <button class="btn danger" id="del-go">${icon("trash", "sm")}刪除學期</button></div>` : ""}</div></div>` : `<div class="card"><div class="card-head"><h3>這台電腦</h3></div><div class="card-body stack">
-          <div class="row"><span class="grow">目前身分：<b>${esc(S.who?.name || "未選擇")}</b>（${esc(scoped ? S.who.title || "社工" : "課輔老師")}）</span><button class="btn sm" id="me-switch2">${icon(cloud ? "user" : "swap", "sm")}${cloud ? "我的帳號" : "切換身分"}</button></div>
-          ${scoped ? `<div class="callout small" style="line-height:1.8">${icon("lock", "sm")} 你負責的範圍：<b>${esc([...(S.who.scope || []), ...(S.who.scopeCls || []).map((id) => get("classes", id)?.name).filter(Boolean)].join("、"))}</b><br>只看得到、也只改得到這些據點與班級的班級、孩子與社工紀錄。學期、停課日、功能開關等系統設定由督導修改。</div>` : `<div class="small muted" style="line-height:1.8">你填寫的教學流程、課後紀錄與論壇發文，都存在 <code>${esc(st9?.myFile || "")}</code>。基本資料（孩子、班級、課表）由督導維護。</div>`}</div></div>`}
+          <div class="row"><span class="grow">目前身分：<b>${esc(S.who?.name || "未選擇")}</b>（${esc(scoped ? roleLabel(S.who.title || "專員") : "課輔老師")}）</span><button class="btn sm" id="me-switch2">${icon(cloud ? "user" : "swap", "sm")}${cloud ? "我的帳號" : "切換身分"}</button></div>
+          ${scoped ? `<div class="callout small" style="line-height:1.8">${icon("lock", "sm")} 你負責的範圍：<b>${esc([...(S.who.scope || []), ...(S.who.scopeCls || []).map((id) => get("classes", id)?.name).filter(Boolean)].join("、"))}</b><br>只看得到、也只改得到這些據點與班級的班級、孩子與專員紀錄。學期、停課日、功能開關等系統設定由督導修改。</div>` : `<div class="small muted" style="line-height:1.8">你填寫的教學流程、課後紀錄與論壇發文，都存在 <code>${esc(st9?.myFile || "")}</code>。基本資料（孩子、班級、課表）由督導維護。</div>`}</div></div>`}
       </div>
 
       ${sup ? `<div class="card mt16"><div class="card-head"><h3>功能開關</h3><span class="sub">關掉這個分校用不到的功能，選單和待辦提醒會一起隱藏；已經有的資料不會刪除，之後再打開就回來</span><span class="sp"></span>
         <button class="btn sm primary" id="feat-save">${icon("save", "sm")}儲存功能開關</button></div>
         <div class="card-body"><div class="grid g3" style="gap:10px 24px">${FEATURES.map(([id, name, note]) => `<label class="row" style="gap:8px;align-items:flex-start;cursor:pointer">
           <input type="checkbox" data-feat="${id}" ${featureOn(id) ? "checked" : ""} style="margin-top:4px"><span><b>${esc(name)}</b><br><span class="small muted">${esc(note)}</span></span></label>`).join("")}</div>
-          <div class="small muted mt12">教學流程、課後紀錄、點名與月出席、學習檔案、社工紀錄是核心功能，不能關閉。</div></div></div>` : ""}
+          <div class="small muted mt12">教學流程、課後紀錄、點名與月出席、學習檔案、專員紀錄是核心功能，不能關閉。</div></div></div>` : ""}
 
       ${sup && isSocial2() ? (() => {
         const sws = [...DB.T.teachers.values()].filter((t) => t && t.role === "社工" && t.status !== "離職" && !t.deleted).sort((a, b) => String(a.id).localeCompare(String(b.id)));
         const sites2 = allSites();
-        return `<div class="card mt16"><div class="card-head"><h3>社工負責範圍</h3><span class="sub">替每位社工勾選負責的學校；同一間學校有國數班和英數班時，分成「○○英數」「○○國數」兩項。都沒有勾＝看得到全部</span><span class="sp"></span>
+        return `<div class="card mt16"><div class="card-head"><h3>專員負責範圍</h3><span class="sub">替每位專員勾選負責的學校；同一間學校有國數班和英數班時，分成「○○英數」「○○國數」兩項。都沒有勾＝看得到全部</span><span class="sp"></span>
           ${sws.length ? `<button class="btn sm primary" id="scope-save">${icon("save", "sm")}儲存負責範圍</button>` : ""}</div>
-          <div class="card-body">${!sws.length ? '<div class="small muted">老師名冊上還沒有角色是「社工」的人。</div>' : !sites2.length ? '<div class="small muted">還沒有班級，請先匯入編班報表。</div>' : sws.map((t) => {
+          <div class="card-body">${!sws.length ? '<div class="small muted">老師名冊上還沒有角色是「專員」的人。</div>' : !sites2.length ? '<div class="small muted">還沒有班級，請先匯入編班報表。</div>' : sws.map((t) => {
             const mine = new Set(String(t.scopeSites || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean));
             const mineC = new Set(String(t.scopeClasses || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean));
             const bySite = new Map();
@@ -19764,7 +19812,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
               <div class="row wrap mt8" style="gap:6px 16px">${units.map((u) => u.site ? `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-site="${esc(u.site)}" ${u.on ? "checked" : ""}>${esc(u.label)}</label>` : `<label class="row small" style="gap:6px;cursor:pointer"><input type="checkbox" data-scope-grp="${esc(u.ids.join(","))}" ${u.on ? "checked" : ""}>${esc(u.label)}</label>`).join("")}</div>
               ${[...mine].filter((x) => !sites2.includes(x)).length ? `<div class="small muted mt4">已不存在的據點：${esc([...mine].filter((x) => !sites2.includes(x)).join("、"))}（儲存後會移除）</div>` : ""}</div>`;
           }).join("")}
-          <div class="small muted mt12" style="line-height:1.8">據點來自「班級與課表」裡每個班的據點欄位。社工本人、督導與腳本擁有者的權限不受影響；調整後，社工重新整理網頁就會生效。</div></div></div>`;
+          <div class="small muted mt12" style="line-height:1.8">據點來自「班級與課表」裡每個班的據點欄位。專員本人、督導與腳本擁有者的權限不受影響；調整後，專員重新整理網頁就會生效。</div></div></div>`;
       })() : ""}
 
       ${sup ? (() => {
@@ -19830,7 +19878,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
           <div class="card-body"><ol class="small ink2" style="line-height:1.85;padding-left:20px;margin:0">${(ins?.rulesText || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ol>
             <div class="callout mt12 small">${icon("info", "sm")} 「整理文字」也是規則：統一標點、把「很吵」「都不會」等用語改得較中性、標出「笨」等標籤化字詞，並抓出「被打」「霸凌」等需立即關注的字詞提醒督導。</div></div></div>
         <div class="card"><div class="card-head"><h3>這台電腦</h3></div><div class="card-body stack">
-          <div class="row"><span class="grow">目前身分：<b>${esc(S.who?.name || "未選擇")}</b>（${S.who?.role === "teacher" ? "課輔老師" : "社工／督導"}）</span>
+          <div class="row"><span class="grow">目前身分：<b>${esc(S.who?.name || "未選擇")}</b>（${S.who?.role === "teacher" ? "課輔老師" : "專員／督導"}）</span>
             <button class="btn sm" id="me-switch">${icon(cloud ? "user" : "swap", "sm")}${cloud ? "我的帳號" : "切換身分"}</button></div>
           <div class="small muted" style="line-height:1.8">${cloud ? `已用 <b>${esc(DB.backend.user)}</b> 登入。身分依 Email 對應老師名冊；課輔老師只會讀到自己班級的資料。共用電腦用完請登出。` : `身分決定畫面顯示與存檔的檔案，不是帳號登入。資料夾的存取權限由學校／機構的共用資料夾權限管理。
             請使用 <b>Edge</b> 或 <b>Chrome</b> 電腦版開啟，才能直接存檔。`}</div></div></div>
@@ -19902,7 +19950,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         try {
           for (const row of changes) await post("/api/save", { table: "teachers", row });
           await sync();
-          toast(`已更新 ${changes.length} 位社工的負責範圍`);
+          toast(`已更新 ${changes.length} 位專員的負責範圍`);
           ctx.rerender ? ctx.rerender() : ctx.go(location.hash);
         } catch (e) {
           toast(e.message, "err");
@@ -20374,10 +20422,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const fmFilter = ["need", "todo", "all"].includes(ctx.query.get("f")) ? ctx.query.get("f") : "need";
     const needX = (x) => !!x.st && !x.exempt && !x.hol;
     const todoX = (x) => needX(x) && x.st.key !== "done";
-    const sp4 = (v) => String(v || "").split(/[,，、;；\n]+/).map((t) => t.trim()).filter(Boolean);
-    const staffRank = (t) => { const i = REMIND_STAFF_NAMES.findIndex((n) => String(t.name || "").includes(n)); return i < 0 ? 99 : i; };
-    const staff = (S.data.teachers || []).filter((t) => t.role !== "課輔老師" && (sp4(t.scopeSites).length || sp4(t.scopeClasses).length)).sort((a2, b) => staffRank(a2) - staffRank(b) || String(a2.name).localeCompare(String(b.name), "zh-Hant"));
-    const owner = (c) => staff.find((t) => sp4(t.scopeClasses).includes(c.id) || sp4(t.scopeSites).includes(String(c.site || "").trim()));
+    const staff = groupStaff();
+    const owner = (c) => classOwner(c, staff);
     const groups = [...staff.map((t) => ({ key: t.id, name: `${t.name} 負責`, rows: [] })), { key: "_other", name: "其他班級", rows: [], other: true }];
     for (const r of cells) { const o = owner(r.c); (groups.find((g) => g.key === (o ? o.id : "_other"))).rows.push(r); }
     const ncol = days2.length + 1;
@@ -20385,17 +20431,17 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       g.rows.sort((p, q) => clsCmp(p.c, q.c) || String(subjectOfClass(p.c)).localeCompare(String(subjectOfClass(q.c)), "zh-Hant"));
       const xs = g.rows.flatMap((r) => r.xs);
       const nNeed = xs.filter(needX).length, nDone = xs.filter((x) => needX(x) && x.st.key === "done").length, nTodo = nNeed - nDone;
-      const rows3 = g.rows.filter((r) => fmFilter === "all" || (fmFilter === "need" ? r.xs.some(needX) : r.xs.some(todoX)));
-      if (!rows3.length && (fmFilter !== "all" || !g.rows.length)) return "";
+      const rows3 = g.other && staff.length ? g.rows : g.rows.filter((r) => fmFilter === "all" || (fmFilter === "need" ? r.xs.some(needX) : r.xs.some(todoX)));
+      if (!g.rows.length || (!rows3.length && !g.other)) return "";
       const closed = g.other && !fmOpen.has(g.key) && staff.length;
       const head4 = `<tr class="fm-grp" data-grp="${esc(g.key)}"><td colspan="${ncol}"><div class="fm-grp-in"><b>${esc(g.name)}</b><span class="small"> ${g.rows.length} 班</span>
-        <span class="fm-grp-stat small">本週需寫 ${nNeed} 堂｜已寫 ${nDone}｜<b class="${nTodo ? "fm-red" : ""}">未完成 ${nTodo}</b></span>${g.other && staff.length ? `<span class="small muted">（點這列${closed ? "展開" : "收合"}）</span>` : ""}</div></td></tr>`;
+        <span class="fm-grp-stat small">${g.other && staff.length ? "不列入提醒" : `本週需寫 ${nNeed} 堂｜已寫 ${nDone}｜<b class="${nTodo ? "fm-red" : ""}">未完成 ${nTodo}</b>`}</span>${g.other && staff.length ? `<span class="small muted">（點這列${closed ? "展開" : "收合"}）</span>` : ""}</div></td></tr>`;
       return head4 + (closed ? "" : rows3.map((r) => `<tr><td class="nowrap"><b>${esc(r.c.name)}</b><div class="small muted">${esc(subjectOfClass(r.c))}・${esc(teacherOfClass(r.c) || "—")}</div></td>${r.xs.map((x, i) => cellHtml(r.c, days2[i], x)).join("")}</tr>`).join(""));
     }).join("");
     ctx.el.innerHTML = `${closureNotice(pool)}${alertHtml}
     <div class="callout small mb8">${icon("info", "sm")} 排好＝有時間區塊，而且每個個別時段每位孩子都有任務；有區塊但有孩子沒任務＝<b>部分</b>。教學流程每週一中午 12 點前要交整週（週一遇每月 1 號或連假停課，順延到之後第一個上課日中午；本週期限：${flowDueText(today3)}）：紅色＝已過期限還沒排好，黃色＝期限前、快要上課。點格子看那天的流程。</div>
     <div class="card"><div class="card-head"><h3>本週教學流程</h3>${legend3}</div>
-    <div class="row wrap fm-filters" style="gap:6px;padding:0 16px 10px">${[["need", "需要寫"], ["todo", "只看未完成"], ["all", "全部"]].map(([k, l]) => `<button class="btn sm ${fmFilter === k ? "primary" : ""}" data-fmf="${k}">${l}</button>`).join("")}</div><div class="tbl-wrap"><table class="tbl fm"><thead><tr><th>班級</th>${days2.map((d) => `<th class="c ${d === today3 ? "fm-today" : ""}">${md2(d)}（${WD4[weekdayIdx(d)]}）${isHoliday(d) ? `<div class="small muted">${esc(isHoliday(d).name || "停課")}</div>` : ""}</th>`).join("")}</tr></thead><tbody>
+    <div class="row wrap fm-filters" style="gap:6px;padding:0 16px 10px">${[["need", "需要寫"], ["todo", "只看未完成"], ["all", "全部"]].map(([k, l]) => `<button class="btn sm ${fmFilter === k ? "primary" : ""}" data-fmf="${k}">${l}</button>`).join("")}</div><div class="tbl-wrap fm-wrap"><table class="tbl fm"><thead><tr><th>班級</th>${days2.map((d) => `<th class="c ${d === today3 ? "fm-today" : ""}">${md2(d)}（${WD4[weekdayIdx(d)]}）${isHoliday(d) ? `<div class="small muted">${esc(isHoliday(d).name || "停課")}</div>` : ""}</th>`).join("")}</tr></thead><tbody>
       ${groupsHtml || `<tr><td colspan="${days2.length + 1}"><div class="empty">${icon("calendar")}<div>這週沒有課</div></div></td></tr>`}
     </tbody></table></div></div>`;
     ctx.el.querySelectorAll(".fm-cell").forEach((td) => td.onclick = () => preview(td.dataset.c, td.dataset.d));
@@ -20491,9 +20537,9 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
   }
   var summer_default = {
     render(ctx) {
-      ctx.title("暑期班表", `${esc(S.semester)}・社工排好每天的時段、午餐與代課；老師的教學流程、點名與時數表都照這份`);
+      ctx.title("暑期班表", `${esc(S.semester)}・專員排好每天的時段、午餐與代課；老師的教學流程、點名與時數表都照這份`);
       if (!isSupervisor2()) {
-        ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>班表由社工／督導安排</div></div></div>`;
+        ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>班表由專員／督導安排</div></div></div>`;
         return;
       }
       const site = ctx.query.get("site") || "";
@@ -21268,7 +21314,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     mg(r, 0, r, 8);
     for (let c = 1; c <= 8; c++) set(r, c, "", st7());
     set(r, 9, { f: subs2.map((x) => `J${x}`).join("+") }, st7({ b: true }));
-    set(r + 1, 0, "鄉鎮、性別、出生年月日、身分證字號系統不保存，需要時請社工在這份檔案自行填寫。", st7({ nb: true, h: "left", sz: 10 }));
+    set(r + 1, 0, "鄉鎮、性別、出生年月日、身分證字號系統不保存，需要時請專員在這份檔案自行填寫。", st7({ nb: true, h: "left", sz: 10 }));
     mg(r + 1, 0, r + 1, last);
     return done([{ wch: 5 }, { wch: 7 }, { wch: 9 }, { wch: 6 }, { wch: 9 }, { wch: 9 }, { wch: 5 }, { wch: 10 }, { wch: 12 }, { wch: 46 }, { wch: 11 }, { wch: 8 }]);
   }
@@ -21407,9 +21453,9 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
   }
   var exits_default = {
     render(ctx) {
-      ctx.title("結案紀錄", "只有社工和督導看得到・登記結案日期與永齡結案原因代碼，每月可下載 G10／G11／B41 月會報表");
+      ctx.title("結案紀錄", "只有專員和督導看得到・登記結案日期與永齡結案原因代碼，每月可下載 G10／G11／B41 月會報表");
       if (!isSocial2()) {
-        ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>這一頁只有社工和督導可以使用。</div></div></div>`;
+        ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>這一頁只有專員和督導可以使用。</div></div></div>`;
         return;
       }
       const a = ctx.actions(`<button class="btn" id="ex-early">${icon("download", "sm")}期初結案名單</button><button class="btn" id="ex-report">${icon("download", "sm")}月會報表</button><button class="btn primary" id="ex-add">${icon("plus", "sm")}登記結案</button>`);
@@ -21651,7 +21697,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const out = p.mode === "class" ? classWorkbook(XS, groups[+p.group || 0], orgName()) : monthWorkbook(XS, groups, p.month, orgName());
     saveFitted(XS, out.wb, out.name);
   }
-  // 孩子狀況統計（只給社工／督導）：多數孩子需要關注的情況、最常見的困難時刻與好時刻；可以展開看是哪些孩子、各班最常見的是什麼
+  // 孩子狀況統計（只給專員／督導）：多數孩子需要關注的情況、最常見的困難時刻與好時刻；可以展開看是哪些孩子、各班最常見的是什麼
   function kidStatData(from, to, scope) {
     const inScope = (c) => !scope || (scope.startsWith("site:") ? (c.site || "") === scope.slice(5) : c.name === scope.slice(4));
     const split3 = (v) => String(v || "").split(/[、,，]/).map((x) => x.trim()).filter((x) => x && x !== EMO_NONE);
@@ -21766,14 +21812,14 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     });
     body.querySelector('[data-k="xlsx"]').onclick = () => { try { downloadKidStat(D, label); } catch (err) { toast(err.message, "err"); } };
     draw();
-    openModal({ title: "孩子狀況統計（只有社工和督導看得到）", body, buttons: [{ text: "關閉", value: null }] });
+    openModal({ title: "孩子狀況統計（只有專員和督導看得到）", body, buttons: [{ text: "關閉", value: null }] });
     const md3 = body.closest(".modal");
     if (md3) md3.style.width = "min(920px, calc(100vw - 32px))";
   }
   function cards() {
     const f = featureOn;
     return [
-      { cat: "永齡規定報表（交總會）", note: "格式依永齡表單；只有社工和督導可以下載", items: [
+      { cat: "永齡規定報表（交總會）", note: "格式依永齡表單；只有專員和督導可以下載", items: [
         { id: "b02", title: "B02 建議開案總表（表一）", freq: "學期初", desc: "各合作小學：上學期人數、保留學籍、期中結案、期初結案、新生、小計與國數／英數班數。", check: checkB02, run: () => downloadB02() },
         { id: "e12", title: "E12 本期班級編班總表", freq: "學期初", desc: "英數班、國數班各一張；學期週數 16、總節數 128。按下載會先讓你補鄉鎮、課輔教室、分班方式。", check: checkE12, run: () => openE12(), btn: "填寫並下載" },
         { id: "b41e", title: "B41 期初結案名單", freq: "學期初", desc: "回覆開案但還沒課輔就結案的孩子，含原因統計。", check: checkEarly, run: () => downloadEarlyList() },
@@ -21799,7 +21845,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         ...f("selfb") ? [{ id: "sel", title: "SEL 活動紀錄", freq: "學期", desc: "這學期每堂 SEL 活動與老師的回饋。", run: () => reportSel() }] : []
       ] },
       ...f("tvisits") ? [{ cat: "訪視", items: [{ id: "tvs", title: "指導員訪視時程表", freq: "學期", desc: "這學期的指導員訪視排程。", run: () => reportVisitSchedule() }] }] : [],
-      { cat: "社工紀錄（敏感）", note: "內容涉及孩子與家庭隱私，下載後請妥善保管，不要轉寄或上傳到公開位置", lock: true, items: [
+      { cat: "專員紀錄（敏感）", note: "內容涉及孩子與家庭隱私，下載後請妥善保管，不要轉寄或上傳到公開位置", lock: true, items: [
         { id: "sv", title: "訪視紀錄", freq: "需要時", desc: "這學期的教學訪視與指導員訪視。", run: () => reportSocial("visits") },
         { id: "sc", title: "個案工作", freq: "需要時", desc: "全部個案工作紀錄。", run: () => reportSocial("cases") },
         { id: "se", title: "特殊事件", freq: "需要時", desc: "全部特殊事件紀錄。", run: () => reportSocial("events") },
@@ -21830,9 +21876,9 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
   <span class="chip ${c.level === "warn" ? "warn" : c.level === "ok" ? "good" : "outline"}" style="flex:none">${c.level === "warn" ? "注意" : c.level === "ok" ? "完成" : "說明"}</span><span>${esc(c.text)}</span></div>`).join("");
   var reports_default = {
     render(ctx) {
-      ctx.title("報表產出", "系統能產生的報表都在這裡；下載前會先檢查資料缺漏・只有社工和督導看得到");
+      ctx.title("報表產出", "系統能產生的報表都在這裡；下載前會先檢查資料缺漏・只有專員和督導看得到");
       if (!isSocial2()) {
-        ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>這一頁只有社工和督導可以使用。</div></div></div>`;
+        ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>這一頁只有專員和督導可以使用。</div></div></div>`;
         return;
       }
       const C = cards(), items = new Map(C.flatMap((c) => c.items).map((it) => [it.id, it]));
@@ -22021,7 +22067,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       if (up) up.onclick = () => importFlow5(ctx);
       const open2 = ctx.query.get("open") || "";
       ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} 按「下載全部清單」會得到一個 Excel，一張工作表就是一個清單。在 Excel 裡一次改好，再按「匯入清單」：系統會列出有變動的工作表讓你勾選。
-      之後要再改，也是同樣的步驟。${sup ? "" : "（只有督導、社工可以匯入）"}</div>
+      之後要再改，也是同樣的步驟。${sup ? "" : "（只有督導、專員可以匯入）"}</div>
       <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>清單</th><th>用在哪裡</th><th class="c">項目</th><th>目前</th><th></th></tr></thead><tbody>
       ${LIST_DEFS.map((d) => {
         const rs2 = rowsOf(d);
@@ -22062,7 +22108,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     { group: "孩子", items: [
       { id: "kids", title: "學習檔案與風險", icon: "shield" }
     ] },
-    { group: "社工", social: true, items: [
+    { group: "專員", social: true, items: [
       { id: "followups", title: "追蹤清單", icon: "clock" },
       { id: "visits", title: "訪視紀錄", icon: "eye" },
       { id: "teachereval", title: "老師評估", icon: "activity" },
@@ -22229,7 +22275,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     $("#org-name").textContent = S.settings.orgName || S.meta?.org || "永齡希望小學";
     const who = S.who;
     $("#who").innerHTML = `<div class="avatar">${esc(initials(who?.name || "督"))}</div><div class="who-text"><b>${esc(who?.name || "未選擇身分")}</b>
-    <span>${who ? who.role === "teacher" ? "課輔老師" : "社工／督導" : "點此選擇"}</span></div>`;
+    <span>${who ? who.role === "teacher" ? "課輔老師" : "專員／督導" : "點此選擇"}</span></div>`;
   }
   function renderSync() {
     const el = $("#sync");
@@ -22258,7 +22304,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
   async function accountBox() {
     const b = DB.backend;
     const body = h(`<div class="stack" style="gap:10px"><div class="row" style="gap:12px"><div class="avatar">${esc(initials(S.who?.name || "督"))}</div>
-    <div><b>${esc(S.who?.name || "")}</b><div class="small muted">${S.who?.role === "teacher" ? "課輔老師" : "社工／督導"}・${esc(b.user || "")}</div></div></div>
+    <div><b>${esc(S.who?.name || "")}</b><div class="small muted">${S.who?.role === "teacher" ? "課輔老師" : "專員／督導"}・${esc(b.user || "")}</div></div></div>
     <p class="small muted" style="margin:0;line-height:1.8">${S.who?.role === "teacher" ? "你看得到自己班級的孩子與紀錄；填寫的資料存在雲端的 <code>" + esc(myFile()) + "</code>。" : "你可以看到所有班級，並維護基本資料。"}
       身分依登入的 Email 對應「老師名冊」，如需更改請聯絡督導。</p></div>`);
     const v = await openModal({ title: "我的帳號", body, buttons: [{ text: "登出", value: "out" }, { text: "關閉", value: null, primary: true }] });
@@ -22273,11 +22319,11 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     choosing = true;
     const teachers = S.data.teachers.filter((t) => t.status !== "離職" && t.role === "課輔老師").sort(byName);
     const staff = S.data.teachers.filter((t) => t.status !== "離職" && t.role !== "課輔老師").sort(byName);
-    const body = h(`<div><p class="muted" style="margin:0">選擇身分後，畫面會依身分顯示（老師看到自己的班；社工／督導看全部）。
+    const body = h(`<div><p class="muted" style="margin:0">選擇身分後，畫面會依身分顯示（老師看到自己的班；專員／督導看全部）。
     你寫的資料會存在資料夾裡<b>自己的檔案</b>（老師：<code>老師/姓名.json</code>；督導：<code>督導.json</code>），多人同時使用也不會互相覆蓋。</p>
-    <div class="section-title">社工／督導</div>
+    <div class="section-title">專員／督導</div>
     <div class="who-list">${staff.map((t) => `<button class="who-opt" data-role="supervisor" data-name="${esc(t.name)}" data-title="${esc(t.role)}"><b>${esc(t.name)}</b><span>${esc(t.role)}</span></button>`).join("")}
-      <button class="who-opt" data-role="supervisor" data-name="社工／督導"><b>社工／督導</b><span>查看所有班級</span></button></div>
+      <button class="who-opt" data-role="supervisor" data-name="專員／督導"><b>專員／督導</b><span>查看所有班級</span></button></div>
     <div class="section-title">課輔老師</div>
     <div class="who-list">${teachers.map((t) => `<button class="who-opt" data-role="teacher" data-id="${esc(t.id)}" data-name="${esc(t.name)}"><b>${esc(t.name)}</b>
       <span>${esc(S.idx.subjects.get(t.subjectId)?.name || "")}</span></button>`).join("") || '<div class="muted small">尚未建立老師資料（請督導到「老師名冊」新增）</div>'}</div></div>`);
