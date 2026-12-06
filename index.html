@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0200">
+  <meta name="app-build" content="20261207-0215">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -9276,12 +9276,20 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return due;
   }
   // 東華修改20：教學流程以週為單位，期限＝該週週一中午 12 點
+  // 例外：週一是每月 1 號（固定停課）或「停課與補課」裡登記的全部班級停課日（連假）→ 順延到之後第一個上課日（非週末、非 1 號、非全部停課）中午 12 點
   function flowDue(date) {
     const due = parseISO(date);
     due.setDate(due.getDate() - (due.getDay() + 6) % 7);
+    for (let i = 0; i < 21; i++) {
+      const wd = due.getDay();
+      const off = wd === 0 || wd === 6 || due.getDate() === 1 || (S.idx?.holidays && isHoliday(iso(due)));
+      if (!off) break;
+      due.setDate(due.getDate() + 1);
+    }
     due.setHours(12, 0, 0, 0);
     return due;
   }
+  var flowDueText = (date) => { const d = flowDue(date); return `${d.getMonth() + 1}/${d.getDate()}（${"日一二三四五六"[d.getDay()]}）中午 12 點`; };
   var flowOver = (date) => Date.now() > flowDue(date).getTime();
   function lateUnsent(cid, date, session = null, slot = null) {
     const s = session || sessionFor(cid, date);
@@ -13225,7 +13233,7 @@ ${lines.join("\n")}`;
       const fsx = flowStatus(c.id, d);
       if (fsx.key === "done") continue;
       const sub = subOf(c.id, d);
-      add("flow", flowOver(d) ? "over" : "soon", d, { date: d, cls: c, text: `${mdw(d)}${d === today3 ? "（今天上課）" : ""}${flowOver(d) ? "・已過週一中午 12 點期限" : ""}${fsx.key === "partial" ? `・${fsx.missing.length} 位孩子還沒有個別任務` : ""}${sub ? `・代課 ${get("teachers", sub.teacherId)?.name || ""}` : ""}`, href: `#/flow?class=${c.id}&date=${d}` });
+      add("flow", flowOver(d) ? "over" : "soon", d, { date: d, cls: c, text: `${mdw(d)}${d === today3 ? "（今天上課）" : ""}${flowOver(d) ? `・已過 ${flowDueText(d)} 期限` : ""}${fsx.key === "partial" ? `・${fsx.missing.length} 位孩子還沒有個別任務` : ""}${sub ? `・代課 ${get("teachers", sub.teacherId)?.name || ""}` : ""}`, href: `#/flow?class=${c.id}&date=${d}` });
     }
     for (const c of own) {
       const rs2 = (S.data.mathScores || []).filter((r) => r.classId === c.id && r.semesterId === S.semester && r.planned === "V" && r.absent !== "V" && (r.score == null || r.score === "") && r.period !== "前測");
@@ -20357,8 +20365,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const chipA = ({ c, d, x }) => `<a class="chip ${x.urgent === "over" ? "critical" : "warn"}" style="margin:2px" href="#/flow?class=${c.id}&date=${d}">${esc(c.name)}（${esc(subjectOfClass(c))}・${esc(teacherOfClass(c) || "")}）${d === today3 ? "今天" : mdw(d)}${x.st.key === "partial" ? `・${x.st.missing.length} 位沒任務` : "・未排"}</a>`;
     const over = alert.filter((x) => x.x.urgent === "over"), soon = alert.filter((x) => x.x.urgent === "soon");
     const alertHtml = alert.length ? `<div class="callout ${over.length ? "warn" : "accent"} mb8">${icon("alert", "sm")}
-      ${over.length ? `<div><b>已過繳交期限（週一中午 12 點）、還沒排好（${over.length}）</b> ${over.map(chipA).join("")}</div>` : ""}
-      ${soon.length ? `<div class="${over.length ? "mt4" : ""}"><b>快要上課、還沒排好（${soon.length}）</b> ${soon.map(chipA).join("")}</div>` : ""}</div>` : `<div class="callout small mb8">${icon("check", "sm")} 這週（週一中午 12 點期限）和下一個上課日的課都排好教學流程了。</div>`;
+      ${over.length ? `<div><b>已過繳交期限（本週 ${flowDueText(today3)}）、還沒排好（${over.length}）</b> ${over.map(chipA).join("")}</div>` : ""}
+      ${soon.length ? `<div class="${over.length ? "mt4" : ""}"><b>快要上課、還沒排好（${soon.length}）</b> ${soon.map(chipA).join("")}</div>` : ""}</div>` : `<div class="callout small mb8">${icon("check", "sm")} 這週（期限 ${flowDueText(today3)}）和下一個上課日的課都排好教學流程了。</div>`;
     const cells = pool.map((c) => ({ c, xs: days2.map((d) => cellOf(c, d, today3, next)) })).filter((r) => r.xs.some((x) => !x.off));
     const cnt = (k) => cells.reduce((s, r) => s + r.xs.filter((x) => x.st && x.live && (k === "none" ? x.st.key === "none" : x.st.key === k)).length, 0);
     const legend3 = `<span class="small muted">從今天起：已排 ${cnt("done")}・部分 ${cnt("partial")}・未排 ${cnt("none")}</span>`;
@@ -20385,7 +20393,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       return head4 + (closed ? "" : rows3.map((r) => `<tr><td class="nowrap"><b>${esc(r.c.name)}</b><div class="small muted">${esc(subjectOfClass(r.c))}・${esc(teacherOfClass(r.c) || "—")}</div></td>${r.xs.map((x, i) => cellHtml(r.c, days2[i], x)).join("")}</tr>`).join(""));
     }).join("");
     ctx.el.innerHTML = `${closureNotice(pool)}${alertHtml}
-    <div class="callout small mb8">${icon("info", "sm")} 排好＝有時間區塊，而且每個個別時段每位孩子都有任務；有區塊但有孩子沒任務＝<b>部分</b>。教學流程每週一中午 12 點前要交整週：紅色＝已過期限還沒排好，黃色＝期限前、快要上課。點格子看那天的流程。</div>
+    <div class="callout small mb8">${icon("info", "sm")} 排好＝有時間區塊，而且每個個別時段每位孩子都有任務；有區塊但有孩子沒任務＝<b>部分</b>。教學流程每週一中午 12 點前要交整週（週一遇每月 1 號或連假停課，順延到之後第一個上課日中午；本週期限：${flowDueText(today3)}）：紅色＝已過期限還沒排好，黃色＝期限前、快要上課。點格子看那天的流程。</div>
     <div class="card"><div class="card-head"><h3>本週教學流程</h3>${legend3}</div>
     <div class="row wrap fm-filters" style="gap:6px;padding:0 16px 10px">${[["need", "需要寫"], ["todo", "只看未完成"], ["all", "全部"]].map(([k, l]) => `<button class="btn sm ${fmFilter === k ? "primary" : ""}" data-fmf="${k}">${l}</button>`).join("")}</div><div class="tbl-wrap"><table class="tbl fm"><thead><tr><th>班級</th>${days2.map((d) => `<th class="c ${d === today3 ? "fm-today" : ""}">${md2(d)}（${WD4[weekdayIdx(d)]}）${isHoliday(d) ? `<div class="small muted">${esc(isHoliday(d).name || "停課")}</div>` : ""}</th>`).join("")}</tr></thead><tbody>
       ${groupsHtml || `<tr><td colspan="${days2.length + 1}"><div class="empty">${icon("calendar")}<div>這週沒有課</div></div></td></tr>`}
