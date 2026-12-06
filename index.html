@@ -3,8 +3,8 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261206-2355">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="app-build" content="20261207-0005">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
   <style>
@@ -899,6 +899,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 @media (max-width: 640px) {
   .row { flex-wrap: wrap; }
+  input, select, textarea { font-size: 16px !important; }
+  .fb-acts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .fb-acts > .sp, .fb-acts > span.small:empty { display: none; }
+  .fb-acts > span.small { grid-column: 1 / -1; }
+  .fb-acts > a.btn { grid-column: span 2; justify-content: center; padding-left: 4px; padding-right: 4px; }
+  .fb-acts > button.btn { grid-column: span 3; justify-content: center; }
   .jcard-body .tbl thead { display: none; }
   .jcard-body .tbl, .jcard-body .tbl tbody, .jcard-body .tbl tr { display: block; width: 100%; }
   .jcard-body .tbl tr { padding: 10px 0; border-bottom: 1px solid var(--line-2); }
@@ -14999,7 +15005,7 @@ ${lines.join("\n")}`;
       <div class="mt8">${esc(i.description)}</div>${i.action ? `<div class="small muted mt8">處理：${esc(i.action)}</div>` : ""}${incidentSocialLink(i) ? `<div class="mt8">${incidentSocialLink(i)}</div>` : ""}</div>`).join("")}` : ""}
     <div class="section-title">${icon("message", "sm")}專員回饋</div>
     ${sup ? `<textarea class="textarea fb-text" data-sid="${s.id}" placeholder="給老師的回饋（可留空，只標記已看過）">${esc(s.feedback || "")}</textarea>
-      <div class="row mt8"><span class="small muted">${s.feedbackBy ? `${esc(s.feedbackStatus)}：${esc(s.feedbackBy)} ${esc(s.feedbackAt || "")}` : ""}</span><span class="sp"></span>
+      <div class="row mt8 fb-acts"><span class="small muted">${s.feedbackBy ? `${esc(s.feedbackStatus)}：${esc(s.feedbackBy)} ${esc(s.feedbackAt || "")}` : ""}</span><span class="sp"></span>
         ${isSocial2() ? `<a class="btn sm ghost" href="#/visits/new?class=${x.cls.id}&date=${s.date}">${icon("eye", "sm")}寫訪視紀錄</a>` : ""}
         <a class="btn sm ghost" href="#/flow?class=${x.cls.id}&date=${s.date}">${icon("flow", "sm")}教學流程</a>
         <a class="btn sm ghost" href="#/record?class=${x.cls.id}&date=${s.date}">${icon("edit", "sm")}課後紀錄</a>
