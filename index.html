@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0005">
+  <meta name="app-build" content="20261207-0015">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -156,6 +156,8 @@ svg.i.sm { width: 15px; height: 15px; }
   display: flex; align-items: center; gap: 14px; min-height: 64px;
 }
 .topbar .burger { display: none; }
+.back-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px 6px 8px; font-size: 14px; display: inline-flex; align-items: center; gap: 2px; cursor: pointer; flex: none; }
+.back-btn.hidden { display: none; }
 .page-title h1 { font-size: 20px; font-weight: 700; }
 .page-title .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .top-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
@@ -944,6 +946,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="ro-banner hidden" id="ro-banner">唯讀模式：這個瀏覽器無法直接存檔，只能查看。要填寫紀錄請用 Edge 或 Chrome 開啟。</div>
       <header class="topbar">
         <button class="icon-btn burger" id="btn-burger" title="選單"></button>
+        <button class="back-btn hidden" id="btn-back" title="回上一頁"></button>
         <div class="page-title"><h1 id="page-title">開啟中…</h1><div class="sub" id="page-sub"></div></div>
         <div class="top-actions" id="top-actions"></div>
       </header>
@@ -22052,7 +22055,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
           else q.set(k, v);
         }
         const hash = `#/${route.id}${route.params.length ? "/" + route.params.map(encodeURIComponent).join("/") : ""}${q.toString() ? "?" + q : ""}`;
-        history.replaceState(null, "", hash);
+        history.replaceState(history.state, "", hash);
         route.query = q;
       }
     };
@@ -22410,6 +22413,24 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       LS.set("sideCollapsed", $("#app").classList.contains("collapsed"));
     };
     $("#btn-burger").onclick = () => $("#app").classList.toggle("nav-open");
+    (function backNav() {
+      // 東華修改17：頁內「上一頁」按鈕（主畫面 App 沒有瀏覽器返回鍵）
+      const btn = $("#btn-back");
+      if (!btn) return;
+      btn.innerHTML = `<span style="font-size:20px;line-height:1">‹</span>上一頁`;
+      const depth = () => (history.state && history.state.ylDepth) || 0;
+      let last = depth();
+      if (!history.state || history.state.ylDepth == null) history.replaceState({ ...(history.state || {}), ylDepth: 0 }, "", location.href);
+      const show = () => btn.classList.toggle("hidden", depth() <= 0);
+      addEventListener("hashchange", () => {
+        if (!history.state || history.state.ylDepth == null) history.replaceState({ ...(history.state || {}), ylDepth: last + 1 }, "", location.href);
+        last = depth();
+        show();
+      });
+      addEventListener("popstate", () => { last = depth(); show(); });
+      btn.onclick = () => history.back();
+      show();
+    })();
     $("#who").onclick = () => {
       if (DB.backend) chooseIdentity(true);
     };
