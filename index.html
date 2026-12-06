@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0030">
+  <meta name="app-build" content="20261207-0100">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -9215,7 +9215,23 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   var goLive = () => S.settings?.goLiveDate || "";      // 東華修改7：正式開始日期，之前的課不提醒、不算未交
   var beforeLive = (d) => !!goLive() && !!d && d < goLive();
   var canLogin = (tid) => !!String(get("teachers", tid)?.email || "").trim();     // 東華修改8：只提醒名冊上有 Email（可以登入）的老師
-  var skipRemind = (c, d) => beforeLive(d) || !canLogin(subOf(c.id, d)?.teacherId || c.teacherId);
+  // 東華修改18：測試期間只提醒指定專員負責的班級（settings.remindStaff＝老師名冊 ID 清單；未設定時預設婉瑄、汎儀；設成 [] 即恢復全部提醒）
+  var REMIND_STAFF_NAMES = ["婉瑄", "汎儀"];
+  var remindClass = (cid) => {
+    const st = S.settings || {};
+    const staff = Array.isArray(st.remindStaff) ? st.remindStaff.map((id) => get("teachers", id)).filter(Boolean) : (S.data?.teachers || []).filter((t) => t.role !== "課輔老師" && REMIND_STAFF_NAMES.some((n) => String(t.name || "").includes(n)));
+    if (!staff.length) return true;
+    const c = get("classes", cid);
+    if (!c) return false;
+    const sp = (v) => String(v || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean);
+    return staff.some((t) => {
+      const sites = sp(t.scopeSites), cls = sp(t.scopeClasses);
+      if (!sites.length && !cls.length) return false;
+      return cls.includes(cid) || sites.includes(String(c.site || "").trim());
+    });
+  };
+  var skipRemind = (c, d) => beforeLive(d) || !remindClass(c.id) || !canLogin(subOf(c.id, d)?.teacherId || c.teacherId);
+  var fbPending = (s) => !!s && sessionState(s).key === "pending" && !beforeLive(s.date) && remindClass(s.classId);
   var featureOn = (id) => REMOVED_FEATURES.includes(id) ? false : id === "ai" ? S.settings?.aiEnabled === true : !(S.settings?.featuresOff || []).includes(id);
   function isSupervisor2() {
     return !S.who || S.who.role !== "teacher";
@@ -13140,7 +13156,7 @@ ${lines.join("\n")}`;
   };
   var clsCmp = (a, b) => hlRank(a.site) - hlRank(b.site) || String(a.site || "").localeCompare(String(b.site || ""), "zh-Hant") || clsNameKey(a.name).localeCompare(clsNameKey(b.name), "zh-Hant");
   function flowNeeded(c, d) {
-    if (beforeLive(d)) return false;
+    if (beforeLive(d) || !remindClass(c.id)) return false;
     const sb = subOf(c.id, d);
     const t = get("teachers", sb?.teacherId || c.teacherId);
     return !!t && t.flowRequired === "V" && canLogin(t.id);
@@ -13169,7 +13185,7 @@ ${lines.join("\n")}`;
       if (c && c.semesterId === S.semester) days0.push([c, r.date]);
     }
     for (const [c, d] of days0) {
-      if (beforeLive(d)) continue;
+      if (beforeLive(d) || !remindClass(c.id)) continue;
       if (closedFor(c.id, d) && !makeupOf(c.id, d)) continue;
       const ros = roster(c.id);
       if (ros.length && ros.every((k) => kidOff(k.id, d) || joinedAfter(c.id, k.id, d))) continue;
@@ -13517,7 +13533,7 @@ ${lines.join("\n")}`;
       const list3 = scheduledOn(today3).filter((x) => sup || mine.has(x.cls.id) || canWork(x.cls.id, today3));
       const states = list3.map((x) => sessionState(x.session).key);
       const sent = states.filter((k) => ["pending", "seen", "replied"].includes(k)).length;
-      const pendingFb = S.data.sessions.filter((s) => sessionState(s).key === "pending" && (sup || mine.has(s.classId)));
+      const pendingFb = S.data.sessions.filter((s) => fbPending(s) && (sup || mine.has(s.classId)));
       const students = Object.values(ins?.students || {}).filter((s) => !isClosedKid(s.studentId)).filter((s) => sup || (s.classes || []).some((n) => classes().some((c) => c.name === n && mine.has(c.id))));
       const high = students.filter((s) => s.levelLabel === "高風險");
       const mid = students.filter((s) => s.levelLabel === "中風險");
@@ -22120,9 +22136,9 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const today3 = todayISO();
     const list3 = scheduledOn(today3);
     if (isSupervisor2()) {
-      const pending = S.data.sessions.filter((s) => sessionState(s).key === "pending").length;
+      const pending = S.data.sessions.filter(fbPending).length;
       if (pending) out.journal = [pending, ""];
-      const asks = S.data.sessions.filter(selAsk).length;
+      const asks = S.data.sessions.filter((s) => selAsk(s) && !beforeLive(s.date) && remindClass(s.classId)).length;
       if (asks) out.selfb = [asks, ""];
       const over = visitOverdue().length;
       if (over) out.tvisits = [over, ""];
