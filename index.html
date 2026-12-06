@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0015">
+  <meta name="app-build" content="20261207-0030">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -22088,7 +22088,12 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       $("#content").innerHTML = `<div class="callout critical">${icon("alert")} 畫面載入失敗：${esc(e.message)}</div>`;
     }
     if (keepScroll) scrollTo(0, y);
-    else scrollTo(0, 0);
+    else {
+      const back = window.__ylBack;
+      window.__ylBack = false;
+      const to = back ? (window.__ylPos || {})[(history.state && history.state.ylDepth) || 0] || 0 : 0;
+      scrollTo(0, to);
+    }
   }
   function onDataChanged() {
     if (S.meta) S.meta.ai = { enabled: aiOn() };
@@ -22422,12 +22427,14 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       let last = depth();
       if (!history.state || history.state.ylDepth == null) history.replaceState({ ...(history.state || {}), ylDepth: 0 }, "", location.href);
       const show = () => btn.classList.toggle("hidden", depth() <= 0);
+      window.__ylPos = {};
       addEventListener("hashchange", () => {
+        window.__ylPos[last] = scrollY;
         if (!history.state || history.state.ylDepth == null) history.replaceState({ ...(history.state || {}), ylDepth: last + 1 }, "", location.href);
         last = depth();
         show();
       });
-      addEventListener("popstate", () => { last = depth(); show(); });
+      addEventListener("popstate", () => { window.__ylBack = true; });
       btn.onclick = () => history.back();
       show();
     })();
