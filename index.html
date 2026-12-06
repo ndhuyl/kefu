@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0100">
+  <meta name="app-build" content="20261207-0130">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -914,6 +914,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .jcard-body .tbl td:nth-child(3), .jcard-body .tbl td:nth-child(4) { display: block; padding: 4px 0; }
   .jcard-body .tbl td:nth-child(4):not(:empty)::before { content: "今日觀察"; display: block; font-size: 12px; color: var(--ink-3, #8a8178); margin-bottom: 2px; }
 }
+.fm-grp td { background: var(--accent-soft); color: var(--ink); padding: 9px 12px !important; cursor: default; }
+.fm-grp[data-grp="_other"] td { cursor: pointer; background: var(--surface-2, #f3f1ec); }
+.fm-grp-stat { margin-left: 10px; }
+.fm-grp-in { position: sticky; left: 12px; display: inline-block; max-width: calc(100vw - 72px); white-space: normal; }
+.fm-red { color: var(--critical, #c0392b); }
+.chip.fm-exempt { background: transparent; border: 1px dashed var(--line); color: var(--muted, #9a9189); font-size: 11px; padding: 1px 7px; }
 .ver-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); z-index: 90; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 11px 20px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); white-space: nowrap; cursor: pointer; }
 @media print { .ver-banner { display: none !important; } }
 </style>
@@ -20294,6 +20300,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
   // src/js/pages/flowmon.js
   var WD4 = "一二三四五六日";
   var monday2 = (d) => addDays2(d, -weekdayIdx(d));
+  var fmOpen = /* @__PURE__ */ new Set();
   function cellOf(c, d, today3, next) {
     const hol = closedFor(c.id, d);
     const slot = slotFor(c.id, d), ses = sessionFor(c.id, d);
@@ -20310,7 +20317,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     if (x.off) return '<td class="fm-off"></td>';
     if (x.hol) return `<td class="fm-off c small muted">停課<div>${esc(x.hol.name || "")}</div>${x.hol.makeup ? `<div>${md2(x.hol.makeup)} 補課</div>` : ""}</td>`;
     const { st: st9 } = x;
-    const cls = st9.key === "done" ? "good" : st9.key === "partial" ? "warn" : x.urgent === "over" ? "critical" : x.urgent === "soon" ? "warn" : "outline";
+    const lateNeed = !x.exempt && !x.live && st9.key !== "done";
+    const cls = st9.key === "done" ? "good" : x.urgent === "over" || lateNeed ? "critical" : st9.key === "partial" || x.urgent === "soon" ? "warn" : st9.key === "none" && x.exempt ? "fm-exempt" : "outline";
     const label2 = st9.key === "none" && x.exempt ? "免寫" : st9.key === "none" && !x.live ? "沒排" : st9.label;
     const detail2 = st9.key === "none" ? "" : `${st9.blocks.length} 段${st9.ind?.length ? `・${st9.kids.length - st9.missing.length}/${st9.kids.length} 位有任務` : "・全班活動"}`;
     return `<td class="fm-cell" data-c="${esc(c.id)}" data-d="${d}"><span class="chip small ${cls}">${st9.key === "done" ? "✓ " : ""}${label2}</span>
@@ -20329,7 +20337,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     ctx.title("每日教學流程", `${md2(w)}–${md2(addDays2(w, days2.length > 5 ? 6 : 4))}${sup ? "・全部班級" : ""}`);
     const a = ctx.actions(`${sup ? `<button class="btn" id="fm-cl">${icon("calendar", "sm")}停課與補課</button>` : ""}<button class="btn" data-w="-7">${icon("left", "sm")}上一週</button><button class="btn ${w === monday2(today3) ? "primary" : ""}" data-w="0">本週</button><button class="btn" data-w="7">下一週${icon("right", "sm")}</button>`);
     a.querySelector("#fm-cl")?.addEventListener("click", () => openClosures(ctx));
-    a.querySelectorAll("[data-w]").forEach((b) => b.onclick = () => ctx.go(`#/flowmon?w=${+b.dataset.w ? addDays2(w, +b.dataset.w) : monday2(today3)}`));
+    a.querySelectorAll("[data-w]").forEach((b) => b.onclick = () => ctx.go(`#/flowmon?w=${+b.dataset.w ? addDays2(w, +b.dataset.w) : monday2(today3)}${ctx.query.get("f") ? `&f=${ctx.query.get("f")}` : ""}`));
     const alert = [];
     for (const c of pool) for (const d of expectedDates(c.id, today3, next)) {
       const x = cellOf(c, d, today3, next);
@@ -20344,12 +20352,37 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const cells = pool.map((c) => ({ c, xs: days2.map((d) => cellOf(c, d, today3, next)) })).filter((r) => r.xs.some((x) => !x.off));
     const cnt = (k) => cells.reduce((s, r) => s + r.xs.filter((x) => x.st && x.live && (k === "none" ? x.st.key === "none" : x.st.key === k)).length, 0);
     const legend3 = `<span class="small muted">從今天起：已排 ${cnt("done")}・部分 ${cnt("partial")}・未排 ${cnt("none")}</span>`;
+    // 東華修改19：依專員分區、花蓮學校順序、篩選（需要寫／只看未完成／全部）
+    const fmFilter = ["need", "todo", "all"].includes(ctx.query.get("f")) ? ctx.query.get("f") : "need";
+    const needX = (x) => !!x.st && !x.exempt && !x.hol;
+    const todoX = (x) => needX(x) && x.st.key !== "done";
+    const sp4 = (v) => String(v || "").split(/[,，、;；\n]+/).map((t) => t.trim()).filter(Boolean);
+    const staffRank = (t) => { const i = REMIND_STAFF_NAMES.findIndex((n) => String(t.name || "").includes(n)); return i < 0 ? 99 : i; };
+    const staff = (S.data.teachers || []).filter((t) => t.role !== "課輔老師" && (sp4(t.scopeSites).length || sp4(t.scopeClasses).length)).sort((a2, b) => staffRank(a2) - staffRank(b) || String(a2.name).localeCompare(String(b.name), "zh-Hant"));
+    const owner = (c) => staff.find((t) => sp4(t.scopeClasses).includes(c.id) || sp4(t.scopeSites).includes(String(c.site || "").trim()));
+    const groups = [...staff.map((t) => ({ key: t.id, name: `${t.name} 負責`, rows: [] })), { key: "_other", name: "其他班級", rows: [], other: true }];
+    for (const r of cells) { const o = owner(r.c); (groups.find((g) => g.key === (o ? o.id : "_other"))).rows.push(r); }
+    const ncol = days2.length + 1;
+    const groupsHtml = groups.map((g) => {
+      g.rows.sort((p, q) => clsCmp(p.c, q.c) || String(subjectOfClass(p.c)).localeCompare(String(subjectOfClass(q.c)), "zh-Hant"));
+      const xs = g.rows.flatMap((r) => r.xs);
+      const nNeed = xs.filter(needX).length, nDone = xs.filter((x) => needX(x) && x.st.key === "done").length, nTodo = nNeed - nDone;
+      const rows3 = g.rows.filter((r) => fmFilter === "all" || (fmFilter === "need" ? r.xs.some(needX) : r.xs.some(todoX)));
+      if (!rows3.length && (fmFilter !== "all" || !g.rows.length)) return "";
+      const closed = g.other && !fmOpen.has(g.key) && staff.length;
+      const head4 = `<tr class="fm-grp" data-grp="${esc(g.key)}"><td colspan="${ncol}"><div class="fm-grp-in"><b>${esc(g.name)}</b><span class="small"> ${g.rows.length} 班</span>
+        <span class="fm-grp-stat small">本週需寫 ${nNeed} 堂｜已寫 ${nDone}｜<b class="${nTodo ? "fm-red" : ""}">未完成 ${nTodo}</b></span>${g.other && staff.length ? `<span class="small muted">（點這列${closed ? "展開" : "收合"}）</span>` : ""}</div></td></tr>`;
+      return head4 + (closed ? "" : rows3.map((r) => `<tr><td class="nowrap"><b>${esc(r.c.name)}</b><div class="small muted">${esc(subjectOfClass(r.c))}・${esc(teacherOfClass(r.c) || "—")}</div></td>${r.xs.map((x, i) => cellHtml(r.c, days2[i], x)).join("")}</tr>`).join(""));
+    }).join("");
     ctx.el.innerHTML = `${closureNotice(pool)}${alertHtml}
     <div class="callout small mb8">${icon("info", "sm")} 排好＝有時間區塊，而且每個個別時段每位孩子都有任務；有區塊但有孩子沒任務＝<b>部分</b>。紅色是今天要上課還沒排好、黃色是下一個上課日。點格子看那天的流程。</div>
-    <div class="card"><div class="card-head"><h3>本週教學流程</h3>${legend3}</div><div class="tbl-wrap"><table class="tbl fm"><thead><tr><th>班級</th>${days2.map((d) => `<th class="c ${d === today3 ? "fm-today" : ""}">${md2(d)}（${WD4[weekdayIdx(d)]}）${isHoliday(d) ? `<div class="small muted">${esc(isHoliday(d).name || "停課")}</div>` : ""}</th>`).join("")}</tr></thead><tbody>
-      ${cells.map((r) => `<tr><td class="nowrap"><b>${esc(r.c.name)}</b><div class="small muted">${esc(subjectOfClass(r.c))}・${esc(teacherOfClass(r.c) || "—")}</div></td>${r.xs.map((x, i) => cellHtml(r.c, days2[i], x)).join("")}</tr>`).join("") || `<tr><td colspan="${days2.length + 1}"><div class="empty">${icon("calendar")}<div>這週沒有課</div></div></td></tr>`}
+    <div class="card"><div class="card-head"><h3>本週教學流程</h3>${legend3}</div>
+    <div class="row wrap fm-filters" style="gap:6px;padding:0 16px 10px">${[["need", "需要寫"], ["todo", "只看未完成"], ["all", "全部"]].map(([k, l]) => `<button class="btn sm ${fmFilter === k ? "primary" : ""}" data-fmf="${k}">${l}</button>`).join("")}</div><div class="tbl-wrap"><table class="tbl fm"><thead><tr><th>班級</th>${days2.map((d) => `<th class="c ${d === today3 ? "fm-today" : ""}">${md2(d)}（${WD4[weekdayIdx(d)]}）${isHoliday(d) ? `<div class="small muted">${esc(isHoliday(d).name || "停課")}</div>` : ""}</th>`).join("")}</tr></thead><tbody>
+      ${groupsHtml || `<tr><td colspan="${days2.length + 1}"><div class="empty">${icon("calendar")}<div>這週沒有課</div></div></td></tr>`}
     </tbody></table></div></div>`;
     ctx.el.querySelectorAll(".fm-cell").forEach((td) => td.onclick = () => preview(td.dataset.c, td.dataset.d));
+    ctx.el.querySelectorAll("[data-fmf]").forEach((b) => b.onclick = () => ctx.go(`#/flowmon?w=${w}&f=${b.dataset.fmf}`));
+    ctx.el.querySelectorAll('.fm-grp[data-grp="_other"]').forEach((tr) => tr.onclick = () => { fmOpen.has("_other") ? fmOpen.delete("_other") : fmOpen.add("_other"); render3(ctx); });
   }
   function preview(cid, d) {
     const c = get("classes", cid), st9 = flowStatus(cid, d), subj = subjectOfClass(c);
