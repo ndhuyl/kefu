@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261206-2345">
+  <meta name="app-build" content="20261206-2355">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -896,6 +896,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .flow th.time, .flow td.time { width: 104px; min-width: 104px; }
   .flow td.time b { font-size: 12.5px; }
   .flow td.time span { font-size: 11px; }
+}
+@media (max-width: 640px) {
+  .row { flex-wrap: wrap; }
+  .jcard-body .tbl thead { display: none; }
+  .jcard-body .tbl, .jcard-body .tbl tbody, .jcard-body .tbl tr { display: block; width: 100%; }
+  .jcard-body .tbl tr { padding: 10px 0; border-bottom: 1px solid var(--line-2); }
+  .jcard-body .tbl td { display: inline-block; border: 0; padding: 2px 10px 2px 0; vertical-align: middle; }
+  .jcard-body .tbl td:nth-child(3), .jcard-body .tbl td:nth-child(4) { display: block; padding: 4px 0; }
+  .jcard-body .tbl td:nth-child(4):not(:empty)::before { content: "今日觀察"; display: block; font-size: 12px; color: var(--ink-3, #8a8178); margin-bottom: 2px; }
 }
 .ver-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); z-index: 90; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 11px 20px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); white-space: nowrap; cursor: pointer; }
 @media print { .ver-banner { display: none !important; } }
@@ -5614,7 +5623,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     ["behavior", /^行為表現/],
     ["event", /^需要協助|^事件/],
     ["action", /^處理方式/],
-    ["social", /^社工回饋/],
+    ["social", /^社工回饋|^專員回饋/],
     ["follow", /^後續追蹤/]
   ];
   function parseSheet(X, ws, name, opts2 = {}) {
@@ -13544,8 +13553,8 @@ ${lines.join("\n")}`;
       <div class="grid g5">
         <div class="card stat"><div class="label">${icon("calendar", "sm")}今日排課</div><div class="value">${list3.length}<small>班</small></div>
           <div class="foot">已送出 ${sent}・未送出 ${list3.length - sent}</div></div>
-        <div class="card stat"><div class="label">${icon("message", "sm")}${sup ? "待回饋課堂" : "社工待回饋"}</div><div class="value">${pendingFb.length}<small>堂</small></div>
-          <div class="foot">${sup ? "老師已送出、等你回饋" : "已送出、社工尚未回覆"}</div></div>
+        <div class="card stat"><div class="label">${icon("message", "sm")}${sup ? "待回饋課堂" : "專員待回饋"}</div><div class="value">${pendingFb.length}<small>堂</small></div>
+          <div class="foot">${sup ? "老師已送出、等你回饋" : "已送出、專員尚未回覆"}</div></div>
         <div class="card stat"><div class="label">${icon("shield", "sm")}需要關注的孩子</div><div class="value">${high.length}<small>高風險</small></div>
           <div class="foot">中風險 ${mid.length}・共 ${students.length} 位</div></div>
         <div class="card stat"><div class="label">${icon("alert", "sm")}未結案事件</div><div class="value">${openInc.length}<small>件</small></div>
@@ -14988,14 +14997,14 @@ ${lines.join("\n")}`;
     ${incs.length ? `<div class="section-title">${icon("alert", "sm")}事件 ${incs.length} 件</div>${incs.map((i) => `<div class="callout ${i.severity === "高" ? "critical" : "warn"}" style="margin-bottom:6px">
       <b>${esc(i.severity)}・${esc(i.type)}</b>${i.studentId ? `・${esc(nameOf("students", i.studentId))}` : ""}　<span class="chip outline">${esc(i.status)}</span>
       <div class="mt8">${esc(i.description)}</div>${i.action ? `<div class="small muted mt8">處理：${esc(i.action)}</div>` : ""}${incidentSocialLink(i) ? `<div class="mt8">${incidentSocialLink(i)}</div>` : ""}</div>`).join("")}` : ""}
-    <div class="section-title">${icon("message", "sm")}社工回饋</div>
+    <div class="section-title">${icon("message", "sm")}專員回饋</div>
     ${sup ? `<textarea class="textarea fb-text" data-sid="${s.id}" placeholder="給老師的回饋（可留空，只標記已看過）">${esc(s.feedback || "")}</textarea>
       <div class="row mt8"><span class="small muted">${s.feedbackBy ? `${esc(s.feedbackStatus)}：${esc(s.feedbackBy)} ${esc(s.feedbackAt || "")}` : ""}</span><span class="sp"></span>
         ${isSocial2() ? `<a class="btn sm ghost" href="#/visits/new?class=${x.cls.id}&date=${s.date}">${icon("eye", "sm")}寫訪視紀錄</a>` : ""}
         <a class="btn sm ghost" href="#/flow?class=${x.cls.id}&date=${s.date}">${icon("flow", "sm")}教學流程</a>
         <a class="btn sm ghost" href="#/record?class=${x.cls.id}&date=${s.date}">${icon("edit", "sm")}課後紀錄</a>
         <button class="btn sm" data-fb="已看過" data-sid="${s.id}">${icon("eye", "sm")}標記已看過</button>
-        <button class="btn sm primary" data-fb="已回饋" data-sid="${s.id}">${icon("send", "sm")}送出回饋</button></div>` : s.feedback ? `<div class="feedback-box">${esc(s.feedback)}<div class="small muted mt8">${esc(s.feedbackBy || "")} ${esc(s.feedbackAt || "")}</div></div>` : `<div class="small muted">${s.feedbackStatus === "已看過" ? "社工已看過" : "尚未回饋"}</div>`}
+        <button class="btn sm primary" data-fb="已回饋" data-sid="${s.id}">${icon("send", "sm")}送出回饋</button></div>` : s.feedback ? `<div class="feedback-box">${esc(s.feedback)}<div class="small muted mt8">${esc(s.feedbackBy || "")} ${esc(s.feedbackAt || "")}</div></div>` : `<div class="small muted">${s.feedbackStatus === "已看過" ? "專員已看過" : "尚未回饋"}</div>`}
     ${feedbackHistoryHtml(x.session, esc)}`;
   }
   function card(x) {
@@ -16650,7 +16659,7 @@ ${lines.join("\n")}`;
         <div class="seg pick" data-selpick="${k}">${["良好", "不佳"].map((v) => `<button type="button" data-v="${v}" class="${i[k] === v ? "on " + (v === "良好" ? "good" : "bad") : ""}">${v}</button>`).join("")}</div></div>`).join("")}</div></div>
       ${bad || i.selWhy ? `<label class="field"><span>哪裡不佳？</span><input class="input" data-info="selWhy" value="${esc(i.selWhy)}" placeholder="例：說明用詞對低年級太難、時間不夠做完學習單"></label>` : ""}
       <label class="field"><span>施行記錄</span><textarea class="textarea" data-info="selRecord" rows="3" placeholder="孩子的反應和感受；哪個環節卡住或特別投入">${esc(i.selRecord)}</textarea></label>
-      <label class="field"><span>提問與建議 <span class="small muted">（選填，社工會在「社工回饋」回覆）</span></span><textarea class="textarea" data-info="selQuestion" rows="2" placeholder="例：老師無法同時兼顧時，可否請能力較佳的孩子當小幫手？">${esc(i.selQuestion)}</textarea></label>
+      <label class="field"><span>提問與建議 <span class="small muted">（選填，專員會在「專員回饋」回覆）</span></span><textarea class="textarea" data-info="selQuestion" rows="2" placeholder="例：老師無法同時兼顧時，可否請能力較佳的孩子當小幫手？">${esc(i.selQuestion)}</textarea></label>
     </div>`;
   }
   function renderAll4() {
@@ -16677,8 +16686,8 @@ ${lines.join("\n")}`;
     ${holiday ? `<div class="callout warn mb8">${icon("info", "sm")} 這天停課（${esc(holiday.name)}）${holiday.makeup ? `，${mdw(holiday.makeup)} 補課` : ""}。</div>` : ""}
     ${mk ? `<div class="callout accent mb8">${icon("info", "sm")} 這天是補課日（補 ${mdw(mk)} 的課）。</div>` : ""}
     ${rs.kids.some((k) => kidOff(k.id, rs.date)) ? `<div class="callout accent mb8">${icon("info", "sm")} ${esc(rs.kids.filter((k) => kidOff(k.id, rs.date)).map((k) => k.name).join("、"))} 的學校這天放假（${esc(kidOff(rs.kids.find((k) => kidOff(k.id, rs.date)).id, rs.date).name)}），已先填「請假」。</div>` : ""}
-    ${s?.pendingEdit === "是" ? `<div class="callout warn mb8">${icon("info", "sm")} 你在送出後修改了內容，社工目前看到的是第 ${esc(s.submitVersion || 1)} 版。改好後請按「更新並重新送出」。</div>` : ""}
-    ${s?.feedback || s?.feedbackStatus === "已看過" ? `<div class="feedback-box mb8"><b>${icon("message", "sm")} 社工${s.feedback ? "回饋" : "已看過"}</b>
+    ${s?.pendingEdit === "是" ? `<div class="callout warn mb8">${icon("info", "sm")} 你在送出後修改了內容，專員目前看到的是第 ${esc(s.submitVersion || 1)} 版。改好後請按「更新並重新送出」。</div>` : ""}
+    ${s?.feedback || s?.feedbackStatus === "已看過" ? `<div class="feedback-box mb8"><b>${icon("message", "sm")} 專員${s.feedback ? "回饋" : "已看過"}</b>
       ${s.feedback ? `<div class="mt8">${esc(s.feedback)}</div>` : ""}<div class="small muted mt8">${esc(s.feedbackBy || "")} ${esc(s.feedbackAt || "")}</div></div>` : ""}
     ${feedbackHistoryHtml(s, esc) ? `<div class="mb8">${feedbackHistoryHtml(s, esc)}</div>` : ""}
     <div class="card"><div class="card-head"><h3>課堂資訊</h3><span class="sp"></span><a class="btn sm ghost" href="#/flow?class=${rs.cid}&date=${rs.date}">${icon("flow", "sm")}看教學流程</a></div>
@@ -19971,7 +19980,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     record: /施行記錄|施行紀錄/,
     question: /提問/,
     progress: /處理進度/,
-    reply: /^回饋|社工回饋|回覆/
+    reply: /^回饋|社工回饋|專員回饋|回覆/
   };
   var ASPECT = { 教案內容: "selContent", 教案時間規劃: "selTime", 學童回饋度: "selResponse" };
   function parseSelSheet(X, ws, name, opts2 = {}) {
@@ -20078,7 +20087,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     ${s.selWhy ? `<div class="small mt4"><b>不佳：</b>${esc(s.selWhy)}</div>` : ""}
     ${s.selRecord ? `<div class="small mt4"><b>施行記錄：</b>${esc(s.selRecord)}</div>` : ""}
     ${s.selQuestion ? `<div class="small mt4 sel-q"><b>提問與建議：</b>${esc(s.selQuestion)}${selAsk(s) ? ' <span class="chip warn small">待回覆</span>' : ""}</div>` : ""}
-    ${s.feedback ? `<div class="small mt4"><b>社工回饋：</b>${esc(s.feedback)}</div>` : ""}</div>`;
+    ${s.feedback ? `<div class="small mt4"><b>專員回饋：</b>${esc(s.feedback)}</div>` : ""}</div>`;
   }
   function download(list3) {
     const X = window.XLSX;
@@ -20087,7 +20096,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       return;
     }
     const aoa = [
-      ["施行日期", "班級", "課師姓名", "活動內容", "教案內容", "教案時間規劃", "學童回饋度", "不佳的原因", "施行記錄", "提問與建議", "社工回饋", "回饋狀態"],
+      ["施行日期", "班級", "課師姓名", "活動內容", "教案內容", "教案時間規劃", "學童回饋度", "不佳的原因", "施行記錄", "提問與建議", "專員回饋", "回饋狀態"],
       ...list3.map((s) => {
         const c = get("classes", s.classId);
         return [s.date, c?.name || "", teacherOfClass(c), s.selActivity || "", s.selContent || "", s.selTime || "", s.selResponse || "", s.selWhy || "", s.selRecord || "", s.selQuestion || "", s.feedback || "", s.feedbackStatus || ""];
@@ -20124,7 +20133,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       $("#sf-sort", a).onchange = go2;
       $("#sf-x", a).onclick = () => download(list3);
       ctx.title("SEL 活動回饋", `${esc(S.semester)}・${all.length} 堂有 SEL 紀錄・${new Set(all.flatMap(acts)).size} 個活動`);
-      ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} 老師在課後紀錄最下方填的「SEL 活動紀錄」會彙整在這裡。綠色是良好、紅色是不佳；看哪個教案的時間或說明需要調整，提問請到每日日誌用「社工回饋」回覆。</div>
+      ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} 老師在課後紀錄最下方填的「SEL 活動紀錄」會彙整在這裡。綠色是良好、紅色是不佳；看哪個教案的時間或說明需要調整，提問請到每日日誌用「專員回饋」回覆。</div>
       <div class="card"><div class="card-body">${g.map((x) => `<div class="sf-act"><div class="row wrap" style="gap:6px 14px"><b>${esc(x.name)}</b>
           <span class="small muted">${x.classes} 班・${x.ss.length} 次・最近 ${esc(md2(x.last))}</span>${x.ask ? `<span class="chip warn small">提問待回覆 ${x.ask}</span>` : ""}</div>
         <div class="sf-asp">${SEL_ASPECTS.map(([k, l]) => `<span><span class="small muted">${l}</span> ${bar(x.asp[k])}</span>`).join("")}</div>
@@ -20177,7 +20186,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const body = h("<div></div>");
     const chip2 = (v) => v ? `<span class="chip ${v === "良好" ? "good" : "critical"} small">${v}</span>` : '<span class="muted small">—</span>';
     const draw = () => {
-      body.innerHTML = `<p class="small muted" style="margin:0 0 10px">一列＝一堂課的 SEL 紀錄。系統裡那天已經有課堂的，只補上 SEL 欄位；沒有的會新增一堂（已送出、已看過）。舊表的「回饋」會寫進社工回饋。
+      body.innerHTML = `<p class="small muted" style="margin:0 0 10px">一列＝一堂課的 SEL 紀錄。系統裡那天已經有課堂的，只補上 SEL 欄位；沒有的會新增一堂（已送出、已看過）。舊表的「回饋」會寫進專員回饋。
       系統裡那天<b>已經有 SEL 紀錄</b>的預設不勾，勾了會用舊表覆蓋。</p>
       ${sheets.map((s, si) => `<div class="card mb8" data-s="${si}"><div class="card-body stack gap8">
         <div class="row wrap" style="gap:8px"><b>${esc(s.name)}</b><span class="small muted">${esc(s.file)}・${s.items.length} 筆</span></div>
