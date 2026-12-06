@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0420">
+  <meta name="app-build" content="20261207-0430">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -6301,7 +6301,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
       return SW_FILE;
     }
     if (BASE_TABLES.includes(table)) {
-      if (!isSupervisor()) throw new DbError("基本資料只有專員／督導可以修改（請通知督導）");
+      if (!isSupervisor()) throw new DbError("基本資料只有專員／督導／執秘可以修改（請通知督導）");
       return BASE_FILE;
     }
     return myFile();
@@ -6336,7 +6336,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     const byPath = /* @__PURE__ */ new Map();
     for (const op of ops) {
       const p = op.settings || op.rules ? BASE_FILE : targetPath(op.table);
-      if ((op.settings || op.rules) && !isSupervisor()) throw new DbError("設定只有專員／督導可以修改");
+      if ((op.settings || op.rules) && !isSupervisor()) throw new DbError("設定只有專員／督導／執秘可以修改");
       if (!byPath.has(p)) byPath.set(p, []);
       byPath.get(p).push(op);
     }
@@ -6642,7 +6642,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { session: getRow("sessions", id), version: DB.version };
   }
   async function importSessions(list3, user) {
-    if (!isSupervisor()) throw new DbError("只有專員／督導可以匯入舊紀錄");
+    if (!isSupervisor()) throw new DbError("只有專員／督導／執秘可以匯入舊紀錄");
     const stamp = nowStr(), ops = [], ids = [];
     for (const p of list3 || []) {
       const r = sessionOps({ ...p, parts: ["flow", "record"], submit: true, replaceRecords: true }, stamp);
@@ -6656,7 +6656,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { saved: ids.length, ids, version: DB.version };
   }
   async function importSel(list3, user) {
-    if (!isSupervisor()) throw new DbError("只有專員／督導可以匯入 SEL 紀錄");
+    if (!isSupervisor()) throw new DbError("只有專員／督導／執秘可以匯入 SEL 紀錄");
     const stamp = nowStr(), ops = [];
     const KEYS = ["selActivity", "selContent", "selTime", "selResponse", "selWhy", "selRecord", "selQuestion"];
     const FB = ["feedback", "feedbackStatus", "feedbackBy", "feedbackAt", "feedbackVersion", "feedbackHistory"];
@@ -6690,7 +6690,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { saved: ops.filter((o) => o.table === "sessions").length, version: DB.version };
   }
   async function importAttendance(list3, overwrite, user) {
-    if (!isSupervisor()) throw new DbError("只有專員／督導可以匯入點名表");
+    if (!isSupervisor()) throw new DbError("只有專員／督導／執秘可以匯入點名表");
     const stamp = nowStr(), ops = [];
     const KEYS = ["attendance", "homework", "taskDone", "undone", "learning", "learningTags", "behavior", "behaviorTags", "progress", "score", "note", "polished", "summary", "tags"];
     let added = 0, changed = 0, kept = 0, sessions = 0;
@@ -6732,7 +6732,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return WD7[(new Date(y, m - 1, dd).getDay() + 6) % 7];
   };
   async function tidyAttendance() {
-    if (!isSupervisor()) throw new DbError("只有專員／督導可以整理");
+    if (!isSupervisor()) throw new DbError("只有專員／督導／執秘可以整理");
     const stamp = nowStr(), ops = [];
     const withBlocks = new Set(rows("blocks").map((b) => b.sessionId));
     const importOnly2 = (s) => !!s && String(s.note || "").includes("由點名表匯入") && !withBlocks.has(s.id);
@@ -6951,7 +6951,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     const c = getRow("classes", it?.classId);
     if (!c) throw new DbError("班級不存在");
     if (!isSupervisor() && c.teacherId !== DB.me?.teacherId) throw new DbError("只能填自己班的問卷");
-    if (!isSupervisor()) {      // 老師：開放日到了才能填（專員／督導不受限）
+    if (!isSupervisor()) {      // 老師：開放日到了才能填（專員／督導／執秘不受限）
       const w = roundsOf(c.semesterId)[it.round];
       if (!w?.start || todayISO() < w.start) throw new DbError(w?.start ? `${md2(w.start)} 才開放填寫，到時候再填` : "這次問卷還沒排時段");
     }
@@ -6966,13 +6966,13 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
   // 專員／督導：清除一份問卷（例如老師在開放前填錯）
   async function deleteSelSurvey(id) {
-    if (!isSupervisor()) throw new DbError("只有專員／督導可以清除問卷");
+    if (!isSupervisor()) throw new DbError("只有專員／督導／執秘可以清除問卷");
     if (!getRow("selSurveys", id)) throw new DbError("找不到這份問卷");
     await commit([{ table: "selSurveys", id: String(id), delete: true }]);
     return { ok: true, version: DB.version };
   }
   async function importSelSurveys(list3) {
-    if (!isSupervisor()) throw new DbError("只有專員／督導可以匯入");
+    if (!isSupervisor()) throw new DbError("只有專員／督導／執秘可以匯入");
     const stamp = nowStr(), ops = [];
     for (const it of list3 || []) ops.push({ table: "selSurveys", row: surveyRow({ ...it, submit: true, source: "匯入" }, getRow("selSurveys", `SS-${it.classId}~${it.round}`), stamp) });
     if (ops.length) await commit(ops);
@@ -7023,7 +7023,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { form: getRow("visitForms", id), version: DB.version };
   }
   async function unsubmitSession(sessionId) {
-    if (!isSupervisor()) throw new DbError("只有專員／督導可以改回未送出");
+    if (!isSupervisor()) throw new DbError("只有專員／督導／執秘可以改回未送出");
     const old = getRow("sessions", sessionId);
     if (!old) throw new DbError("課堂不存在");
     if (old.submit !== "已送出") return { session: old, version: DB.version };
@@ -7152,7 +7152,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     };
   }
   async function mergeStudents(keepId, dropId) {
-    if (!isSupervisor()) throw new DbError("只有專員／督導可以合併孩子資料");
+    if (!isSupervisor()) throw new DbError("只有專員／督導／執秘可以合併孩子資料");
     const keep = getRow("students", keepId), drop = getRow("students", dropId);
     if (!keep || !drop || String(keepId) === String(dropId)) throw new DbError("請選兩筆不同的孩子資料");
     const name = keep.name || drop.name;
@@ -7229,7 +7229,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
   var SCHED_TABLES = ["daySlots", "lunchDuty", "schedEvents", "substitutes"];
   async function saveSchedule(list3) {
-    if (!isSupervisor()) throw new DbError("班表由專員／督導安排");
+    if (!isSupervisor()) throw new DbError("班表由專員／督導／執秘安排");
     const ops = [], taken = /* @__PURE__ */ new Set();
     for (const op of list3 || []) {
       if (!SCHED_TABLES.includes(op.table)) throw new DbError("不能用班表修改：" + op.table);
@@ -7322,7 +7322,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { cids: [...cids], base, used };
   }
   async function deleteSemester(id) {
-    if (!isSupervisor()) throw new DbError("只有專員／督導可以刪除學期");
+    if (!isSupervisor()) throw new DbError("只有專員／督導／執秘可以刪除學期");
     if (!getRow("semesters", id)) throw new DbError("學期不存在");
     if (DB.settings.currentSemester === id) throw new DbError("這是「目前學期」，請先在基本設定把目前學期改成別的學期再刪除");
     const u = semesterUsage(id);
@@ -7376,7 +7376,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return { row: getRow("reflections", row.id), version: DB.version };
   }
   async function saveLetterNote(it) {
-    if (!isSupervisor()) throw new DbError("只有專員／督導可以寫學期留言");
+    if (!isSupervisor()) throw new DbError("只有專員／督導／執秘可以寫學期留言");
     if (!reflectReady()) throw new DbError("雲端主機還沒更新，請重新部署 Apps Script");
     const tid = String(it.teacherId || ""), sem = String(it.semesterId || "");
     if (!getRow("teachers", tid)) throw new DbError("找不到這位老師");
@@ -9287,6 +9287,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   // 東華修改18：測試期間只提醒指定專員負責的班級（settings.remindStaff＝老師名冊 ID 清單；未設定時預設婉瑄、汎儀；設成 [] 即恢復全部提醒）
   var ROLE_LABEL = { 社工: "專員", 行政: "執秘" };
   var roleLabel = (r) => ROLE_LABEL[r] || r;
+  var whoRole = (w = S.who) => !w ? "" : w.role === "teacher" ? "課輔老師" : roleLabel(w.title || "督導");
   var REMIND_STAFF_NAMES = ["婉瑄", "汎儀"];
   var remindClass = (cid) => {
     const st = S.settings || {};
@@ -19931,7 +19932,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
           <div class="card-body"><ol class="small ink2" style="line-height:1.85;padding-left:20px;margin:0">${(ins?.rulesText || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ol>
             <div class="callout mt12 small">${icon("info", "sm")} 「整理文字」也是規則：統一標點、把「很吵」「都不會」等用語改得較中性、標出「笨」等標籤化字詞，並抓出「被打」「霸凌」等需立即關注的字詞提醒督導。</div></div></div>
         <div class="card"><div class="card-head"><h3>這台電腦</h3></div><div class="card-body stack">
-          <div class="row"><span class="grow">目前身分：<b>${esc(S.who?.name || "未選擇")}</b>（${S.who?.role === "teacher" ? "課輔老師" : "專員／督導"}）</span>
+          <div class="row"><span class="grow">目前身分：<b>${esc(S.who?.name || "未選擇")}</b>（${whoRole()}）</span>
             <button class="btn sm" id="me-switch">${icon(cloud ? "user" : "swap", "sm")}${cloud ? "我的帳號" : "切換身分"}</button></div>
           <div class="small muted" style="line-height:1.8">${cloud ? `已用 <b>${esc(DB.backend.user)}</b> 登入。身分依 Email 對應老師名冊；課輔老師只會讀到自己班級的資料。共用電腦用完請登出。` : `身分決定畫面顯示與存檔的檔案，不是帳號登入。資料夾的存取權限由學校／機構的共用資料夾權限管理。
             請使用 <b>Edge</b> 或 <b>Chrome</b> 電腦版開啟，才能直接存檔。`}</div></div></div>
@@ -22448,7 +22449,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     $("#org-name").textContent = S.settings.orgName || S.meta?.org || "永齡希望小學";
     const who = S.who;
     $("#who").innerHTML = `<div class="avatar">${esc(initials(who?.name || "督"))}</div><div class="who-text"><b>${esc(who?.name || "未選擇身分")}</b>
-    <span>${who ? who.role === "teacher" ? "課輔老師" : "專員／督導" : "點此選擇"}</span></div>`;
+    <span>${who ? whoRole(who) : "點此選擇"}</span></div>`;
   }
   function renderSync() {
     const el = $("#sync");
@@ -22477,7 +22478,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
   async function accountBox() {
     const b = DB.backend;
     const body = h(`<div class="stack" style="gap:10px"><div class="row" style="gap:12px"><div class="avatar">${esc(initials(S.who?.name || "督"))}</div>
-    <div><b>${esc(S.who?.name || "")}</b><div class="small muted">${S.who?.role === "teacher" ? "課輔老師" : "專員／督導"}・${esc(b.user || "")}</div></div></div>
+    <div><b>${esc(S.who?.name || "")}</b><div class="small muted">${whoRole()}・${esc(b.user || "")}</div></div></div>
     <p class="small muted" style="margin:0;line-height:1.8">${S.who?.role === "teacher" ? "你看得到自己班級的孩子與紀錄；填寫的資料存在雲端的 <code>" + esc(myFile()) + "</code>。" : "你可以看到所有班級，並維護基本資料。"}
       身分依登入的 Email 對應「老師名冊」，如需更改請聯絡督導。</p></div>`);
     const v = await openModal({ title: "我的帳號", body, buttons: [{ text: "登出", value: "out" }, { text: "關閉", value: null, primary: true }] });
