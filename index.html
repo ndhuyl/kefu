@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0300">
+  <meta name="app-build" content="20261207-0400">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -358,7 +358,7 @@ tr.kid-closed .meter i { filter: grayscale(1); opacity: .5; }
 .gauge { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--mark-good) 0 18%, var(--mark-warn) 18% 45%, var(--mark-serious) 45% 70%, var(--mark-critical) 70%); position: relative; opacity: .9; }
 .gauge i { position: absolute; top: -4px; width: 4px; height: 18px; background: var(--ink); border-radius: 2px; transform: translateX(-2px); }
 
-/* ── 每日日誌 ── */
+/* ── 日誌總覽 ── */
 .jcard { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; box-shadow: var(--shadow); }
 .jcard.pending { border-left-color: var(--mark-serious); }
 .jcard.done { border-left-color: var(--mark-good); }
@@ -411,9 +411,9 @@ table.flow { border-collapse: collapse; width: 100%; min-width: 760px; table-lay
 .seg.task-cat button { height: 32px; padding: 0 9px; font-size: 13.5px; }
 .task-cat { flex-wrap: wrap; }
 
-/* ── 課後紀錄 ── */
+/* ── 日誌 ── */
 .kid-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line-2); }
-/* 課後紀錄：每位孩子一張點選卡 */
+/* 日誌：每位孩子一張點選卡 */
 .kid-card { display: block; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; background: var(--surface); }
 .kid-card:last-child { border-bottom: 1px solid var(--line); }
 .kid-card.kid-row { grid-template-columns: none; }
@@ -930,6 +930,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .jgrp { background: var(--accent-soft); color: var(--ink); border-radius: var(--radius); padding: 10px 14px; margin: 14px 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .jgrp.other { background: var(--surface-2, #f3f1ec); cursor: pointer; }
+.yl-viewbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--surface-2, #f1efea); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; margin-bottom: 12px; font-size: 14px; }
+.yl-viewbar span { flex: 1; min-width: 160px; }
+.yl-viewbar.edit { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.yl-view input, .yl-view select, .yl-view textarea, .yl-view button { pointer-events: none; }
+.yl-view .sticky-foot { display: none; }
+.yl-view .yl-viewbar button { pointer-events: auto; }
+.yl-editlog { margin: 0 0 8px; text-align: right; }
+.yl-slot { padding: 0 28px; max-width: 1480px; }
+#yl-top:not(:empty) { padding-top: 16px; margin-bottom: -8px; }
+#yl-bot:not(:empty) { margin-top: -40px; padding-bottom: 28px; }
+@media (max-width: 640px) { .yl-slot { padding: 0 16px; } }
 .ver-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); z-index: 90; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 11px 20px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); white-space: nowrap; cursor: pointer; }
 @media print { .ver-banner { display: none !important; } }
 </style>
@@ -2687,7 +2698,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "semester",
         "group": "record",
-        "note": "每次送出課後紀錄時保存的內容（督導看到的版本）",
+        "note": "每次送出日誌時保存的內容（督導看到的版本）",
         "cols": [
           {
             "key": "id",
@@ -4463,7 +4474,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         "idPrefix": "",
         "scope": "semester",
         "group": "record",
-        "note": "老師自訂的孩子排列順序（教學流程、課後紀錄、任務單用；點名表不受影響）；id：KO-班級",
+        "note": "老師自訂的孩子排列順序（教學流程、日誌、任務單用；點名表不受影響）；id：KO-班級",
         "cols": [
           {
             "key": "id",
@@ -6306,6 +6317,11 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   async function commit(ops) {
     if (!DB.backend?.writable) throw new DbError("目前是唯讀模式，無法存檔");
     if (!DB.me) throw new DbError("請先選擇身分（左下角）");
+    try {
+      stampStaffEdit(ops);
+    } catch (e) {
+      console.error(e);
+    }
     const byPath = /* @__PURE__ */ new Map();
     for (const op of ops) {
       const p = op.settings || op.rules ? BASE_FILE : targetPath(op.table);
@@ -6365,6 +6381,32 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     DB.lastWrite = /* @__PURE__ */ new Date();
     rebuild();
     DB.version++;
+  }
+  // 東華修改22：專員／督導在「我要修改」狀態下存檔 → 在那堂課的 sessions 記下 staffEditBy／staffEditAt／staffEditWhat
+  function stampStaffEdit(ops) {
+    const ed = typeof window !== "undefined" && window.__ylEdit;
+    if (!ed || !DB.me || DB.me.role === "teacher") return;
+    const sids = new Set();
+    for (const op of ops) {
+      const r = op.row;
+      if (!r || r.deleted && op.table !== "blocks" && op.table !== "tasks") continue;
+      if (op.table === "sessions") sids.add(String(r.id));
+      else if (op.table === "blocks" || op.table === "records") r.sessionId && sids.add(String(r.sessionId));
+      else if (op.table === "tasks") { const sid = r.sessionId || DB.T.blocks?.get(String(r.blockId))?.sessionId; if (sid) sids.add(String(sid)); }
+    }
+    if (!sids.size) return;
+    const who = `${({ 社工: "專員", 行政: "執秘" })[DB.me.title] || DB.me.title || "督導"} ${DB.me.name || ""}`.trim();
+    const at = nowStr();
+    for (const sid of sids) {
+      const own = ops.find((o) => o.table === "sessions" && o.row && String(o.row.id) === sid);
+      const mark = { staffEditBy: who, staffEditAt: at, staffEditWhat: ed.what };
+      if (own) { Object.assign(own.row, mark); continue; }
+      const cur = DB.T.sessions?.get(sid);
+      if (!cur) continue;
+      const row = { ...cur, ...mark };
+      for (const k of ["feedback", "feedbackStatus", "feedbackBy", "feedbackAt", "feedbackVersion", "feedbackHistory", "updatedAt"]) delete row[k];
+      ops.push({ table: "sessions", row });
+    }
   }
   var clean = (table, row) => {
     const out = {};
@@ -8632,7 +8674,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     {
       key: "partners",
       sheet: "靜心活動",
-      what: "教學流程與課後紀錄的靜心活動選單（依順序輪流帶入）",
+      what: "教學流程與日誌的靜心活動選單（依順序輪流帶入）",
       head: ["類別", "名稱", "示範影片網址"],
       rows: () => [...BREATH_PARTNERS.map(([n, u]) => ["呼吸夥伴", n, u]), ...BODY_PARTNERS.map(([n, u]) => ["身體夥伴", n, u])],
       parse: (rs2) => {
@@ -8652,7 +8694,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     {
       key: "recordTags",
       sheet: "課後紀錄選項",
-      what: "課後紀錄「需要關注」時可點的原因",
+      what: "日誌「需要關注」時可點的原因",
       head: ["類別", "選項"],
       rows: () => [...LEARN_TAGS.map((x) => ["學習表現", x]), ...BEHAV_TAGS.map((x) => ["行為表現", x])],
       parse: (rs2) => {
@@ -9288,7 +9330,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
   var autoSeen = (s) => !!s && s.submit === "已送出" && s.feedbackStatus === "已看過" && !s.feedback && !!s.submittedAt && (s.feedbackAt || "").slice(0, 16) === String(s.submittedAt).slice(0, 16);
   var LATE_HOURS = 2;
-  // 東華修改11：課後紀錄的期限＝上課隔天中午 12:00（原版是下課後 2 小時）
+  // 東華修改11：日誌的期限＝上課隔天中午 12:00（原版是下課後 2 小時）
   var DUE_LABEL = "隔天中午 12 點";
   function recordDue(date) {
     const due = parseISO(date);
@@ -9944,7 +9986,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     ws1["!cols"] = [{ wch: 12 }, { wch: 18 }, ...kids.map(() => ({ wch: 24 }))];
     if (kids.length > 1) ws1["!merges"] = merges;
     X.utils.book_append_sheet(wb, ws1, "總表");
-    const dHead = ["孩子", "年級", "順序", "時間", "區塊", "類別", "單元／教材", "內容", "說明", "完成狀況（課後紀錄）"];
+    const dHead = ["孩子", "年級", "順序", "時間", "區塊", "類別", "單元／教材", "內容", "說明", "完成狀況（日誌）"];
     const dRows = [];
     for (const k of kids) {
       const p = plans[k.id];
@@ -12362,7 +12404,7 @@ ${lines.join("\n")}`;
     const silent = low.length >= 2 && !refs.some((r) => /我自己的狀態|班級經營|某位孩子|教材|時間/.test(r.needs || ""));
     return `<div class="row wrap mb8" style="gap:8px"><select class="select" id="g-teacher" style="width:auto">${pool.map((t) => `<option value="${t.id}" ${t.id === tid ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>
       <span class="small muted">只有專員和督導看得到；用來照顧與支持，不是考核。</span></div>
-    <div class="card"><div class="card-head"><h3>課堂心情（每週平均）</h3><span class="sub">老師每堂課後紀錄的「課堂氣氛」，很好＝5、很糟＝1</span></div>
+    <div class="card"><div class="card-head"><h3>課堂心情（每週平均）</h3><span class="sub">老師每堂日誌的「課堂氣氛」，很好＝5、很糟＝1</span></div>
       <div class="card-body">${moodSvg(weeks)}
         ${low.length ? `<div class="callout warn mt8">${icon("eye", "sm")} 第 ${low.join("、")} 週平均偏低${silent ? "，但小問卷沒有勾過需要支持，可以主動關心一下" : ""}。</div>` : ""}</div></div>
     <div class="card mt16"><div class="card-head"><h3>每個月</h3></div><div class="card-body tbl-wrap"><table class="tbl"><thead><tr><th>月份</th><th>牌卡</th><th>想留下的瞬間</th><th>需要的支持</th><th>帶的孩子</th></tr></thead><tbody>
@@ -12677,7 +12719,7 @@ ${lines.join("\n")}`;
  （請假單黏貼於請假當天的學童聯絡簿上；否則不算完成請假）
  3.課輔期程：${span}
  4.停課日期依學校及分校公告辦理
- 5.本表由課輔系統依課後紀錄的點名產生（${(/* @__PURE__ */ new Date()).toLocaleDateString("zh-TW")}）`;
+ 5.本表由課輔系統依日誌的點名產生（${(/* @__PURE__ */ new Date()).toLocaleDateString("zh-TW")}）`;
     for (let col4 = 0; col4 <= last; col4++) set(rN, col4, "", st3({ nb: true }));
     set(rN, 0, note, st3({ nb: true, h: "left", v: "top", sz: 11 }));
     mg(rN, 0, rN, last);
@@ -13152,7 +13194,7 @@ ${lines.join("\n")}`;
 
   // src/js/pages/todo.js
   var KINDS = [
-    ["record", "課後紀錄", "edit"],
+    ["record", "日誌", "edit"],
     ["flow", "教學流程表", "flow"],
     ["math", "數學月檢測", "check"],
     ["english", "英語檢測", "book"],
@@ -13574,7 +13616,7 @@ ${lines.join("\n")}`;
         sup ? "總覽" : `${S.who?.name || ""} 老師的總覽`,
         `${mdw(today3)}・${esc(S.semester)}${wk && wk > 0 ? `・第 ${wk} 週` : ""}${sem.start && today3 < sem.start ? "・學期尚未開始" : ""}`
       );
-      ctx.actions(`<a class="btn" href="#/journal">${icon("journal")}每日日誌</a><a class="btn primary" href="#/record">${icon("edit")}填寫課後紀錄</a>`);
+      ctx.actions(`<a class="btn" href="#/journal">${icon("journal")}日誌總覽</a><a class="btn primary" href="#/record">${icon("edit")}填寫日誌</a>`);
       const ins = S.insights || await loadInsights();
       const list3 = scheduledOn(today3).filter((x) => sup || mine.has(x.cls.id) || canWork(x.cls.id, today3));
       const states = list3.map((x) => sessionState(x.session).key);
@@ -13637,7 +13679,7 @@ ${lines.join("\n")}`;
       <div class="grid g-main mt16">
         <div class="stack gap16">
           <div class="card"><div class="card-head"><h3>今天的課堂</h3><span class="sub">${mdw(today3)}</span><span class="sp"></span>
-            <a class="btn sm ghost" href="#/journal?date=${today3}">看每日日誌 ${icon("right", "sm")}</a></div>
+            <a class="btn sm ghost" href="#/journal?date=${today3}">看日誌總覽 ${icon("right", "sm")}</a></div>
             <div class="card-body">${list3.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>班級</th><th>時間</th><th class="num">出席</th><th>事件</th><th>老師心情</th><th>狀態</th></tr></thead>
               <tbody>${list3.map((x) => todayCard(x, today3)).join("")}</tbody></table></div>` : `<div class="empty">${icon("calendar")}<div>今天沒有排課${S.idx.holidays.get(today3) ? `（${esc(S.idx.holidays.get(today3).name)}）` : ""}</div></div>`}</div></div>
           <div class="card"><div class="card-head"><h3>需要關注的孩子</h3><span class="sub">系統依出席、表現、任務、事件與紀錄關鍵字計算</span><span class="sp"></span>
@@ -13652,7 +13694,7 @@ ${lines.join("\n")}`;
             <div class="card-body">${legend(RISK_COLORS)}<div class="mt8">${stackCols(cols, RISK_COLORS)}</div></div></div>
         </div>
         <div class="stack gap16">
-          ${!sup ? "" : `<div class="card"><div class="card-head"><h3>近 7 天待補登</h3><span class="sub">有排課但沒有送出課後紀錄</span></div>
+          ${!sup ? "" : `<div class="card"><div class="card-head"><h3>近 7 天待補登</h3><span class="sub">有排課但沒有送出日誌</span></div>
             <div class="card-body">${missing.length ? missing.slice(0, 10).map((m) => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line-2)">
               <div class="grow"><b>${esc(m.c.name)}</b> <span class="small muted">${mdw(m.d)}・${esc(teacherOfClass(m.c))}</span></div>
               <span class="chip ${m.s ? "warn" : "outline"}">${m.s ? "草稿" : "未建立"}</span>
@@ -13926,7 +13968,7 @@ ${lines.join("\n")}`;
     const sem = q.get("sem") || S.semester;
     const list3 = S.data.visits.filter((v) => (!sem || v.semesterId === sem || !v.semesterId && sem === S.semester) && (!kind || v.kind === kind) && (!tid || v.teacherId === tid)).sort(byDateDesc);
     const teachers = [...new Map(S.data.visits.map((v) => [v.teacherId, v.teacherName || nameOf("teachers", v.teacherId)])).entries()].filter((x) => x[0]).sort((a2, b) => collator.compare(a2[1], b[1]));
-    ctx.title("訪視紀錄", `教學訪視與指導員訪視・只有專員和督導看得到・${esc(sem || "")}`);
+    ctx.title("巡堂紀錄", `教學訪視與指導員訪視・只有專員和督導看得到・${esc(sem || "")}`);
     const a = ctx.actions(`<select class="select" id="v-kind"><option value="">全部類別</option>${["教學訪視", "指導員訪視"].map((k) => `<option ${k === kind ? "selected" : ""}>${k}</option>`).join("")}</select>
     <select class="select" id="v-teacher"><option value="">全部老師</option>${teachers.map(([id, n]) => `<option value="${esc(id)}" ${id === tid ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
     <button class="btn" id="v-xlsx">${icon("download", "sm")}Excel</button><button class="btn" id="v-imp">${icon("upload", "sm")}匯入表單回覆</button><a class="btn primary" href="#/visits/new">${icon("plus", "sm")}新增訪視</a>`);
@@ -13934,16 +13976,16 @@ ${lines.join("\n")}`;
     $("#v-kind", a).onchange = (e) => ctx.go(`#/visits?kind=${encodeURIComponent(e.target.value)}&teacher=${encodeURIComponent(tid)}`);
     $("#v-teacher", a).onchange = (e) => ctx.go(`#/visits?kind=${encodeURIComponent(kind)}&teacher=${encodeURIComponent(e.target.value)}`);
     $("#v-xlsx", a).onclick = () => xlsx(
-      "訪視紀錄",
+      "巡堂紀錄",
       ["紀錄時間", "填表人", "類別", "國小", "班別", "科別", "課輔老師姓名", ...VISIT_ITEMS2.map(([, n, d, t]) => `${n}${d}-${t}`), "課師教學說明", "學童行為說明", "提到的孩子"],
       list3.slice().reverse().map((v) => [v.date, v.recorder, v.kind, v.school, v.className, v.subject, v.teacherName, ...VISIT_ITEMS2.map(([k]) => scoreNum(v[k]) ?? (v[k] || "")), v.teachNote, v.kidNote, kidNames(v.kidIds)]),
       [11, 8, 10, 10, 6, 6, 10, ...VISIT_ITEMS2.map(() => 8), 50, 50, 16]
     );
-    ctx.el.innerHTML = `<div class="callout small mb8">${icon("lock", "sm")} 訪視紀錄用來評估課輔老師是否適任，只有專員和督導看得到，課輔老師的畫面上不會出現。</div>
+    ctx.el.innerHTML = `<div class="callout small mb8">${icon("lock", "sm")} 巡堂紀錄用來評估課輔老師是否適任，只有專員和督導看得到，課輔老師的畫面上不會出現。</div>
     <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>日期</th><th>類別</th><th>班級</th><th>課輔老師</th>${DIMS.map((d) => `<th class="c">${d}</th>`).join("")}<th class="c">平均</th><th>填表人</th></tr></thead><tbody>
     ${list3.map((v) => `<tr class="click" data-href="#/visits/${esc(v.id)}"><td class="nowrap">${mdw(v.date)}</td><td>${esc(v.kind)}</td>
       <td class="nowrap">${esc(v.school)} ${esc(v.className)}<div class="small muted">${esc(v.subject)}</div></td><td class="nowrap"><a href="#/teachereval/${esc(v.teacherId)}">${esc(v.teacherName)}</a></td>
-      ${DIMS.map((d) => `<td class="c num">${f13(dimAvg(v, d))}</td>`).join("")}<td class="c num"><b>${f13(visitAvg(v))}</b></td><td class="small">${esc(v.recorder)}</td></tr>`).join("") || `<tr><td colspan="9"><div class="empty">${icon("journal")}<div>這學期還沒有訪視紀錄，按右上角「新增訪視」開始。</div></div></td></tr>`}</tbody></table></div></div>`;
+      ${DIMS.map((d) => `<td class="c num">${f13(dimAvg(v, d))}</td>`).join("")}<td class="c num"><b>${f13(visitAvg(v))}</b></td><td class="small">${esc(v.recorder)}</td></tr>`).join("") || `<tr><td colspan="9"><div class="empty">${icon("journal")}<div>這學期還沒有巡堂紀錄，按右上角「新增訪視」開始。</div></div></td></tr>`}</tbody></table></div></div>`;
     ctx.el.addEventListener("click", (e) => {
       const tr = e.target.closest("tr[data-href]");
       if (tr && !e.target.closest("a")) ctx.go(tr.dataset.href);
@@ -13953,7 +13995,7 @@ ${lines.join("\n")}`;
     const date = ctx.query.get("date") || todayISO();
     const list3 = scheduledOn(date);
     ctx.title("新增訪視", "先選日期和班級，國小、班別、科目、老師會自動帶入");
-    ctx.actions(`<a class="btn ghost" href="#/visits">${icon("left", "sm")}回訪視紀錄</a>`);
+    ctx.actions(`<a class="btn ghost" href="#/visits">${icon("left", "sm")}回巡堂紀錄</a>`);
     const all = classes();
     ctx.el.innerHTML = `<div class="card card-pad"><div class="row wrap" style="gap:10px 16px">
       <label class="field"><span>訪視日期</span><input class="input" type="date" id="vp-date" value="${esc(date)}"></label>
@@ -13967,22 +14009,22 @@ ${lines.join("\n")}`;
   }
   function sessionPeek(cid, date) {
     const s = sessionFor(cid, date);
-    if (!s) return '<div class="small muted">這堂課還沒有教學流程或課後紀錄。</div>';
+    if (!s) return '<div class="small muted">這堂課還沒有教學流程或日誌。</div>';
     const recs = recordMap(s.id);
     const kids = roster(cid);
     const incs = incidentsOf(s.id);
-    return `<div class="small muted">${s.submit === "已送出" ? "課後紀錄已送出" : "課後紀錄尚未送出"}</div>
+    return `<div class="small muted">${s.submit === "已送出" ? "日誌已送出" : "日誌尚未送出"}</div>
     <div class="mt8">${kids.map((k) => `<div class="row small" style="gap:6px;padding:2px 0"><span style="min-width:4em">${esc(k.name)}</span>${attChip(recs.get(k.id)?.attendance)}</div>`).join("")}</div>
-    ${s.polished || s.note ? `<div class="section-title">老師的課後紀錄</div><div class="small" style="line-height:1.7">${esc(s.polished || s.note)}</div>` : ""}
+    ${s.polished || s.note ? `<div class="section-title">老師的日誌</div><div class="small" style="line-height:1.7">${esc(s.polished || s.note)}</div>` : ""}
     ${incs.length ? `<div class="section-title">事件 ${incs.length} 件</div>${incs.map((i) => `<div class="small">・${esc(i.type)}：${esc(i.description)}</div>`).join("")}` : ""}
-    <div class="row wrap mt8" style="gap:6px"><a class="btn sm ghost" href="#/flow?class=${cid}&date=${date}">${icon("flow", "sm")}教學流程</a><a class="btn sm ghost" href="#/journal?date=${date}">${icon("journal", "sm")}每日日誌</a></div>`;
+    <div class="row wrap mt8" style="gap:6px"><a class="btn sm ghost" href="#/flow?class=${cid}&date=${date}">${icon("flow", "sm")}教學流程</a><a class="btn sm ghost" href="#/journal?date=${date}">${icon("journal", "sm")}日誌總覽</a></div>`;
   }
   function visitForm(ctx, v) {
     const isNew = !v.id;
     const prev = v.teacherId ? lastVisitOf(v.teacherId, v.id, v.date) : null;
     const kids = v.classId && get("classes", v.classId) ? roster(v.classId) : [];
-    ctx.title(isNew ? "新增訪視" : "訪視紀錄", `${esc(v.school)} ${esc(v.className)}・${esc(v.subject)}・課輔老師 ${esc(v.teacherName)}・${mdw(v.date)}`);
-    ctx.actions(`<button class="btn ghost" id="vf-back">${icon("left", "sm")}回訪視紀錄</button>`);
+    ctx.title(isNew ? "新增訪視" : "巡堂紀錄", `${esc(v.school)} ${esc(v.className)}・${esc(v.subject)}・課輔老師 ${esc(v.teacherName)}・${mdw(v.date)}`);
+    ctx.actions(`<button class="btn ghost" id="vf-back">${icon("left", "sm")}回巡堂紀錄</button>`);
     $("#vf-back").onclick = () => leave3(() => ctx.go("#/visits"));
     const groups = DIMS.map((d) => `<div class="vf-dim"><div class="vf-dim-h">${d}</div>${VISIT_ITEMS2.filter((x) => x[2] === d).map(([k, n, , t]) => `
     <div class="vf-item"><div class="vf-q"><b>${n}</b> ${esc(t)}${prev && prev[k] ? `<span class="vf-prev" title="上次訪視（${md2(prev.date)}）">上次 ${esc(prev[k])}</span>` : ""}</div>
@@ -14049,7 +14091,7 @@ ${lines.join("\n")}`;
       const missing = VISIT_ITEMS2.filter(([k]) => !row[k]).length;
       if (missing && !await confirmBox(`還有 ${missing} 項指標沒有點選，確定要儲存？`, { okText: "儲存" })) return;
       try {
-        const saved = await saveRow("visits", row, "訪視紀錄已儲存");
+        const saved = await saveRow("visits", row, "巡堂紀錄已儲存");
         dirty = false;
         ctx.go(next === "case" ? `#/cases/new?visit=${encodeURIComponent(saved.id)}` : `#/visits/${encodeURIComponent(saved.id)}`);
       } catch {
@@ -14058,7 +14100,7 @@ ${lines.join("\n")}`;
     $("#vf-save").onclick = () => save4();
     $("#vf-case").onclick = () => save4("case");
     $("#vf-del")?.addEventListener("click", async () => {
-      if (await delRow("visits", v.id, "訪視紀錄")) {
+      if (await delRow("visits", v.id, "巡堂紀錄")) {
         dirty = false;
         ctx.go("#/visits");
       }
@@ -14090,7 +14132,7 @@ ${lines.join("\n")}`;
       goal: head2.indexOf("工作目標"),
       desc: head2.indexOf("追蹤描述")
     };
-    if (C.date < 0 || C.kind < 0) throw new Error("這不是訪視紀錄的表單回覆（找不到「紀錄時間」「類別」欄）");
+    if (C.date < 0 || C.kind < 0) throw new Error("這不是巡堂紀錄的表單回覆（找不到「紀錄時間」「類別」欄）");
     const scoreCol = VISIT_ITEMS2.map(([, n]) => head2.findIndex((h2) => h2.startsWith(n)));
     const out = [];
     for (const r of aoa.slice(1)) {
@@ -14213,7 +14255,7 @@ ${lines.join("\n")}`;
     }
     const already = [...visitsOut.filter((v) => get("visits", v.id)), ...casesOut.filter((c) => get("cases", c.id))].length;
     const body = `<p style="margin:0 0 8px">讀到 <b>${items.length}</b> 筆回覆：</p><ul style="margin:0;padding-left:20px;line-height:1.9">
-      <li>訪視紀錄 <b>${visitsOut.length}</b> 筆（教學訪視 ${visitsOut.filter((v) => v.kind === "教學訪視").length}、指導員訪視 ${visitsOut.filter((v) => v.kind === "指導員訪視").length}）</li>
+      <li>巡堂紀錄 <b>${visitsOut.length}</b> 筆（教學訪視 ${visitsOut.filter((v) => v.kind === "教學訪視").length}、指導員訪視 ${visitsOut.filter((v) => v.kind === "指導員訪視").length}）</li>
       <li>個案工作 <b>${casesOut.length}</b> 筆（狀態先設為「追蹤中」，處理完再改成結案）</li></ul>
     ${already ? `<div class="small muted mt8">其中 ${already} 筆之前匯入過，會用檔案的內容更新。</div>` : ""}
     ${noTeacher.size ? `<div class="callout warn small mt8">${icon("alert", "sm")} 老師名冊找不到：${[...noTeacher].map(esc).join("、")}。這些訪視仍會匯入（保留老師姓名），但不會出現在「老師評估」，請確認名冊姓名。</div>` : ""}
@@ -14234,7 +14276,7 @@ ${lines.join("\n")}`;
   var visits = {
     isDirty: () => dirty,
     render(ctx) {
-      if (!isSocial2()) return denied(ctx, "訪視紀錄");
+      if (!isSocial2()) return denied(ctx, "巡堂紀錄");
       dirty = false;
       const p = ctx.params[0];
       if (!p) return visitList(ctx);
@@ -14258,8 +14300,8 @@ ${lines.join("\n")}`;
       }
       const v = get("visits", p);
       if (!v) {
-        ctx.title("訪視紀錄");
-        ctx.el.innerHTML = '<div class="empty">找不到這筆訪視紀錄</div>';
+        ctx.title("巡堂紀錄");
+        ctx.el.innerHTML = '<div class="empty">找不到這筆巡堂紀錄</div>';
         return;
       }
       return visitForm(ctx, { ...v });
@@ -14285,7 +14327,7 @@ ${lines.join("\n")}`;
       const sem = S.semester;
       const semVisits = S.data.visits.filter((v) => !v.semesterId || v.semesterId === sem);
       if (!tid) {
-        ctx.title("老師評估", `依訪視紀錄整理・${esc(sem)}・「不適用」不算進平均`);
+        ctx.title("老師評估", `依巡堂紀錄整理・${esc(sem)}・「不適用」不算進平均`);
         ctx.actions("");
         const byT = /* @__PURE__ */ new Map();
         for (const v of semVisits) {
@@ -14326,7 +14368,7 @@ ${lines.join("\n")}`;
         return `<td class="c num ${x == null ? "muted" : x >= 4 ? "ok-text" : x >= 3 ? "" : "bad-text"}">${x ?? (v[k] === "不適用" ? "–" : "")}</td>`;
       }).join("")}</tr>`).join("")}
         <tr><td><b>平均</b></td>${chron.map((v) => `<td class="c num"><b>${f13(visitAvg(v))}</b></td>`).join("")}</tr></tbody></table></div></div>
-      <div class="card"><div class="card-head"><h3>課師教學說明</h3></div><div class="card-body">${vs.map((v) => `<div class="ev-note"><div class="small muted">${mdw(v.date)}・${esc(v.kind)}・${esc(v.recorder || "")}・${esc(v.school)} ${esc(v.className)} ${esc(v.subject)}</div><div style="white-space:pre-wrap;line-height:1.7">${esc(v.teachNote || "（未填）")}</div></div>`).join("") || '<div class="small muted">還沒有訪視紀錄</div>'}</div></div>
+      <div class="card"><div class="card-head"><h3>課師教學說明</h3></div><div class="card-body">${vs.map((v) => `<div class="ev-note"><div class="small muted">${mdw(v.date)}・${esc(v.kind)}・${esc(v.recorder || "")}・${esc(v.school)} ${esc(v.className)} ${esc(v.subject)}</div><div style="white-space:pre-wrap;line-height:1.7">${esc(v.teachNote || "（未填）")}</div></div>`).join("") || '<div class="small muted">還沒有巡堂紀錄</div>'}</div></div>
     </div><div class="stack gap16">
       <div class="card"><div class="card-head"><h3>四個面向平均</h3><span class="sub">本學期</span></div><div class="card-body">${radarBars(dims)}<div class="row mt12"><span>整體平均</span><span class="sp"></span><b class="num" style="font-size:20px">${f13(avg3(vs.map(visitAvg)))}</b></div></div></div>
       ${all.length > vs.length ? `<div class="card"><div class="card-head"><h3>其他學期</h3></div><div class="card-body small">${[...new Set(all.map((v) => v.semesterId).filter((x) => x && x !== sem))].map((s2) => {
@@ -14559,7 +14601,7 @@ ${lines.join("\n")}`;
     ctx.actions(`<button class="btn ghost" id="ef-back">${icon("left", "sm")}回特殊事件</button>`);
     $("#ef-back").onclick = () => leave3(() => ctx.go("#/events"));
     ctx.el.innerHTML = `<div class="grid g-main"><div class="stack gap16">
-    ${inc2 ? `<div class="callout small">${icon("info", "sm")} 由課後紀錄的事件轉入：${incSes ? `${esc(get("classes", incSes.classId)?.name || "")} ${mdw(incSes.date)}・` : ""}${esc(inc2.type)}（老師填寫）</div>` : ""}
+    ${inc2 ? `<div class="callout small">${icon("info", "sm")} 由日誌的事件轉入：${incSes ? `${esc(get("classes", incSes.classId)?.name || "")} ${mdw(incSes.date)}・` : ""}${esc(inc2.type)}（老師填寫）</div>` : ""}
     <div class="card card-pad stack" style="gap:14px">
       <div class="row wrap" style="gap:10px 18px;align-items:flex-end">
         <label class="field"><span>發生日期 <b style="color:var(--critical)">*</b></span><input class="input" type="date" id="ef-date" value="${esc(e.date)}"></label>
@@ -14814,7 +14856,7 @@ ${lines.join("\n")}`;
     if (kind === "visits") {
       const list4 = S.data.visits.filter((v) => v.semesterId === S.semester || !v.semesterId && v.date >= (get("semesters", S.semester)?.start || "")).sort(byDateDesc);
       return xlsx(
-        "訪視紀錄",
+        "巡堂紀錄",
         ["紀錄時間", "填表人", "類別", "國小", "班別", "科別", "課輔老師姓名", ...VISIT_ITEMS2.map(([, n, d, t]) => `${n}${d}-${t}`), "課師教學說明", "學童行為說明", "提到的孩子"],
         list4.slice().reverse().map((v) => [v.date, v.recorder, v.kind, v.school, v.className, v.subject, v.teacherName, ...VISIT_ITEMS2.map(([k]) => scoreNum(v[k]) ?? (v[k] || "")), v.teachNote, v.kidNote, kidNames(v.kidIds)]),
         [11, 8, 10, 10, 6, 6, 10, ...VISIT_ITEMS2.map(() => 8), 50, 50, 16]
@@ -15006,7 +15048,7 @@ ${lines.join("\n")}`;
       toast(`匯入中…（${list3.length} 天）`);
       const r = await post("/api/session/import", { list: list3 });
       await sync();
-      toast(`已匯入 ${r.saved} 天的教學流程與課後紀錄（已送出、已看過）`);
+      toast(`已匯入 ${r.saved} 天的教學流程與日誌（已送出、已看過）`);
       const last = list3.map((p) => p.session.date).sort().pop();
       ctx.go(`#/journal?date=${last}`);
     } catch (e) {
@@ -15019,7 +15061,7 @@ ${lines.join("\n")}`;
   var open = /* @__PURE__ */ new Set();
   var jOpen = /* @__PURE__ */ new Set();
   var dirtyFb = false;
-  // 東華修改21：每日日誌依專員分區（婉瑄、汎儀各一區，其餘為「其他班級」預設收合），區內依花蓮學校順序
+  // 東華修改21：日誌總覽依專員分區（婉瑄、汎儀各一區，其餘為「其他班級」預設收合），區內依花蓮學校順序
   function jGroups(shown, items) {
     if (!shown.length) return "";
     const staff = groupStaff();
@@ -15069,12 +15111,12 @@ ${lines.join("\n")}`;
     }
     const incs = view ? view.incidents : incidentsOf(s.id);
     const pend = x.session.pendingEdit === "是";
-    return `${pend ? `<div class="callout warn mb8">${icon("info", "sm")} ${sup ? `老師送出後又修改了內容、還沒重新送出；下面是第 ${esc(view?.version || s.submitVersion || "")} 版（${esc((view?.at || s.submittedAt || "").slice(0, 16))} 送出）的內容。` : "你在送出後修改了內容，專員看到的仍是上一次送出的版本；改好後請到課後紀錄按「更新並重新送出」。"}</div>` : ""}
+    return `${pend ? `<div class="callout warn mb8">${icon("info", "sm")} ${sup ? `老師送出後又修改了內容、還沒重新送出；下面是第 ${esc(view?.version || s.submitVersion || "")} 版（${esc((view?.at || s.submittedAt || "").slice(0, 16))} 送出）的內容。` : "你在送出後修改了內容，專員看到的仍是上一次送出的版本；改好後請到日誌按「更新並重新送出」。"}</div>` : ""}
     <div class="grid g2" style="gap:10px 24px">
       <dl class="kv"><dt>時間</dt><dd>${esc(s.start || x.slot.start || "")}–${esc(s.end || x.slot.end || "")}　${hoursText(s.start || x.slot.start, s.end || x.slot.end)}</dd>
         <dt>靜心活動</dt><dd>${esc(s.mindful || "—")}</dd><dt>教學重點</dt><dd>${esc(s.focus || "—")}</dd></dl>
       <dl class="kv"><dt>課堂氣氛</dt><dd>${moodText(s.mood)}</dd><dt>送出</dt><dd>${esc(s.submittedAt || "—")}${s.submitVersion > 1 ? `（第 ${esc(s.submitVersion)} 版）` : ""}　${esc(nameOf("teachers", s.teacherId) || teacherOfClass(x.cls))}</dd>
-        <dt>課後紀錄</dt><dd>${esc(s.polished || s.note || "—")}</dd></dl></div>
+        <dt>日誌</dt><dd>${esc(s.polished || s.note || "—")}</dd>${s.staffEditBy ? `<dt>修改</dt><dd class="small muted">${esc(s.staffEditBy)} ${esc(String(s.staffEditAt || "").slice(5, 16).replace("-", "/"))} 修改過${s.staffEditWhat ? `（${esc(s.staffEditWhat)}）` : ""}</dd>` : ""}</dl></div>
     ${selBlock(s)}
     <div class="tbl-wrap mt12"><table class="tbl"><thead><tr><th>孩子</th><th>出席</th><th>作業・任務・表現</th><th>今日觀察</th></tr></thead><tbody>
       ${[...kids, ...extra].map((k) => {
@@ -15091,9 +15133,9 @@ ${lines.join("\n")}`;
     <div class="section-title">${icon("message", "sm")}專員回饋</div>
     ${sup ? `<textarea class="textarea fb-text" data-sid="${s.id}" placeholder="給老師的回饋（可留空，只標記已看過）">${esc(s.feedback || "")}</textarea>
       <div class="row mt8 fb-acts"><span class="small muted">${s.feedbackBy ? `${esc(s.feedbackStatus)}：${esc(s.feedbackBy)} ${esc(s.feedbackAt || "")}` : ""}</span><span class="sp"></span>
-        ${isSocial2() ? `<a class="btn sm ghost" href="#/visits/new?class=${x.cls.id}&date=${s.date}">${icon("eye", "sm")}寫訪視紀錄</a>` : ""}
-        <a class="btn sm ghost" href="#/flow?class=${x.cls.id}&date=${s.date}">${icon("flow", "sm")}教學流程</a>
-        <a class="btn sm ghost" href="#/record?class=${x.cls.id}&date=${s.date}">${icon("edit", "sm")}課後紀錄</a>
+        ${isSocial2() ? `<a class="btn sm ghost" href="#/visits/new?class=${x.cls.id}&date=${s.date}">${icon("eye", "sm")}寫巡堂紀錄</a>` : ""}
+        <a class="btn sm ghost" href="#/flow?class=${x.cls.id}&date=${s.date}">${icon("flow", "sm")}看教學流程</a>
+        <a class="btn sm ghost" href="#/record?class=${x.cls.id}&date=${s.date}">${icon("journal", "sm")}看完整日誌</a>
         <button class="btn sm" data-fb="已看過" data-sid="${s.id}">${icon("eye", "sm")}標記已看過</button>
         <button class="btn sm primary" data-fb="已回饋" data-sid="${s.id}">${icon("send", "sm")}送出回饋</button></div>` : s.feedback ? `<div class="feedback-box">${esc(s.feedback)}<div class="small muted mt8">${esc(s.feedbackBy || "")} ${esc(s.feedbackAt || "")}</div></div>` : `<div class="small muted">${s.feedbackStatus === "已看過" ? "專員已看過" : "尚未回饋"}</div>`}
     ${feedbackHistoryHtml(x.session, esc)}`;
@@ -15107,7 +15149,7 @@ ${lines.join("\n")}`;
     const head2 = `<h4>${esc(x.cls.name)}<small>${esc(subjectOfClass(x.cls))}・${esc(teacherLine(x.cls, x.date))}${x.planned ? "" : "・補課"}</small></h4>`;
     let meta;
     if (st9.key === "unsent" || st9.key === "draft") {
-      meta = `<div class="jcard-meta">有排課（${kids ? `${kids} 位孩子` : "尚未建立孩子名單"}），還沒送出課後紀錄。
+      meta = `<div class="jcard-meta">有排課（${kids ? `${kids} 位孩子` : "尚未建立孩子名單"}），還沒送出日誌。
       ${st9.key === "draft" ? `<span class="chip warn">草稿 ${esc((x.session.updatedAt || "").slice(11, 16))}</span>` : ""}${lateUnsent(x.cls.id, x.date, x.session, x.slot) ? `<span class="chip critical">超過${DUE_LABEL}還沒送出</span>` : ""}
       <a href="#/record?class=${x.cls.id}&date=${x.date}" onclick="event.stopPropagation()">${isSupervisor2() ? "查看" : "前往填寫"} ›</a></div>`;
     } else {
@@ -15135,7 +15177,7 @@ ${lines.join("\n")}`;
       const sup = isSupervisor2();
       const mine = new Set(myClasses().map((c) => c.id));
       const wk = weekNo(date);
-      ctx.title("每日日誌", `${mdw(date)}${wk > 0 ? `・第 ${wk} 週` : ""}・${sup ? "所有班級" : "我的班級"}`);
+      ctx.title("日誌總覽", `${mdw(date)}${wk > 0 ? `・第 ${wk} 週` : ""}・${sup ? "所有班級" : "我的班級"}`);
       const a = ctx.actions(`<div class="btn-group"><button class="btn icon" data-d="-1" title="前一天">${icon("left")}</button>
       <input class="input" type="date" value="${date}" style="border-radius:0;margin-left:-1px;width:150px">
       <button class="btn icon" data-d="1" title="後一天">${icon("right")}</button></div>
@@ -15345,7 +15387,7 @@ ${lines.join("\n")}`;
             ${miss2.length ? `<div class="small"><span class="chip warn small">${miss2.length} 位對不到名單</span></div>` : ""}
             <div class="row wrap" style="gap:6px 14px">${names(b).map((n) => `<label class="row small" style="gap:4px"><span>${esc(n)} →</span><select class="select sm" data-x="kid" data-n="${esc(n)}" style="width:auto"><option value="">不匯入</option>
               ${[...ros, ...b.kidMap[n] && !ros.some((r) => r.id === b.kidMap[n]) ? [get("students", b.kidMap[n])] : []].filter(Boolean).map((s) => `<option value="${s.id}" ${b.kidMap[n] === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>`).join("")}</div>` : ""}
-          ${st9.future ? `<div class="small muted">還沒到的日期或今天還沒下課的有 ${st9.future} 格（例如先登記的請假），不會匯入；到那天由老師在課後紀錄點名。</div>` : ""}
+          ${st9.future ? `<div class="small muted">還沒到的日期或今天還沒下課的有 ${st9.future} 格（例如先登記的請假），不會匯入；到那天由老師在日誌點名。</div>` : ""}
           ${st9.bad.length ? `<div class="small muted">看不懂、不會匯入的格子：${esc(st9.bad.slice(0, 8).join("、"))}${st9.bad.length > 8 ? `…共 ${st9.bad.length} 格` : ""}</div>` : ""}
         </div></div>`;
       }).join("")}`;
@@ -15508,7 +15550,7 @@ ${lines.join("\n")}`;
     }
   };
 
-  // 月出席：請假顯示假別（課後紀錄的假別，沒有就看事先請假的登記）
+  // 月出席：請假顯示假別（日誌的假別，沒有就看事先請假的登記）
   function leaveTypeOf(cid, d, sid) {
     return get("records", `R-${cid}-${d}-${sid}`)?.leaveType || get("kidLeaves", `LV-${d}-${sid}`)?.type || "";
   }
@@ -15526,7 +15568,7 @@ ${lines.join("\n")}`;
   var canOrder = (cid) => isSupervisor2() || get("classes", cid)?.teacherId === myTeacherId();
   function openKidOrder(cid, kids, onDone) {
     let list3 = [...kids];
-    const body = h(`<div class="stack" style="gap:10px"><p class="small muted" style="margin:0;line-height:1.7">拖曳或用箭頭調整；教學流程、課後紀錄和孩子任務單都會照這個順序，點名表不變。</p>
+    const body = h(`<div class="stack" style="gap:10px"><p class="small muted" style="margin:0;line-height:1.7">拖曳或用箭頭調整；教學流程、日誌和孩子任務單都會照這個順序，點名表不變。</p>
     <div class="row wrap" style="gap:6px"><span class="small muted">快速排序：</span>
       <button class="btn sm" data-sort="gradeUp">年級低到高</button><button class="btn sm" data-sort="gradeDown">年級高到低</button><button class="btn sm" data-sort="name">姓名</button></div>
     <ol id="ko-list" style="list-style:none;margin:0;padding:0"></ol></div>`);
@@ -15815,13 +15857,13 @@ ${lines.join("\n")}`;
       <span class="no-print">每個教學任務 <select class="edit-inline" id="f-taskmin" style="min-width:72px">${[10, 15, 20].map((m) => `<option value="${m}" ${m === taskMin() ? "selected" : ""}>${m} 分鐘</option>`).join("")}</select></span>
       <span class="no-print">情緒課程 <button type="button" class="edit-inline" id="f-selbtn" style="min-width:110px;cursor:pointer;text-align:left">${esc(selLabel())} ▾</button></span>
       <span class="sp"></span>
-      <span class="no-print row gap4">${canOrder(st4.cid) && st4.kids.length > 1 ? `<button class="btn sm" id="f-order" title="調整孩子在流程表、課後紀錄、任務單的順序">${icon("users", "sm")}孩子順序</button>` : ""}<button class="btn sm" id="f-add">${icon("plus", "sm")}新增區塊</button>
+      <span class="no-print row gap4">${canOrder(st4.cid) && st4.kids.length > 1 ? `<button class="btn sm" id="f-order" title="調整孩子在流程表、日誌、任務單的順序">${icon("users", "sm")}孩子順序</button>` : ""}<button class="btn sm" id="f-add">${icon("plus", "sm")}新增區塊</button>
         <button class="btn sm" id="f-regen" title="依上方時間重新產生區塊（保留同名區塊的任務）">${icon("refresh", "sm")}依時間重排</button>
         ${st4.fromTemplate ? "" : `<button class="btn sm" id="f-copy">${icon("copy", "sm")}${cpLabel}</button>`}</span></div>
     <div class="flow-grid-wrap" id="f-grid">${grid2()}</div>
     <div class="row wrap mt8 small muted no-print" style="gap:4px 14px">${TASK_CATS.map((c2) => `<span>${typeTag(c2)} ${esc(CAT_NOTE[c2])}</span>`).join("")}<span>灰字＝同上（沿用前一個任務或今日進度的單元）</span></div>
     <div class="sticky-foot"><span id="flow-foot-msg">${st4.dirty ? '<span class="chip warn">尚未儲存</span> <span class="small muted">草稿已自動保存在這台電腦</span>' : st4.sessionId ? `<span class="small muted">已儲存${st4.updatedAt ? "・" + esc(st4.updatedAt) : ""}</span>` : ""}</span><span class="sp"></span>
-      <a class="btn" href="#/record?class=${st4.cid}&date=${st4.date}">${icon("edit", "sm")}填寫課後紀錄</a>
+      <a class="btn" href="#/record?class=${st4.cid}&date=${st4.date}">${icon("edit", "sm")}填寫日誌</a>
       <button class="btn primary" id="f-save">${icon("save", "sm")}儲存教學流程</button></div>`;
     bind2();
   }
@@ -16466,11 +16508,11 @@ ${lines.join("\n")}`;
     const k = get("students", kid), lv = leaveOf(kid, st4.date), ok2 = canLeave2(st4.cid, st4.date);
     const body = h(lv ? `<div class="stack" style="gap:8px"><b>${esc(k?.name || "")}　${mdw(st4.date)} 請假</b>
       <div class="small">假別：${esc(lv.type)}${lv.note ? `・${esc(lv.note)}` : ""}<div class="muted">登記人：${esc(lv.by || "")}</div></div>
-      <div class="small muted">這一天的所有課都算請假，課後紀錄會自動帶入「請假」。</div>
+      <div class="small muted">這一天的所有課都算請假，日誌會自動帶入「請假」。</div>
       ${ok2 ? '<div class="row"><span class="sp"></span><button class="btn sm danger" data-lv="del">取消請假</button></div>' : '<div class="small muted">只有這個班的老師、當天的代課老師、專員或督導可以修改。</div>'}</div>` : ok2 ? `<div class="stack" style="gap:8px"><b>${esc(k?.name || "")}　${mdw(st4.date)} 請假</b>
       <div class="seg pick" data-lvt>${["事假", "病假", "其他"].map((t) => `<button type="button" data-v="${t}">${t}</button>`).join("")}</div>
       <input class="input" data-lv-note placeholder="說明（選填），例：家長來電，回診">
-      <div class="small muted">只登記這一天；這一天的所有課都算請假，課後紀錄會自動帶入。</div>
+      <div class="small muted">只登記這一天；這一天的所有課都算請假，日誌會自動帶入。</div>
       <div class="row"><span class="sp"></span><button class="btn sm primary" data-lv="save">登記請假</button></div></div>` : `<div class="small muted">只有這個班的老師、當天的代課老師、專員或督導可以登記請假。</div>`);
     const pop = popover(anchor, body, { width: 300 });
     let type = "";
@@ -16772,7 +16814,7 @@ ${lines.join("\n")}`;
     $("#r-prev", a).onclick = () => leave5(() => ctx.go(`#/record?class=${rs.cid}&date=${dates[idx2 - 1]}`));
     $("#r-next", a).onclick = () => leave5(() => ctx.go(`#/record?class=${rs.cid}&date=${dates[idx2 + 1]}`));
     const wk = weekNo(rs.date);
-    ctx.title("課後紀錄", `${esc(c.name)}・${esc(subjectOfClass(c))}・${esc(teacherLine(c, rs.date))}・${mdw(rs.date)}${wk > 0 ? `・第 ${wk} 週` : ""}`);
+    ctx.title("填寫日誌", `${esc(c.name)}・${esc(subjectOfClass(c))}・${esc(teacherLine(c, rs.date))}・${mdw(rs.date)}${wk > 0 ? `・第 ${wk} 週` : ""}`);
     const s = rs.session;
     const holiday = closedFor(rs.cid, rs.date);
     const mk = makeupOf(rs.cid, rs.date);
@@ -16797,7 +16839,7 @@ ${lines.join("\n")}`;
     <div class="card mt16"><div class="card-head"><h3>事件</h3><span class="sub">衝突、受傷、身體不適、情緒等需要專員知道的事</span><span class="sp"></span>
       <button class="btn sm" id="r-addinc">${icon("plus", "sm")}新增事件</button></div>
       <div class="card-body" id="r-incs">${rs.incidents.map(incidentRow).join("") || '<div class="small muted">沒有事件</div>'}</div></div>
-    <div class="card mt16"><div class="card-head"><h3>課後紀錄（整體）</h3><span class="sub">今天全班的狀況、需要專員協助的事</span></div>
+    <div class="card mt16"><div class="card-head"><h3>日誌（整體）</h3><span class="sub">今天全班的狀況、需要專員協助的事</span></div>
       <div class="card-body"><textarea class="textarea" data-info="note" rows="3" placeholder="例：全班大致穩定，有兩位孩子進度落後，下次個別加強">${esc(rs.info.note)}</textarea>
         <div class="row mt8"><button class="btn sm" data-tidy="__session">${icon("sparkle", "sm")}整理文字</button>
           ${S.meta?.ai?.enabled ? `<button class="btn sm" data-ai="__session">${icon("sparkle", "sm")}AI 潤稿</button>` : ""}</div>
@@ -16806,7 +16848,7 @@ ${lines.join("\n")}`;
     <div class="card mt16" id="r-sel">${selCard()}</div>
     <div class="sticky-foot"><span id="r-foot-msg">${rs.dirty ? '<span class="chip warn">尚未儲存</span> <span class="small muted">草稿已自動保存在這台電腦</span>' : `<span class="chip ${st9.chip}">${st9.label}</span> ${s?.submittedAt ? `<span class="small muted">送出於 ${esc(s.submittedAt)}</span>` : ""}`}</span><span class="sp"></span>
       <button class="btn" id="r-save">${icon("save", "sm")}儲存草稿</button>
-      <button class="btn primary" id="r-submit">${icon("send", "sm")}${s?.submit === "已送出" ? "更新並重新送出" : "送出課後紀錄"}</button></div>`;
+      <button class="btn primary" id="r-submit">${icon("send", "sm")}${s?.submit === "已送出" ? "更新並重新送出" : "送出日誌"}</button></div>`;
     updateCounts();
   }
   function rerenderKid3(id) {
@@ -17033,7 +17075,7 @@ ${lines.join("\n")}`;
     btn.textContent = "AI 潤稿中…";
     try {
       const c = get("classes", rs.cid);
-      const context = isSession ? { 科目: subjectOfClass(c), 類型: "全班課後紀錄" } : {
+      const context = isSession ? { 科目: subjectOfClass(c), 類型: "全班日誌" } : {
         科目: subjectOfClass(c),
         出席: r.attendance,
         學校作業: r.homework,
@@ -17088,7 +17130,7 @@ ${lines.join("\n")}`;
       b.disabled = true;
     });
     try {
-      await mutate("/api/session/save", payload, submit ? "課後紀錄已送出，專員會在每日日誌看到" : "草稿已儲存");
+      await mutate("/api/session/save", payload, submit ? "日誌已送出，專員會在日誌總覽看到" : "草稿已儲存");
       const noNote = rs.kids.filter((k) => {
         const r = rs.recs[k.id];
         return isHere(r.attendance || "出席") && emoSeen(r) && !r.note.trim();
@@ -17163,7 +17205,7 @@ ${lines.join("\n")}`;
     }
   }
   async function leave5(fn) {
-    if (await saveBeforeLeave(auto7, () => confirmBox("課後紀錄還沒存到雲端（草稿已保存在這台電腦，回來時會自動還原）。確定要離開？", { okText: "離開" }))) fn();
+    if (await saveBeforeLeave(auto7, () => confirmBox("日誌還沒存到雲端（草稿已保存在這台電腦，回來時會自動還原）。確定要離開？", { okText: "離開" }))) fn();
   }
   var record_default = {
     isDirty() {
@@ -17173,7 +17215,7 @@ ${lines.join("\n")}`;
       ctxRef2 = ctx;
       const { cid, date } = pickDefaults2(ctx);
       if (!cid) {
-        ctx.title("課後紀錄");
+        ctx.title("填寫日誌");
         ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("edit")}<div>${isSupervisor2() ? "這個學期還沒有班級。" : "你目前沒有負責的班級，請洽督導設定。"}</div></div></div>`;
         return;
       }
@@ -19213,7 +19255,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       toast("Excel 元件沒有載入", "err");
       return;
     }
-    const head2 = ["日期", "星期", "班級", "科目", "原本的老師", "代課老師", "原因", "時數", "課後紀錄", "備註", "安排者"];
+    const head2 = ["日期", "星期", "班級", "科目", "原本的老師", "代課老師", "原因", "時數", "日誌", "備註", "安排者"];
     const aoa = [head2, ...list3.map((r) => {
       const c = get("classes", r.classId);
       const s = sessionFor(r.classId, r.date);
@@ -19268,11 +19310,11 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       }));
     });
     const tot = list3.reduce((s, r) => s + hoursOf(r), 0);
-    return `<div class="callout small mb8">${icon("info", "sm")} 原本的老師先排好那天的教學流程，代課老師登入後，在「課後紀錄」寫當天的紀錄並送出。代課老師只看得到排到的那一天、那一個班。${sup ? "" : "（代課由專員安排）"}</div>
+    return `<div class="callout small mb8">${icon("info", "sm")} 原本的老師先排好那天的教學流程，代課老師登入後，在「日誌」寫當天的紀錄並送出。代課老師只看得到排到的那一天、那一個班。${sup ? "" : "（代課由專員安排）"}</div>
     <div class="row wrap mb8" style="gap:8px">${sup ? `<button class="btn primary" id="sb-new">${icon("plus", "sm")}安排代課</button>` : ""}
       <select class="select" id="sb-m" style="width:auto"><option value="">全部月份</option>${months.map((m) => `<option value="${m}" ${m === month ? "selected" : ""}>${+m.slice(5)} 月</option>`).join("")}</select>
       <span class="sp"></span><span class="small muted">${list3.length} 天・${Math.round(tot * 10) / 10} 小時</span>${sup ? `<button class="btn" id="sb-xls">${icon("download", "sm")}代課統計 Excel</button>` : ""}</div>
-    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>日期</th><th>班級</th><th>原本的老師</th><th>代課老師</th><th>原因</th><th class="c">時數</th><th>課後紀錄</th><th></th></tr></thead><tbody>
+    <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>日期</th><th>班級</th><th>原本的老師</th><th>代課老師</th><th>原因</th><th class="c">時數</th><th>日誌</th><th></th></tr></thead><tbody>
     ${list3.map((r) => {
       const c = get("classes", r.classId);
       const s = sessionFor(r.classId, r.date);
@@ -19280,7 +19322,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       return `<tr ${r.date === today3 ? 'style="background:var(--accent-soft, #eef4f4)"' : ""}><td class="nowrap">${mdw(r.date)}</td><td><b>${esc(c?.name || r.classId)}</b><div class="small muted">${esc(subjectOfClass(c))}</div></td>
         <td>${esc(teacherOfClass(c))}</td><td><b>${esc(nameOf("teachers", r.teacherId))}</b></td><td class="small">${esc(r.reason || "")}${r.note ? `<div class="muted">${esc(r.note)}</div>` : ""}</td>
         <td class="c num">${hoursOf(r) ? Math.round(hoursOf(r) * 10) / 10 : "—"}</td><td><span class="chip ${stt.chip} small">${esc(stt.label)}</span></td>
-        <td class="nowrap"><a class="btn sm ghost" href="#/record?class=${r.classId}&date=${r.date}">課後紀錄</a>${sup ? `<button class="btn sm ghost" data-sbedit="${esc(r.id)}">修改</button><button class="btn sm ghost" data-sbdel="${esc(r.id)}">取消</button>` : ""}</td></tr>`;
+        <td class="nowrap"><a class="btn sm ghost" href="#/record?class=${r.classId}&date=${r.date}">日誌</a>${sup ? `<button class="btn sm ghost" data-sbedit="${esc(r.id)}">修改</button><button class="btn sm ghost" data-sbdel="${esc(r.id)}">取消</button>` : ""}</td></tr>`;
     }).join("") || `<tr><td colspan="8"><div class="empty">${icon("calendar")}<div>${sup ? "還沒有代課安排" : "目前沒有代課"}</div></div></td></tr>`}</tbody></table></div></div>`;
   }
   var reportSubs = (month = "") => downloadStats(subRows().filter((r) => (!month || r.date.slice(0, 7) === month) && get("classes", r.classId)?.semesterId === S.semester));
@@ -19512,7 +19554,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     render(ctx) {
       const today3 = todayISO();
       const list3 = [...S.data.teachers].sort((a2, b) => (a2.status === "離職") - (b.status === "離職") || (a2.role === "課輔老師" ? 0 : 1) - (b.role === "課輔老師" ? 0 : 1) || byName(a2, b));
-      ctx.title("老師名冊", `${list3.filter((t) => t.status !== "離職").length} 位在職・送出率＝本學期至今已送出課後紀錄 ÷ 應上課堂數`);
+      ctx.title("老師名冊", `${list3.filter((t) => t.status !== "離職").length} 位在職・送出率＝本學期至今已送出日誌 ÷ 應上課堂數`);
       const a = ctx.actions(isSupervisor2() ? `${isScoped2() ? "" : `<button class="btn" id="t-import" title="Excel：姓名、Email、角色（課輔老師／社工／督導；專員請填「社工」）">${icon("upload", "sm")}匯入帳號清單</button>`}
       <button class="btn primary" id="t-new">${icon("plus", "sm")}新增老師</button>` : "");
       a.querySelector("#t-new")?.addEventListener("click", () => openRecordDrawer("teachers", null, { defaults: { role: "課輔老師", status: "在職" } }));
@@ -19611,7 +19653,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       <div class="grow"><div><b>${esc(k.name)}</b>　<span class="small muted">${esc(k.id)}</span>　<span class="chip outline">${esc(k.status || "—")}</span></div>
         <div class="small">學號 ${esc(k.studentNo || "—")}・${esc(k.school || "學校未填")}・${k.grade ? esc(k.grade) + " 年級" : "年級未填"}</div>
         <div class="small muted">班級：${cls.length ? esc(cls.join("、")) : "沒有分班"}</div>
-        <div class="small muted">課後紀錄 ${l.records}・任務 ${l.tasks}・檢測成績 ${l.scores}・評語 ${l.evaluations}・事件 ${l.incidents}・專員紀錄 ${l.social}</div></div></label>`;
+        <div class="small muted">日誌 ${l.records}・任務 ${l.tasks}・檢測成績 ${l.scores}・評語 ${l.evaluations}・事件 ${l.incidents}・專員紀錄 ${l.social}</div></div></label>`;
     }).join("")}
     <div class="row mt8"><span class="small muted grow">選好要保留的那筆，其他筆的資料會移過來</span><button class="btn primary sm" data-merge="${gi}">${icon("check", "sm")}合併成一筆</button></div></div>`;
   }
@@ -19621,7 +19663,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const kids = rows("students").sort((a, b) => String(a.name).localeCompare(String(b.name), "zh-Hant"));
       const opt = (sel) => kids.map((k2) => `<option value="${esc(k2.id)}" ${k2.id === sel ? "selected" : ""}>${esc(k2.name)}（${esc(k2.studentNo || k2.id)}・${esc(k2.school || "")}）</option>`).join("");
       const body = document.createElement("div");
-      body.innerHTML = `<p class="small muted" style="margin:0;line-height:1.7">同學號、或同姓名又同學校的孩子會列在這裡。合併後，另一筆的分班、課後紀錄、任務、成績、評語、事件與專員紀錄都會改到保留的那筆，另一筆會刪除。</p>
+      body.innerHTML = `<p class="small muted" style="margin:0;line-height:1.7">同學號、或同姓名又同學校的孩子會列在這裡。合併後，另一筆的分班、日誌、任務、成績、評語、事件與專員紀錄都會改到保留的那筆，另一筆會刪除。</p>
       ${groups.length ? groups.map(groupHtml).join("") : `<div class="callout mt12 small">${icon("check", "sm")} 沒有找到疑似重複的孩子。</div>`}
       <details class="mt12"><summary class="small" style="cursor:pointer">名字打錯的兩筆？手動選兩位合併</summary>
         <div class="grid g2 mt8" style="gap:8px"><label class="field"><span>保留</span><select class="select" id="mm-keep"><option value="">選擇孩子</option>${opt("")}</select></label>
@@ -19652,7 +19694,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const k = getRow("students", pick3.keep);
       const lines = pick3.drops.map((id) => {
         const d = getRow("students", id), { l } = kidInfo(d);
-        return `<li><b>${esc(d.name)}</b>（${esc(d.studentNo || d.id)}）：分班 ${l.enrollments.length}、課後紀錄 ${l.records}、任務 ${l.tasks}、檢測成績 ${l.scores}、評語 ${l.evaluations}、事件 ${l.incidents}、專員紀錄 ${l.social}</li>`;
+        return `<li><b>${esc(d.name)}</b>（${esc(d.studentNo || d.id)}）：分班 ${l.enrollments.length}、日誌 ${l.records}、任務 ${l.tasks}、檢測成績 ${l.scores}、評語 ${l.evaluations}、事件 ${l.incidents}、專員紀錄 ${l.social}</li>`;
       }).join("");
       const ok2 = await confirmBox(`保留 <b>${esc(k.name)}</b>（${esc(k.studentNo || k.id)}・${esc(k.school || "")}），把下面的資料移過來後刪除：<ul style="margin:8px 0;padding-left:20px;line-height:1.8">${lines}</ul><span class="small muted">合併後不能直接復原；每天第一次存檔前的備份仍保留在「備份」資料夾。</span>`, { okText: "合併", title: "確認合併" });
       if (!ok2) continue;
@@ -19732,7 +19774,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       <div class="card"><div class="card-head"><h3>${esc(t.label)}</h3><span class="sub">${rows2.length} 筆${t.note ? "・" + esc(t.note) : ""}</span></div>
         ${dups.length ? `<div class="card-body" style="padding-bottom:0"><div class="callout warn small row" style="gap:8px">${icon("alert", "sm")}<span class="grow">有 ${dups.length} 位孩子疑似重複建成兩筆（同學號、或同姓名又同學校）：${esc(dups.slice(0, 5).map((g) => g[0].name).join("、"))}${dups.length > 5 ? "…" : ""}</span><button class="btn sm" id="d-merge2">看看並合併</button></div></div>` : ""}
         ${LIST_TABLES.includes(key) ? `<div class="card-body" style="padding-bottom:0"><div class="callout small">${icon("info", "sm")} 匯入 Excel 會整份取代這個清單；需要的欄位：${esc(LIST_INFO[key].need)}。${rows2.length ? "" : "目前是空的，教學流程會先用系統內建的清單。"}</div></div>` : ""}
-        ${t.group === "record" ? `<div class="card-body" style="padding-bottom:0"><div class="callout small">${icon("info", "sm")} 教學紀錄建議從「教學流程」「課後紀錄」頁面填寫；這裡適合查詢或修正個別資料。修正會存到你自己的檔案，並以最新的修改為準。</div></div>` : ""}
+        ${t.group === "record" ? `<div class="card-body" style="padding-bottom:0"><div class="callout small">${icon("info", "sm")} 教學紀錄建議從「教學流程」「日誌」頁面填寫；這裡適合查詢或修正個別資料。修正會存到你自己的檔案，並以最新的修改為準。</div></div>` : ""}
         <div class="card-body"><div class="tbl-wrap tall"><table class="tbl"><thead><tr>${cols.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>
           ${rows2.slice(0, 500).map((r) => `<tr class="click" data-id="${esc(r[t.idKey])}">${cols.map((c) => `<td class="small">${cell(c, r[c.key])}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}"><div class="empty">沒有資料</div></td></tr>`}</tbody></table></div>
           ${rows2.length > 500 ? `<div class="small muted mt8">只顯示前 500 筆，請用搜尋縮小範圍</div>` : ""}</div></div></div>
@@ -19768,7 +19810,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         <div class="card"><div class="card-head"><h3>基本設定</h3><span class="sub">${sup ? "存在 基本資料.json" : "由督導設定"}</span></div><div class="card-body stack">
           <label class="field"><span>機構名稱（分校全名，會印在點名表、訪視單、考卷需求表的抬頭）</span><input class="input" id="set-org" value="${esc(S.settings.orgName || "")}" placeholder="例：永齡希望小學雲科大分校" ${dis}></label>
           <label class="field"><span>目前學期（大家開啟時預設的學期）</span><select class="select" id="set-sem" ${dis}>${sems.map((s) => `<option value="${esc(s.id)}" ${s.id === S.settings.currentSemester ? "selected" : ""}>${esc(s.id)}　${esc(s.name)}</option>`).join("")}</select></label>
-          <label class="field"><span>正式開始日期（這天以前的課，不提醒教學流程與課後紀錄、也不算未交；空白＝不限制）</span><input type="date" class="input" id="set-live" value="${esc(S.settings.goLiveDate || "")}" ${dis}></label>
+          <label class="field"><span>正式開始日期（這天以前的課，不提醒教學流程與日誌、也不算未交；空白＝不限制）</span><input type="date" class="input" id="set-live" value="${esc(S.settings.goLiveDate || "")}" ${dis}></label>
           ${sup ? `<div class="row wrap" style="gap:8px"><button class="btn primary" id="set-save">${icon("save", "sm")}儲存設定</button>${S.settings.setupHidden ? `<button class="btn" id="set-steps">${icon("check", "sm")}重新顯示開站步驟</button>` : ""}</div>` : ""}</div></div>
         ${sup ? `<div class="card"><div class="card-head"><h3>開新學期</h3><span class="sub">複製班級與上課時段，可選擇一併複製孩子名單</span></div><div class="card-body stack">
           <div class="grid g2" style="gap:10px"><label class="field"><span>從哪個學期複製</span><select class="select" id="ro-from">${sems.map((s) => `<option value="${esc(s.id)}">${esc(s.id)}</option>`).join("")}</select></label>
@@ -19782,14 +19824,14 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
             <label class="field"><span>刪除開錯或開太早的學期（只限還沒有任何紀錄的學期）</span><select class="select" id="del-sem">${sems.filter((s) => s.id !== S.settings.currentSemester).map((s) => `<option value="${esc(s.id)}">${esc(s.id)}　${esc(s.name)}</option>`).join("")}</select></label>
             <button class="btn danger" id="del-go">${icon("trash", "sm")}刪除學期</button></div>` : ""}</div></div>` : `<div class="card"><div class="card-head"><h3>這台電腦</h3></div><div class="card-body stack">
           <div class="row"><span class="grow">目前身分：<b>${esc(S.who?.name || "未選擇")}</b>（${esc(scoped ? roleLabel(S.who.title || "專員") : "課輔老師")}）</span><button class="btn sm" id="me-switch2">${icon(cloud ? "user" : "swap", "sm")}${cloud ? "我的帳號" : "切換身分"}</button></div>
-          ${scoped ? `<div class="callout small" style="line-height:1.8">${icon("lock", "sm")} 你負責的範圍：<b>${esc([...(S.who.scope || []), ...(S.who.scopeCls || []).map((id) => get("classes", id)?.name).filter(Boolean)].join("、"))}</b><br>只看得到、也只改得到這些據點與班級的班級、孩子與專員紀錄。學期、停課日、功能開關等系統設定由督導修改。</div>` : `<div class="small muted" style="line-height:1.8">你填寫的教學流程、課後紀錄與論壇發文，都存在 <code>${esc(st9?.myFile || "")}</code>。基本資料（孩子、班級、課表）由督導維護。</div>`}</div></div>`}
+          ${scoped ? `<div class="callout small" style="line-height:1.8">${icon("lock", "sm")} 你負責的範圍：<b>${esc([...(S.who.scope || []), ...(S.who.scopeCls || []).map((id) => get("classes", id)?.name).filter(Boolean)].join("、"))}</b><br>只看得到、也只改得到這些據點與班級的班級、孩子與專員紀錄。學期、停課日、功能開關等系統設定由督導修改。</div>` : `<div class="small muted" style="line-height:1.8">你填寫的教學流程、日誌與論壇發文，都存在 <code>${esc(st9?.myFile || "")}</code>。基本資料（孩子、班級、課表）由督導維護。</div>`}</div></div>`}
       </div>
 
       ${sup ? `<div class="card mt16"><div class="card-head"><h3>功能開關</h3><span class="sub">關掉這個分校用不到的功能，選單和待辦提醒會一起隱藏；已經有的資料不會刪除，之後再打開就回來</span><span class="sp"></span>
         <button class="btn sm primary" id="feat-save">${icon("save", "sm")}儲存功能開關</button></div>
         <div class="card-body"><div class="grid g3" style="gap:10px 24px">${FEATURES.map(([id, name, note]) => `<label class="row" style="gap:8px;align-items:flex-start;cursor:pointer">
           <input type="checkbox" data-feat="${id}" ${featureOn(id) ? "checked" : ""} style="margin-top:4px"><span><b>${esc(name)}</b><br><span class="small muted">${esc(note)}</span></span></label>`).join("")}</div>
-          <div class="small muted mt12">教學流程、課後紀錄、點名與月出席、學習檔案、專員紀錄是核心功能，不能關閉。</div></div></div>` : ""}
+          <div class="small muted mt12">教學流程、日誌、點名與月出席、學習檔案、專員紀錄是核心功能，不能關閉。</div></div></div>` : ""}
 
       ${sup && isSocial2() ? (() => {
         const sws = [...DB.T.teachers.values()].filter((t) => t && t.role === "社工" && t.status !== "離職" && !t.deleted).sort((a, b) => String(a.id).localeCompare(String(b.id)));
@@ -20179,7 +20221,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const c = get("classes", s.classId);
     return `<div class="sf-rec"><div class="row wrap" style="gap:6px"><b>${esc(md2(s.date))}</b><span>${esc(c?.name || "")}・${esc(teacherOfClass(c))}</span><span class="sp"></span>
       ${SEL_ASPECTS.filter(([k]) => s[k]).map(([k, l]) => `<span class="chip small ${s[k] === "良好" ? "good" : "warn"}">${l.replace("教案", "")}${esc(s[k])}</span>`).join("")}
-      <a class="small" href="#/journal?date=${s.date}&open=${s.classId}">${isSupervisor2() ? "到每日日誌回覆" : "看日誌"} ›</a></div>
+      <a class="small" href="#/journal?date=${s.date}&open=${s.classId}">${isSupervisor2() ? "到日誌總覽回覆" : "看日誌"} ›</a></div>
     ${s.selWhy ? `<div class="small mt4"><b>不佳：</b>${esc(s.selWhy)}</div>` : ""}
     ${s.selRecord ? `<div class="small mt4"><b>施行記錄：</b>${esc(s.selRecord)}</div>` : ""}
     ${s.selQuestion ? `<div class="small mt4 sel-q"><b>提問與建議：</b>${esc(s.selQuestion)}${selAsk(s) ? ' <span class="chip warn small">待回覆</span>' : ""}</div>` : ""}
@@ -20229,7 +20271,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       $("#sf-sort", a).onchange = go2;
       $("#sf-x", a).onclick = () => download(list3);
       ctx.title("SEL 活動回饋", `${esc(S.semester)}・${all.length} 堂有 SEL 紀錄・${new Set(all.flatMap(acts)).size} 個活動`);
-      ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} 老師在課後紀錄最下方填的「SEL 活動紀錄」會彙整在這裡。綠色是良好、紅色是不佳；看哪個教案的時間或說明需要調整，提問請到每日日誌用「專員回饋」回覆。</div>
+      ctx.el.innerHTML = `<div class="callout small mb8">${icon("info", "sm")} 老師在日誌最下方填的「SEL 活動紀錄」會彙整在這裡。綠色是良好、紅色是不佳；看哪個教案的時間或說明需要調整，提問請到日誌總覽用「專員回饋」回覆。</div>
       <div class="card"><div class="card-body">${g.map((x) => `<div class="sf-act"><div class="row wrap" style="gap:6px 14px"><b>${esc(x.name)}</b>
           <span class="small muted">${x.classes} 班・${x.ss.length} 次・最近 ${esc(md2(x.last))}</span>${x.ask ? `<span class="chip warn small">提問待回覆 ${x.ask}</span>` : ""}</div>
         <div class="sf-asp">${SEL_ASPECTS.map(([k, l]) => `<span><span class="small muted">${l}</span> ${bar(x.asp[k])}</span>`).join("")}</div>
@@ -21207,7 +21249,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     set(rt, 9, { f: `SUM(J${a}:J${b})` }, st7({ b: true }));
     set(rt, 10, { f: `SUM(K${a}:K${b})` }, st7({ b: true }));
     set(rt, 11, { f: `IFERROR(K${nt}/J${nt},0)` }, st7({ b: true }), "0.0%");
-    const note = `說明（課輔系統依課後紀錄與結案紀錄產生，${todayISO()}）：
+    const note = `說明（課輔系統依日誌與結案紀錄產生，${todayISO()}）：
 1. 學童應到／實到人次：同點名表，以課輔班級為單位，一位孩子一天算一次；出席、遲到、早退都算實到；只算到 ${R.upto.slice(5).replace("-", "/")} 為止，停課日不算。
 2. 結案數：這個月登記的期中、期末結案；期初結案（還沒課輔就結案）的孩子不列入月會報表。學童數含本月結案的孩子。
 3. 老師應到人次：每個科目班每堂課算一次；實到＝原班老師上課（沒有安排代課）。`;
@@ -21648,7 +21690,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     }
     const ex = (list3) => list3.slice(0, 4).join("、") + (list3.length > 4 ? `…等 ${list3.length} 堂` : "");
     const out = [];
-    if (none.length) out.push(warn(`${Number(month.slice(5))} 月有 ${none.length} 堂課還沒有課後紀錄（${ex(none)}），出席人次會偏少`));
+    if (none.length) out.push(warn(`${Number(month.slice(5))} 月有 ${none.length} 堂課還沒有日誌（${ex(none)}），出席人次會偏少`));
     if (part.length) out.push(warn(`有 ${part.length} 堂課還有孩子沒點名（${ex(part)}）`));
     if (!out.length) out.push(ok(`${Number(month.slice(5))} 月到今天的課都點過名了`));
     return out;
@@ -21846,7 +21888,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       ] },
       ...f("tvisits") ? [{ cat: "訪視", items: [{ id: "tvs", title: "指導員訪視時程表", freq: "學期", desc: "這學期的指導員訪視排程。", run: () => reportVisitSchedule() }] }] : [],
       { cat: "專員紀錄（敏感）", note: "內容涉及孩子與家庭隱私，下載後請妥善保管，不要轉寄或上傳到公開位置", lock: true, items: [
-        { id: "sv", title: "訪視紀錄", freq: "需要時", desc: "這學期的教學訪視與指導員訪視。", run: () => reportSocial("visits") },
+        { id: "sv", title: "巡堂紀錄", freq: "需要時", desc: "這學期的教學訪視與指導員訪視。", run: () => reportSocial("visits") },
         { id: "sc", title: "個案工作", freq: "需要時", desc: "全部個案工作紀錄。", run: () => reportSocial("cases") },
         { id: "se", title: "特殊事件", freq: "需要時", desc: "全部特殊事件紀錄。", run: () => reportSocial("events") },
         { id: "kidstat", title: "孩子狀況統計", freq: "每月", desc: "多數孩子需要關注的情況（行為、學習），以及最常見的困難時刻與好時刻；可以展開看各班與孩子名單，也可以下載 Excel。", btn: "查看統計", run: () => openKidStats() }
@@ -22092,12 +22134,12 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       { id: "dashboard", title: "總覽", icon: "grid" },
       { id: "flowmon", title: "每日教學流程", icon: "flow" },
       { id: "summer", title: "暑期班表", icon: "calendar", sup: true, when: () => /暑$/.test(S.semester || "") || (S.data.daySlots || []).length > 0 },
-      { id: "journal", title: "每日日誌", icon: "journal" },
+      { id: "journal", title: "日誌總覽", icon: "journal" },
       { id: "month", title: "月出席", icon: "calendar" }
     ] },
     { group: "課堂", items: [
       { id: "flow", title: "教學流程", icon: "flow" },
-      { id: "record", title: "課後紀錄", icon: "edit" },
+      { id: "record", title: "填寫日誌", icon: "edit" },
       { id: "math", title: "數學月檢測", icon: "check" },
       { id: "english", title: "英語檢測", icon: "book" },
       { id: "chinese", title: "國語評量", icon: "journal" },
@@ -22110,7 +22152,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     ] },
     { group: "專員", social: true, items: [
       { id: "followups", title: "追蹤清單", icon: "clock" },
-      { id: "visits", title: "訪視紀錄", icon: "eye" },
+      { id: "visits", title: "巡堂紀錄", icon: "eye" },
       { id: "teachereval", title: "老師評估", icon: "activity" },
       { id: "cases", title: "個案工作", icon: "user" },
       { id: "events", title: "特殊事件", icon: "alert" },
@@ -22200,6 +22242,11 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       console.error(e);
       $("#content").innerHTML = `<div class="callout critical">${icon("alert")} 畫面載入失敗：${esc(e.message)}</div>`;
     }
+    try {
+      viewGuard(route);
+    } catch (e) {
+      console.error(e);
+    }
     if (keepScroll) scrollTo(0, y);
     else {
       const back = window.__ylBack;
@@ -22208,7 +22255,67 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       scrollTo(0, to);
     }
   }
+  // 東華修改22：專員／督導／執秘打開老師的教學流程、日誌時預設「檢視模式」；按「我要修改」確認後才能改，存檔會記下修改人與時間（老師也看得到）
+  var ylUnlock = "";
+  var VIEW_PAGES = { flow: "教學流程", record: "日誌" };
+  function viewKey(route) {
+    const q = new URLSearchParams((location.hash.split("?")[1] || ""));
+    return `${route.id}|${q.get("class") || ""}|${q.get("date") || ""}`;
+  }
+  function viewSession() {
+    const q = new URLSearchParams((location.hash.split("?")[1] || ""));
+    const cid = q.get("class"), d = q.get("date");
+    return cid && d ? sessionFor(cid, d) : null;
+  }
+  function editNote() {
+    const s = viewSession();
+    return s && s.staffEditBy ? `<div class="yl-editlog small muted">${icon("edit", "sm")} ${esc(s.staffEditBy)} ${esc(String(s.staffEditAt || "").slice(5, 16).replace("-", "/"))} 修改過${s.staffEditWhat ? `（${esc(s.staffEditWhat)}）` : ""}</div>` : "";
+  }
+  function viewGuard(route) {
+    const el = $("#content");
+    if (!el) return;
+    el.classList.remove("yl-view");
+    window.__ylEdit = null;
+    if (ylUnlock && ylUnlock !== viewKey(route)) ylUnlock = "";
+    let top = $("#yl-top"), bot = $("#yl-bot");
+    if (!top) { top = h('<div id="yl-top" class="yl-slot"></div>'); el.parentElement.insertBefore(top, el); }
+    if (!bot) { bot = h('<div id="yl-bot" class="yl-slot"></div>'); el.parentElement.insertBefore(bot, el.nextSibling); }
+    top.innerHTML = "";
+    bot.innerHTML = "";
+    if (!VIEW_PAGES[route.id]) return;
+    bot.innerHTML = editNote();
+    if (!S.who || S.who.role === "teacher") return;
+    const key = viewKey(route);
+    const unlocked = ylUnlock === key;
+    const bar = h(unlocked ? `<div class="yl-viewbar edit no-print">${icon("edit", "sm")}<span><b>正在修改老師的${VIEW_PAGES[route.id]}</b>　存檔後會留下你的名字與時間，老師也看得到</span><button class="btn sm" data-yl-lock>改回檢視</button></div>`
+      : `<div class="yl-viewbar no-print">${icon("eye", "sm")}<span><b>檢視模式</b>・只能看，不會改到老師的紀錄</span><button class="btn sm" data-yl-unlock>我要修改</button></div>`);
+    top.appendChild(bar);
+    if (unlocked) {
+      window.__ylEdit = { what: VIEW_PAGES[route.id] };
+      bar.querySelector("[data-yl-lock]").onclick = () => { ylUnlock = ""; render4(true); };
+      return;
+    }
+    el.classList.add("yl-view");
+    bar.querySelector("[data-yl-unlock]").onclick = async () => {
+      if (!await confirmBox(`確定要修改這堂課老師的${VIEW_PAGES[route.id]}嗎？存檔後會留下你的名字與修改時間，老師也看得到。`, { okText: "我要修改" })) return;
+      ylUnlock = key;
+      render4(true);
+    };
+  }
+  if (typeof window !== "undefined") {
+    const block = (e) => {
+      const el = document.getElementById("content");
+      if (!el || !el.classList.contains("yl-view") || !el.contains(e.target)) return;
+      if (e.target.closest(".yl-viewbar, a[href]")) return;
+      if (e.type === "focusin") { if (e.target.matches("input, textarea, select, [contenteditable]")) e.target.blur(); return; }
+      if (e.type === "keydown" && !e.target.matches("input, textarea, select, [contenteditable]")) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    ["click", "change", "input", "keydown", "focusin", "dblclick"].forEach((t) => document.addEventListener(t, block, true));
+  }
   function onDataChanged() {
+    try { const yb = $("#yl-bot"); if (yb && VIEW_PAGES[current.id]) yb.innerHTML = editNote(); } catch {}
     if (S.meta) S.meta.ai = { enabled: aiOn() };
     if (!S.semester && (S.data.semesters || []).length) {
       const ids = S.data.semesters.map((s) => s.id).sort();
@@ -22414,7 +22521,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
           <ul style="line-height:1.8;margin:6px 0 0;padding-left:18px">
             <li><code>基本資料.json</code>：學期、時段、科目、老師、孩子、班級、分班、據點資源（督導維護）</li>
             <li><code>督導.json</code>：督導回饋、學期評語、論壇</li>
-            <li><code>老師/姓名.json</code>：每位老師自己的教學流程、點名與課後紀錄、論壇（每人只寫自己的檔，不會互相覆蓋）</li>
+            <li><code>老師/姓名.json</code>：每位老師自己的教學流程、點名與日誌、論壇（每人只寫自己的檔，不會互相覆蓋）</li>
             <li><code>備份/</code>：每天第一次存檔前自動備份</li></ul></details>
       </div></div></div>`;
       const done = async (backend, handle2) => {
