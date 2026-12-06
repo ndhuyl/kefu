@@ -314,7 +314,7 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 @keyframes yl-spin { to { transform: rotate(360deg); } }
 button.is-busy { opacity: .6; cursor: progress; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
-.popover { max-height: calc(100vh - 20px); overflow-y: auto; overscroll-behavior: contain;
+.popover { max-height: calc(100vh - 20px); overflow-y: auto; overscroll-behavior: contain; max-width: calc(100vw - 20px); box-sizing: border-box;
 
   position: fixed; z-index: 70; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   box-shadow: var(--shadow-lg); padding: 12px; width: 300px;
@@ -7581,7 +7581,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
   function popover(anchor, content, { width = 300, onClose } = {}) {
     document.querySelectorAll(".popover").forEach((p2) => p2._close?.());
-    const p = h(`<div class="popover" style="width:${width}px"></div>`);
+    const p = h(`<div class="popover" style="width:min(${width}px, calc(100vw - 20px))"></div>`);   // 東華修改12：手機上小視窗不超出螢幕
     if (typeof content === "string") p.innerHTML = content;
     else p.appendChild(content);
     document.body.appendChild(p);
