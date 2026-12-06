@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0450">
+  <meta name="app-build" content="20261207-0500">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -405,7 +405,7 @@ table.flow { border-collapse: collapse; width: 100%; min-width: 760px; table-lay
 .flow .task .st.ok { color: var(--good); } .flow .task .st.part { color: var(--warn); } .flow .task .st.no { color: var(--critical); }
 .flow input.prog { width: 100%; border: 0; background: transparent; outline: none; padding: 2px 0; border-bottom: 1px dashed transparent; }
 .flow input.prog:focus { border-bottom-color: var(--accent); }
-.flow select.prog { width: 100%; min-width: 120px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); padding: 3px 4px; font-size: 13px; }
+.flow select.prog { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; text-overflow: ellipsis; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); padding: 3px 4px; font-size: 13px; }
 .flow .task .muted { color: var(--muted); }
 .seg.task-cat { align-self: flex-start; }
 .seg.task-cat button { height: 32px; padding: 0 9px; font-size: 13.5px; }
@@ -10182,7 +10182,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         ${sup ? `<td class="c"><input type="checkbox" data-back ${p.recordBack ? "checked" : ""} title="指導員紀錄表已回收"></td>
           <td class="small">${post2?.data?.second === "是" ? `<span class="chip ${p.followed ? "outline" : "warn"} small">需要</span> <label class="small"><input type="checkbox" data-fol ${p.followed ? "checked" : ""}>已處理</label>` : post2?.data?.second === "否" ? '<span class="muted">不需要</span>' : '<span class="muted">—</span>'}</td>
           <td class="nowrap"><button class="btn sm ghost" data-edit>${icon("edit", "sm")}</button><button class="btn sm ghost" data-del title="刪除">${icon("trash", "sm")}</button></td>` : ""}</tr>`;
-    }).join("") || `<tr><td colspan="${sup ? 10 : 7}"><div class="empty">${icon("eye")}<div>${sup ? "還沒有訪視，按「新增訪視」或「匯入時程表」" : "目前沒有排定的指導員訪視"}</div></div></td></tr>`}
+    }).join("") || `<tr><td colspan="${sup ? 10 : 7}"><div class="empty">${icon("mentor")}<div>${sup ? "還沒有訪視，按「新增訪視」或「匯入時程表」" : "目前沒有排定的指導員訪視"}</div></div></td></tr>`}
     </tbody></table></div></div>`;
     const d = $("#v-days");
     if (d) d.onclick = async () => {
@@ -10395,7 +10395,7 @@ ${lines.join("\n")}`;
     const p = get("visitPlans", planId);
     if (!p) {
       ctx.title("指導員訪視");
-      ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("eye")}<div>找不到這次訪視</div></div></div>`;
+      ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("mentor")}<div>找不到這次訪視</div></div></div>`;
       return;
     }
     const form2 = formOf(p, kind);
@@ -10831,7 +10831,7 @@ ${lines.join("\n")}`;
     const sup = isSupervisor2();
     const vt = sup ? visitOverdue() : visitTodo();
     if (!vt.length) return "";
-    return `<div class="callout ${vt.some((x) => x.s.over) ? "warn" : "accent"} mb8 vrem">${icon("eye", "sm")} <b>${sup ? `指導員訪視表單逾期 ${vt.length} 份` : "指導員訪視表單要填"}</b>
+    return `<div class="callout ${vt.some((x) => x.s.over) ? "warn" : "accent"} mb8 vrem">${icon("mentor", "sm")} <b>${sup ? `指導員訪視表單逾期 ${vt.length} 份` : "指導員訪視表單要填"}</b>
     ${vt.slice(0, 6).map((x) => `<a class="chip ${x.s.over ? "warn" : "outline"}" style="margin:2px" href="#/tvisits/${encodeURIComponent(x.p.id)}/${x.s.key === "pre" ? "pre" : "post"}">${esc(x.p.subject)}・${esc(md2(x.p.date))} ${esc(x.s.label)}${x.s.over ? "（逾期）" : `・${esc(md2(x.s.due))} 前`}${sup ? `・${esc(clsName(x.p))}` : ""}</a>`).join("")}
     ${vt.length > 6 ? `<a href="#/tvisits?f=${sup ? "over" : "todo"}">…看全部</a>` : ""}</div>`;
   }
@@ -14000,7 +14000,7 @@ ${lines.join("\n")}`;
     <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>日期</th><th>類別</th><th>班級</th><th>課輔老師</th>${DIMS.map((d) => `<th class="c">${d}</th>`).join("")}<th class="c">平均</th><th>填表人</th></tr></thead><tbody>
     ${list3.map((v) => `<tr class="click" data-href="#/visits/${esc(v.id)}"><td class="nowrap">${mdw(v.date)}</td><td>${esc(v.kind)}</td>
       <td class="nowrap">${esc(v.school)} ${esc(v.className)}<div class="small muted">${esc(v.subject)}</div></td><td class="nowrap"><a href="#/teachereval/${esc(v.teacherId)}">${esc(v.teacherName)}</a></td>
-      ${DIMS.map((d) => `<td class="c num">${f13(dimAvg(v, d))}</td>`).join("")}<td class="c num"><b>${f13(visitAvg(v))}</b></td><td class="small">${esc(v.recorder)}</td></tr>`).join("") || `<tr><td colspan="9"><div class="empty">${icon("journal")}<div>這學期還沒有巡堂紀錄，按右上角「新增訪視」開始。</div></div></td></tr>`}</tbody></table></div></div>`;
+      ${DIMS.map((d) => `<td class="c num">${f13(dimAvg(v, d))}</td>`).join("")}<td class="c num"><b>${f13(visitAvg(v))}</b></td><td class="small">${esc(v.recorder)}</td></tr>`).join("") || `<tr><td colspan="9"><div class="empty">${icon("patrol")}<div>這學期還沒有巡堂紀錄，按右上角「新增訪視」開始。</div></div></td></tr>`}</tbody></table></div></div>`;
     ctx.el.addEventListener("click", (e) => {
       const tr = e.target.closest("tr[data-href]");
       if (tr && !e.target.closest("a")) ctx.go(tr.dataset.href);
