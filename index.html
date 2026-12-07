@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-0520">
+  <meta name="app-build" content="20261207-1000">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -7714,8 +7714,18 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
       if (top2 + pr.height > innerHeight - 10) top2 = Math.max(10, innerHeight - pr.height - 10);
       p.style.left = Math.max(10, left) + "px";
       p.style.top = top2 + "px";
+      // 東華修改25：小視窗內容變多（例如切到「其他」類別）時往上挪，不讓「完成」按鈕跑到螢幕外
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(() => {
+          const h2 = p.getBoundingClientRect().height, t = parseFloat(p.style.top) || 0;
+          if (t + h2 > innerHeight - 10) p.style.top = Math.max(10, innerHeight - h2 - 10) + "px";
+        });
+        ro.observe(p);
+        p._ro = ro;
+      }
     }
     const close = () => {
+      p._ro?.disconnect();
       p.remove();
       back?.remove();
       if (sheet) document.body.style.overflow = prevOverflow;
