@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261207-1000">
+  <meta name="app-build" content="20261209-0030">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -961,6 +961,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .prog-wrap > select.prog { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .yl-view .prog-face { background: var(--surface-2, #f6f4ef); }
 .yl-view .prog-face::after { content: ""; }
+.jbacklog { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--warn-soft); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 14px; }
+.jbk { display: inline-flex; gap: 8px; align-items: baseline; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--ink); text-decoration: none; }
+.jbk.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .ver-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); z-index: 90; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 11px 20px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); white-space: nowrap; cursor: pointer; }
 @media print { .ver-banner { display: none !important; } }
 </style>
@@ -15156,7 +15159,7 @@ ${lines.join("\n")}`;
       const r = recs.get(k.id);
       const ts = taskStat.get(k.id);
       return `<tr><td class="nowrap"><a href="#/kids/${k.id}"><b>${esc(k.name)}</b></a><div class="small muted">${k.grade ? k.grade + " 年級" : ""}</div></td>
-          <td>${r?.attendance ? attChip(r.attendance) + (r.attendance === "請假" && r.leaveType ? `<div class="small muted">${esc(r.leaveType)}</div>` : "") : leaveOf(k.id, s.date) ? `<span class="chip warn">事先請假・${esc(leaveOf(k.id, s.date).type)}</span>` : '<span class="chip outline">未點名</span>'}</td>
+          <td class="nowrap">${r?.attendance ? attChip(r.attendance) + (r.attendance === "請假" && r.leaveType ? `<div class="small muted">${esc(r.leaveType)}</div>` : "") : leaveOf(k.id, s.date) ? `<span class="chip warn">事先請假・${esc(leaveOf(k.id, s.date).type)}</span>` : '<span class="chip outline">未點名</span>'}</td>
           <td style="min-width:220px">${recordChips(r, { taskStat: ts }) || '<span class="muted">—</span>'}${r?.progress ? `<div class="small muted mt8">進度：${esc(r.progress)}</div>` : ""}</td>
           <td class="small">${esc(r?.polished || r?.note || "")}${r?.tags ? `<div class="mt8">${r.tags.split(/[、,]/).filter(Boolean).map((t) => `<span class="chip outline" style="margin:1px">${esc(t)}</span>`).join("")}</div>` : ""}</td></tr>`;
     }).join("")}</tbody></table></div>
@@ -15226,7 +15229,23 @@ ${lines.join("\n")}`;
       const cnt = { all: items.length, pending: keys.filter((k) => k === "pending").length, done: keys.filter((k) => k === "done").length, unsent: keys.filter((k) => k === "unsent").length };
       const shown = items.filter((x, i) => filter === "all" || keys[i] === filter);
       const holiday = S.idx.holidays.get(date);
-      ctx.el.innerHTML = `
+      // 東華修改26：最近兩週還沒處理的日子（待回饋、逾時未送出），點了直接跳過去，不必一天一天往回翻
+      const backlog = [];
+      if (sup) {
+        const t0 = todayISO();
+        for (let i = 13; i >= 0; i--) {
+          const d = addDays2(t0, -i);
+          if (beforeLive(d)) continue;
+          let pend = 0, late = 0;
+          for (const x of scheduledOn(d)) {
+            if (fbPending(x.session)) pend++;
+            else if (lateUnsent(x.cls.id, d, x.session, x.slot)) late++;
+          }
+          if (pend || late) backlog.push({ d, pend, late });
+        }
+      }
+      const backlogHtml = backlog.length ? `<div class="jbacklog no-print"><span class="small"><b>還要處理</b></span>${backlog.map((b) => `<a class="jbk ${b.d === date ? "on" : ""}" href="#/journal?date=${b.d}&f=${b.pend ? "pending" : "unsent"}"><b>${mdw(b.d)}</b>${b.pend ? `<span class="fm-red">待回饋 ${b.pend}</span>` : ""}${b.late ? `<span>逾時未送出 ${b.late}</span>` : ""}</a>`).join("")}</div>` : "";
+      ctx.el.innerHTML = `${backlogHtml}
       <div class="row wrap" style="gap:6px 18px;margin-bottom:12px;font-size:14px">
         <span><b class="num">${cnt.pending + cnt.done}</b> 班已送出</span><span><b class="num">${cnt.unsent}</b> 班有排課未送出</span>
         <span><b class="num">${cnt.done}</b> 班已看過或回饋</span></div>
