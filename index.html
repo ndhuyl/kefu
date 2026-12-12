@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261212-2150">
+  <meta name="app-build" content="20261212-2200">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -9311,6 +9311,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   // 東華修改18：測試期間只提醒指定專員負責的班級（settings.remindStaff＝老師名冊 ID 清單；未設定時預設婉瑄、汎儀；設成 [] 即恢復全部提醒）
   var ROLE_LABEL = { 社工: "專員", 行政: "執秘" };
   var roleLabel = (r) => ROLE_LABEL[r] || r;
+  var visitKindLabel = (k) => k === "教學訪視" ? "巡堂" : k;   // 東華修改28：巡堂紀錄類別「教學訪視」畫面顯示為「巡堂」（存值不變）
   var whoRole = (w = S.who) => !w ? "" : w.role === "teacher" ? "課輔老師" : roleLabel(w.title || "督導");
   var REMIND_STAFF_NAMES = ["婉瑄", "汎儀"];
   var remindClass = (cid) => {
@@ -13863,11 +13864,11 @@ ${lines.join("\n")}`;
     ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>這一頁只有專員和督導可以使用。</div></div></div>`;
   }
   var byDateDesc = (a, b) => (b.date || "").localeCompare(a.date || "") || (b.updatedAt || "").localeCompare(a.updatedAt || "");
-  function pills2(name, opts2, value, { multi: multi2 = false, tone = null } = {}) {
+  function pills2(name, opts2, value, { multi: multi2 = false, tone = null, label = null } = {}) {
     const sel = multi2 ? new Set(split(value)) : null;
     return `<div class="seg pick" data-pick="${name}" ${multi2 ? 'data-multi="1"' : ""}>${opts2.map((o) => {
       const on2 = multi2 ? sel.has(o) : String(value ?? "") === o;
-      return `<button type="button" data-v="${esc(o)}" class="${tone ? tone(o) : ""}${on2 ? " on" : ""}">${esc(o)}</button>`;
+      return `<button type="button" data-v="${esc(o)}" class="${tone ? tone(o) : ""}${on2 ? " on" : ""}">${esc(label ? label(o) : o)}</button>`;
     }).join("")}</div>`;
   }
   function pillValue(root, name) {
@@ -14006,9 +14007,9 @@ ${lines.join("\n")}`;
     const list3 = S.data.visits.filter((v) => (!sem || v.semesterId === sem || !v.semesterId && sem === S.semester) && (!kind || v.kind === kind) && (!tid || v.teacherId === tid)).sort(byDateDesc);
     const teachers = [...new Map(S.data.visits.map((v) => [v.teacherId, v.teacherName || nameOf("teachers", v.teacherId)])).entries()].filter((x) => x[0]).sort((a2, b) => collator.compare(a2[1], b[1]));
     ctx.title("巡堂紀錄", `教學訪視與指導員訪視・只有專員和督導看得到・${esc(sem || "")}`);
-    const a = ctx.actions(`<select class="select" id="v-kind"><option value="">全部類別</option>${["教學訪視", "指導員訪視"].map((k) => `<option ${k === kind ? "selected" : ""}>${k}</option>`).join("")}</select>
+    const a = ctx.actions(`<select class="select" id="v-kind"><option value="">全部類別</option>${["教學訪視", "指導員訪視"].map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${visitKindLabel(k)}</option>`).join("")}</select>
     <select class="select" id="v-teacher"><option value="">全部老師</option>${teachers.map(([id, n]) => `<option value="${esc(id)}" ${id === tid ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
-    <button class="btn" id="v-xlsx">${icon("download", "sm")}Excel</button><button class="btn" id="v-imp">${icon("upload", "sm")}匯入表單回覆</button><a class="btn primary" href="#/visits/new">${icon("plus", "sm")}新增訪視</a>`);
+    <button class="btn" id="v-xlsx">${icon("download", "sm")}Excel</button><button class="btn" id="v-imp">${icon("upload", "sm")}匯入表單回覆</button><a class="btn primary" href="#/visits/new">${icon("plus", "sm")}新增巡堂紀錄</a>`);
     $("#v-imp", a).onclick = () => importResponses(ctx);
     $("#v-kind", a).onchange = (e) => ctx.go(`#/visits?kind=${encodeURIComponent(e.target.value)}&teacher=${encodeURIComponent(tid)}`);
     $("#v-teacher", a).onchange = (e) => ctx.go(`#/visits?kind=${encodeURIComponent(kind)}&teacher=${encodeURIComponent(e.target.value)}`);
@@ -14020,9 +14021,9 @@ ${lines.join("\n")}`;
     );
     ctx.el.innerHTML = `<div class="callout small mb8">${icon("lock", "sm")} 巡堂紀錄用來評估課輔老師是否適任，只有專員和督導看得到，課輔老師的畫面上不會出現。</div>
     <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>日期</th><th>類別</th><th>班級</th><th>課輔老師</th>${DIMS.map((d) => `<th class="c">${d}</th>`).join("")}<th class="c">平均</th><th>填表人</th></tr></thead><tbody>
-    ${list3.map((v) => `<tr class="click" data-href="#/visits/${esc(v.id)}"><td class="nowrap">${mdw(v.date)}</td><td>${esc(v.kind)}</td>
+    ${list3.map((v) => `<tr class="click" data-href="#/visits/${esc(v.id)}"><td class="nowrap">${mdw(v.date)}</td><td>${esc(visitKindLabel(v.kind))}</td>
       <td class="nowrap">${esc(v.school)} ${esc(v.className)}<div class="small muted">${esc(v.subject)}</div></td><td class="nowrap"><a href="#/teachereval/${esc(v.teacherId)}">${esc(v.teacherName)}</a></td>
-      ${DIMS.map((d) => `<td class="c num">${f13(dimAvg(v, d))}</td>`).join("")}<td class="c num"><b>${f13(visitAvg(v))}</b></td><td class="small">${esc(v.recorder)}</td></tr>`).join("") || `<tr><td colspan="9"><div class="empty">${icon("patrol")}<div>這學期還沒有巡堂紀錄，按右上角「新增訪視」開始。</div></div></td></tr>`}</tbody></table></div></div>`;
+      ${DIMS.map((d) => `<td class="c num">${f13(dimAvg(v, d))}</td>`).join("")}<td class="c num"><b>${f13(visitAvg(v))}</b></td><td class="small">${esc(v.recorder)}</td></tr>`).join("") || `<tr><td colspan="9"><div class="empty">${icon("patrol")}<div>這學期還沒有巡堂紀錄，按右上角「新增巡堂紀錄」開始。</div></div></td></tr>`}</tbody></table></div></div>`;
     ctx.el.addEventListener("click", (e) => {
       const tr = e.target.closest("tr[data-href]");
       if (tr && !e.target.closest("a")) ctx.go(tr.dataset.href);
@@ -14031,7 +14032,7 @@ ${lines.join("\n")}`;
   function visitPick(ctx) {
     const date = ctx.query.get("date") || todayISO();
     const list3 = scheduledOn(date);
-    ctx.title("新增訪視", "先選日期和班級，國小、班別、科目、老師會自動帶入");
+    ctx.title("新增巡堂紀錄", "先選日期和班級，國小、班別、科目、老師會自動帶入");
     ctx.actions(`<a class="btn ghost" href="#/visits">${icon("left", "sm")}回巡堂紀錄</a>`);
     const all = classes();
     ctx.el.innerHTML = `<div class="card card-pad"><div class="row wrap" style="gap:10px 16px">
@@ -14060,7 +14061,7 @@ ${lines.join("\n")}`;
     const isNew = !v.id;
     const prev = v.teacherId ? lastVisitOf(v.teacherId, v.id, v.date) : null;
     const kids = v.classId && get("classes", v.classId) ? roster(v.classId) : [];
-    ctx.title(isNew ? "新增訪視" : "巡堂紀錄", `${esc(v.school)} ${esc(v.className)}・${esc(v.subject)}・課輔老師 ${esc(v.teacherName)}・${mdw(v.date)}`);
+    ctx.title(isNew ? "新增巡堂紀錄" : "巡堂紀錄", `${esc(v.school)} ${esc(v.className)}・${esc(v.subject)}・課輔老師 ${esc(v.teacherName)}・${mdw(v.date)}`);
     ctx.actions(`<button class="btn ghost" id="vf-back">${icon("left", "sm")}回巡堂紀錄</button>`);
     $("#vf-back").onclick = () => leave3(() => ctx.go("#/visits"));
     const groups = DIMS.map((d) => `<div class="vf-dim"><div class="vf-dim-h">${d}</div>${VISIT_ITEMS2.filter((x) => x[2] === d).map(([k, n, , t]) => `
@@ -14069,7 +14070,7 @@ ${lines.join("\n")}`;
     ctx.el.innerHTML = `<div class="grid g-main">
     <div class="stack gap16">
       <div class="card card-pad"><div class="row wrap" style="gap:10px 18px;align-items:flex-end">
-        <div class="field"><span class="small ink2">類別</span>${pills2("kind", ["教學訪視", "指導員訪視"], v.kind || "教學訪視")}</div>
+        <div class="field"><span class="small ink2">類別</span>${pills2("kind", ["教學訪視", "指導員訪視"], v.kind || "教學訪視", { label: visitKindLabel })}</div>
         <label class="field"><span>紀錄時間</span><input class="input" type="date" id="vf-date" value="${esc(v.date)}"></label>
         <div class="field"><span class="small ink2">填表人</span><div style="padding-top:6px">${esc(v.recorder || me())}</div></div></div></div>
       <div class="card"><div class="card-head"><h3>教學指標</h3><span class="sub">1～5 分；這次沒觀察到的選「不適用」，不算進平均</span><span class="sp"></span><span class="chip outline" id="vf-avg">平均 ${f13(visitAvg(v))}</span></div>
@@ -14395,7 +14396,7 @@ ${lines.join("\n")}`;
       const name = nameOf("teachers", tid) || all[0]?.teacherName || tid;
       const vs = all.filter((v) => !v.semesterId || v.semesterId === sem);
       ctx.title(`老師評估：${name}`, `${esc(sem)}・訪視 ${vs.length} 次${all.length > vs.length ? `（全部學期 ${all.length} 次）` : ""}`);
-      ctx.actions(`<a class="btn ghost" href="#/teachereval">${icon("left", "sm")}回老師評估</a><a class="btn primary" href="#/visits/new">${icon("plus", "sm")}新增訪視</a>`);
+      ctx.actions(`<a class="btn ghost" href="#/teachereval">${icon("left", "sm")}回老師評估</a><a class="btn primary" href="#/visits/new">${icon("plus", "sm")}新增巡堂紀錄</a>`);
       const dims = DIMS.map((d) => avg3(vs.map((v) => dimAvg(v, d))));
       const chron = vs.slice().reverse();
       ctx.el.innerHTML = `<div class="grid g-main"><div class="stack gap16">
