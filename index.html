@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261213-0040">
+  <meta name="app-build" content="20261213-0045">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -22784,7 +22784,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         <div class="card mb8"><div class="card-body" id="ho-dis">${rows2(disRow)}</div></div>
         <div class="small mb4"><b>放學備註</b></div>${ta("disNote", "例如：放學前先排路隊到校門口；家長若 17:30 還沒到，請打給專員")}
         <div class="section-title">其他說明</div>${ta("extra", "其他想讓代課老師知道的事")}
-        <div class="row mt16" style="gap:8px"><span class="sp"></span><a class="btn" href="#/flow?class=${encodeURIComponent(c.id)}&date=${encodeURIComponent(d)}">${icon("flow", "sm")}教學流程</a><button class="btn primary" id="ho-save">${icon("check", "sm")}儲存代課說明</button></div>
+        <div class="row wrap mt16" style="gap:8px">${s0?.handAt || ko?.seat || role === "sup" ? `<button class="btn danger" id="ho-del">${icon("trash", "sm")}刪除…</button>` : ""}<span class="sp"></span><a class="btn" href="#/flow?class=${encodeURIComponent(c.id)}&date=${encodeURIComponent(d)}">${icon("flow", "sm")}教學流程</a><button class="btn primary" id="ho-save">${icon("check", "sm")}儲存代課說明</button></div>
       </div>`;
       const el = ctx.el;
       this._sm = seatMap($("#ho-seat", el), { kids, data: seatData && seatData.A ? seatData : null, editable: true });
@@ -22814,6 +22814,33 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         await hoSaveSession(c.id, d, out);
         this._dirty = false;
         ctx.go(location.hash);
+      });
+      // 東華修改33：刪除代課說明（清空 hand 欄位）、可一起清掉座位圖、專員督導可一起取消這筆代課
+      $("#ho-del", el)?.addEventListener("click", async () => {
+        const body = h(`<div class="stack gap12"><div class="small muted">勾選要刪除的項目，刪除後無法復原。</div>
+          ${s0?.handAt ? `<label class="small" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" style="margin-top:3px;flex:none" data-x="hand" checked><span><b>這天的代課說明</b>（${esc(mdw(d))}）</span></label>` : ""}
+          ${ko?.seat || ko?.seatNote ? `<label class="small" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" style="margin-top:3px;flex:none" data-x="seat"><span><b>這個班的座位圖和座位圖備註</b>（全班共用，以後代課也看不到）</span></label>` : ""}
+          ${role === "sup" ? `<label class="small" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" style="margin-top:3px;flex:none" data-x="sub"><span><b>取消這筆代課安排</b>（${esc(nameOf("teachers", sub.teacherId))}；已寫好的日誌不會被刪）</span></label>` : ""}</div>`);
+        const ok2 = await openModal({ title: "刪除", body, buttons: [{ text: "取消", value: false }, { text: "刪除", value: true, danger: true }] });
+        if (!ok2) return;
+        const want = new Set([...body.querySelectorAll("[data-x]:checked")].map((x) => x.dataset.x));
+        if (!want.size) { toast("沒有勾選要刪除的項目", "warn"); return; }
+        const keep = window.__ylEdit;
+        window.__ylEdit = null;
+        try {
+          if (want.has("hand") && s0) await post("/api/save", { table: "sessions", row: { id: s0.id, hand: "", handBy: "", handAt: "" } });
+          if (want.has("seat") && ko) await post("/api/save", { table: "kidOrders", row: { id: ko.id, seat: "", seatNote: "" } });
+          if (want.has("sub")) await post("/api/import/base", { tables: {}, deletes: { substitutes: [sub.id] } });
+          await sync();
+          this._dirty = false;
+          this._sm?.clean();
+          toast("已刪除");
+          ctx.go(want.has("sub") ? "#/classes?tab=subs" : location.hash);
+        } catch (err) {
+          toast(err?.message || "刪除失敗，請再試一次", "err");
+        } finally {
+          window.__ylEdit = keep;
+        }
       });
       $("#ho-save", el).onclick = async (e) => {
         const btn = e.currentTarget;
