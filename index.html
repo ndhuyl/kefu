@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261213-0005">
+  <meta name="app-build" content="20261213-0040">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -19274,23 +19274,40 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     if (st9.urgent) st9.reason = String(row.reason).replace(/^臨時代課[－-]?/, "") || SUB_URGENT[0];
     const editing = !!row;
     const body = h('<div class="stack gap12"></div>');
+    // 東華修改32：班級、代課老師可以打字搜尋（班級多、老師多不好找）
+    const hit = (txt, q) => !q || String(txt).toLowerCase().includes(q.toLowerCase());
     const draw = () => {
+      const cq = (st9.cq || "").trim(), tq = (st9.tq || "").trim();
+      const pl = editing ? pool : pool.filter((c) => hit(`${c.name}${subjectOfClass(c)}${teacherOfClass(c)}${c.site || ""}`, cq));
+      if (!editing && pl.length && !pl.some((c) => c.id === st9.classId)) st9.classId = pl[0].id;
+      st9.noClass = !editing && !pl.length;
       const cls = get("classes", st9.classId);
       const ds = editing ? [row.date] : st9.from && st9.to && st9.from <= st9.to ? expectedDates(st9.classId, st9.from, st9.to) : [];
       if (!st9.picked || st9.picked.key !== `${st9.classId}|${st9.from}|${st9.to}`) st9.picked = { key: `${st9.classId}|${st9.from}|${st9.to}`, set: new Set(ds) };
-      const ppl = people(cls);
+      const pAll = people(cls), ppl = pAll.filter((t) => hit(t.name, tq));
+      if (tq && ppl.length && !ppl.some((t) => t.id === st9.teacherId)) st9.teacherId = ppl[0].id;
       body.innerHTML = `
-      <label class="field"><span>班級</span><select class="select" data-k="classId" ${editing ? "disabled" : ""}>${pool.map((c) => `<option value="${c.id}" ${c.id === st9.classId ? "selected" : ""}>${esc(c.name)}（${esc(subjectOfClass(c))}・${esc(teacherOfClass(c))}）</option>`).join("")}</select></label>
+      <label class="field"><span>班級</span>${editing ? "" : `<input class="input mb4" data-q="cq" value="${esc(st9.cq || "")}" placeholder="打字搜尋：學校、班級或老師（例：中正、于宥榕）">`}<select class="select" data-k="classId" ${editing ? "disabled" : ""}>${pl.length ? "" : '<option value="">找不到符合的班級</option>'}${pl.map((c) => `<option value="${c.id}" ${c.id === st9.classId ? "selected" : ""}>${esc(c.name)}（${esc(subjectOfClass(c))}・${esc(teacherOfClass(c))}）</option>`).join("")}</select></label>
       ${editing ? `<div class="small">日期：<b>${mdw(row.date)}</b></div>` : `<div class="row wrap" style="gap:8px"><label class="field"><span>從</span><input class="input" type="date" data-k="from" value="${st9.from}"></label>
         <label class="field"><span>到</span><input class="input" type="date" data-k="to" value="${st9.to}"></label></div>
         <div><div class="small muted mb4">這段期間有上課的日期（取消勾選的不排代課）</div><div class="row wrap" style="gap:6px 14px">${ds.map((d) => `<label class="row small" style="gap:4px"><input type="checkbox" data-d="${d}" ${st9.picked.set.has(d) ? "checked" : ""}>${mdw(d)}${get("substitutes", `SUB-${st9.classId}-${d}`) ? '<span class="chip warn small">已排</span>' : ""}</label>`).join("") || '<span class="small muted">這段期間這個班沒有課</span>'}</div></div>`}
-      <label class="field"><span>代課老師</span><select class="select" data-k="teacherId"><option value="">請選擇</option>${ppl.map((t) => `<option value="${t.id}" ${t.id === st9.teacherId ? "selected" : ""}>${esc(t.name)}${t.role && t.role !== "課輔老師" ? `（${esc(roleLabel(t.role))}）` : ""}</option>`).join("")}</select></label>
+      <label class="field"><span>代課老師</span><input class="input mb4" data-q="tq" value="${esc(st9.tq || "")}" placeholder="打字搜尋老師姓名"><select class="select" data-k="teacherId"><option value="">請選擇</option>${ppl.map((t) => `<option value="${t.id}" ${t.id === st9.teacherId ? "selected" : ""}>${esc(t.name)}${t.role && t.role !== "課輔老師" ? `（${esc(roleLabel(t.role))}）` : ""}</option>`).join("")}</select></label>
       <div class="small muted" style="margin-top:-6px">名冊上沒有的人，先到「老師名冊」新增並填 Email，他才能登入。專員自己代課也選自己。</div>
       <label class="row small" style="gap:6px"><input type="checkbox" data-u ${st9.urgent ? "checked" : ""}><span><b>臨時代課</b>（突發狀況，請假老師來不及寫代課說明；代課老師結束後寫日誌）</span></label>
       <div class="row wrap" style="gap:8px"><label class="field"><span>原因</span><select class="select" data-k="reason">${(st9.urgent ? SUB_URGENT : SUB_REASONS).map((x) => `<option ${x === st9.reason ? "selected" : ""}>${x}</option>`).join("")}</select></label>
         <label class="field grow"><span>備註</span><input class="input" data-k="note" value="${esc(st9.note)}" placeholder="例：教學流程已由原老師排好"></label></div>`;
     };
+    body.addEventListener("input", (e) => {
+      const q = e.target.dataset.q;
+      if (!q) return;
+      st9[q] = e.target.value;
+      const pos = e.target.selectionStart;
+      draw();
+      const el = body.querySelector(`[data-q="${q}"]`);
+      if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+    });
     body.addEventListener("change", (e) => {
+      if (e.target.dataset.q) return;
       const k = e.target.dataset.k;
       if (k) {
         st9[k] = e.target.value;
@@ -19311,6 +19328,10 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     draw();
     const ok2 = await openModal({ title: editing ? "修改代課" : "安排代課", body, buttons: [{ text: "取消", value: false }, { text: "儲存", value: true, primary: true }] });
     if (!ok2) return;
+    if (st9.noClass) {
+      toast("找不到符合的班級，請改搜尋文字", "err");
+      return;
+    }
     const dates = editing ? [row.date] : [...st9.picked.set].sort();
     if (!st9.teacherId) {
       toast("請選代課老師", "err");
@@ -22368,6 +22389,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
 .ho-ro-tbl td{vertical-align:top}
 .ho-flow td{padding:6px 8px}
 .ho-flow td:first-child{width:1%;text-align:left}
+@media print{.sm-zoombar,#btn-back,#btn-burger,.yl-back{display:none!important}.ho .g4{grid-template-columns:repeat(4,minmax(0,1fr))!important}.sm-wrap{break-inside:avoid;max-width:none;border-color:#999}.sm-room,.sm-zn,.sm-st,.sm-board,.sm-door{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ho .card{break-inside:auto}.ho .ho-ro-tbl tr{break-inside:avoid}}
 @media (pointer:coarse){.sm-bar .btn,.sm-names .btn,.sm-panel .btn,.sm-zoombar .btn{height:38px}.sm-cnt .btn{height:34px;width:34px}}
 `;
     document.head.appendChild(st);
@@ -22409,7 +22431,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     return out;
   }
   // 建立座位圖（editable=false 為唯讀，給代課老師看）
-  function seatMap(host, { kids, data, editable }) {
+  function seatMap(host, { kids, data, editable, print: printMode }) {
     smCss();
     const st = data && data.A && data.B ? JSON.parse(JSON.stringify(data)) : smDefault();
     if (!st.nid) st.nid = 1000;
@@ -22432,10 +22454,10 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const sSide = (t) => SM.ROT.find((k) => t.side[k]) || "b";
     const wallX = (w) => st.door === "R" ? 14 : W - w - 14;
     function fit() {
-      const f = wrap.clientWidth / W, small = f < 0.75;
+      const f = wrap.clientWidth / W, small = !printMode && f < 0.75;
       q(".sm-zoombar").classList.toggle("show", small);
       if (!small) zoomed = false;
-      sc = zoomed ? SM.ZOOM : Math.min(f, 1.15);
+      sc = zoomed ? SM.ZOOM : Math.min(f, printMode ? 0.92 : 1.15);
       wrap.classList.toggle("zoom", zoomed);
       room.style.transform = `scale(${sc})`;
       sizer.style.width = W * sc + "px";
@@ -22691,11 +22713,17 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       if (!cid || !d) return this.list(ctx);
       const c = get("classes", cid), sub = subOf(cid, d), role = hoRole(cid, d);
       ctx.title("代課說明", c ? `${esc(c.name)}・${esc(mdw(d))}` : "");
-      ctx.actions(`<a class="btn" href="#/handover">${icon("calendar", "sm")}所有代課</a>`);
+      const pr = ctx.query.get("print") === "1";
+      ctx.actions(`${pr ? "" : `<button class="btn" id="ho-print">${icon("print", "sm")}列印</button>`}<a class="btn" href="#/handover">${icon("calendar", "sm")}所有代課</a>`);
+      $("#ho-print")?.addEventListener("click", () => {
+        if (this.isDirty()) { toast("請先按「儲存代課說明」再列印", "warn"); return; }
+        ctx.go(`${hoHref(cid, d)}&print=1`);
+      });
       if (!c || !role) { ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>你沒有這一天、這個班的代課說明可以看。</div></div></div>`; return; }
       if (!sub) { ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("calendar")}<div>${esc(mdw(d))} 這個班沒有安排代課。代課由專員在「班級與課表 → 代課」安排。</div></div></div>`; return; }
       if (role === "sub" && d < todayISO()) { ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("calendar")}<div>這天的代課已經結束，代課說明不再顯示。</div></div></div>`; return; }
       const editable = role === "owner" || role === "sup";
+      if (pr) return this.view(ctx, c, d, sub, { print: true, editable });
       return editable ? this.edit(ctx, c, d, sub, role) : this.view(ctx, c, d, sub);
     },
     head(c, d, sub) {
@@ -22708,7 +22736,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     flow(c, d, editable) {
       const s = sessionFor(c.id, d), bs = s ? blocksOf(s.id).filter((b) => b.mode !== "備用").sort((a, b) => String(a.start).localeCompare(String(b.start))) : [];
       const link = `<a class="btn sm ghost" href="#/flow?class=${encodeURIComponent(c.id)}&date=${encodeURIComponent(d)}">${icon("flow", "sm")}${editable ? "排教學流程" : "看完整教學流程"}</a>`;
-      return `<div class="section-title">${icon("flow", "sm")}課程時間規劃<span class="sp"></span>${link}</div>
+      return `<div class="section-title">${icon("flow", "sm")}課程時間規劃<span class="sp"></span><span class="no-print">${link}</span></div>
       <div class="card mb16">${bs.length ? `<div class="tbl-wrap"><table class="tbl ho-flow"><tbody>${bs.map((b) => `<tr><td class="nowrap num">${esc(b.start || "")}–${esc(b.end || "")}</td><td><b>${esc(b.title || "")}</b>${b.mode ? ` <span class="chip small">${esc(b.mode)}</span>` : ""}${b.content ? `<div class="small muted" style="white-space:pre-wrap">${esc(b.content)}</div>` : ""}</td></tr>`).join("")}</tbody></table></div>`
         : `<div class="card-body small muted">${editable ? "這天的教學流程還沒排。排好後，這裡會自動顯示時間規劃。" : "請假老師還沒排這天的教學流程。"}</div>`}</div>`;
     },
@@ -22744,10 +22772,10 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         <div class="card mb8"><div class="card-body" id="ho-seat"></div></div>
         <div class="mb16"><div class="small mb4"><b>座位圖備註</b></div><textarea class="textarea" id="ho-seatnote" rows="3" placeholder="例如：小安視力較差，請讓他坐前排；阿哲和阿豪不要坐在一起">${esc(ko?.seatNote || "")}</textarea><div class="small muted mt4">代課老師會在座位圖下方看到這段說明</div></div>
         ${HO.TEXTS.map(([k, t, ph]) => `<div class="section-title">${t}</div>${ta(k, ph)}`).join("")}
-        <div class="section-title">寫作業狀況</div><div class="small muted mb4">先選整體狀況，再點常見情形，需要時補充文字</div>
-        <div class="card"><div class="card-body">${rows2((id) => sel(id, "hl", HO.HW_LV, "整體狀況") + tags(id, "ht", HO.HW_TAG) + inp(id, "hx", "補充說明", "wide"))}</div></div>
+        <div class="section-title">寫作業狀況</div><div class="small muted mb4">先選整體狀況，再點常見情形，並寫說明</div>
+        <div class="card"><div class="card-body">${rows2((id) => sel(id, "hl", HO.HW_LV, "整體狀況") + tags(id, "ht", HO.HW_TAG) + inp(id, "hx", "說明", "wide"))}</div></div>
         <div class="section-title">上課狀況及進度</div>
-        <div class="card"><div class="card-body">${rows2((id) => sel(id, "cl", HO.CL_LV, "上課參與") + tags(id, "ct", HO.CL_TAG) + `<span class="ho-lab">${esc(mdw(d))} 進度</span>` + inp(id, "pg", "例如：國語第 8 課生字寫到第 2 頁", "wide") + inp(id, "cx", "補充說明", "wide"))}</div></div>
+        <div class="card"><div class="card-body">${rows2((id) => sel(id, "cl", HO.CL_LV, "上課參與") + tags(id, "ct", HO.CL_TAG) + `<span class="ho-lab">${esc(mdw(d))} 進度</span>` + inp(id, "pg", "例如：國語第 8 課生字寫到第 2 頁", "wide") + inp(id, "cx", "說明", "wide"))}</div></div>
         <div class="section-title">打掃分配</div><div class="small muted mb4">可以點多項，再點一次取消</div>
         <div class="card mb8"><div class="card-body">${rows2((id) => tags(id, "jobs", HO.JOBS) + inp(id, "jo", "其他工作"))}</div></div>
         <div class="small mb4"><b>打掃備註</b></div>${ta("clnNote", "例如：打掃時間約 10 分鐘；掃具用完要放回後方工具區")}
@@ -22755,7 +22783,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         <div class="row wrap mb4" style="gap:6px"><span class="small muted">全班先設為</span><select class="select" id="ho-bulk" style="width:auto"><option value="">選擇</option>${HO.DIS.slice(0, -1).map((x) => `<option>${x}</option>`).join("")}</select></div>
         <div class="card mb8"><div class="card-body" id="ho-dis">${rows2(disRow)}</div></div>
         <div class="small mb4"><b>放學備註</b></div>${ta("disNote", "例如：放學前先排路隊到校門口；家長若 17:30 還沒到，請打給專員")}
-        <div class="section-title">補充說明</div>${ta("extra", "其他想讓代課老師知道的事")}
+        <div class="section-title">其他說明</div>${ta("extra", "其他想讓代課老師知道的事")}
         <div class="row mt16" style="gap:8px"><span class="sp"></span><a class="btn" href="#/flow?class=${encodeURIComponent(c.id)}&date=${encodeURIComponent(d)}">${icon("flow", "sm")}教學流程</a><button class="btn primary" id="ho-save">${icon("check", "sm")}儲存代課說明</button></div>
       </div>`;
       const el = ctx.el;
@@ -22810,7 +22838,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         }
       };
     },
-    view(ctx, c, d, sub) {
+    view(ctx, c, d, sub, opt = {}) {
       const kids = this.kids(c), hand = hoOf(c.id, d), K = hand.kids || {}, ko = get("kidOrders", `KO-${c.id}`), seatData = hoParse(ko?.seat);
       const kn = (id) => kids.find((k) => k.id === id)?.name || get("students", id)?.name || "";
       const ids = [...kids.map((k) => k.id), ...Object.keys(K).filter((id) => !kids.some((k) => k.id === id))];
@@ -22833,10 +22861,15 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         ${hand.clnNote ? `<div class="callout small mt8"><div><b>打掃備註</b>${txt(hand.clnNote)}</div></div>` : ""}
         <div class="section-title">放學狀況</div>${tbl(dis)}
         ${hand.disNote ? `<div class="callout small mt8"><div><b>放學備註</b>${txt(hand.disNote)}</div></div>` : ""}` : ""}
-        ${hand.extra ? `<div class="section-title">補充說明</div><div class="card"><div class="card-body">${txt(hand.extra)}</div></div>` : ""}
-        <div class="row mt16" style="gap:8px"><span class="sp"></span><a class="btn primary" href="#/record?class=${encodeURIComponent(c.id)}&date=${encodeURIComponent(d)}">${icon("edit", "sm")}寫這天的日誌</a></div>
+        ${hand.extra ? `<div class="section-title">其他說明</div><div class="card"><div class="card-body">${txt(hand.extra)}</div></div>` : ""}
+        ${opt.print ? "" : `<div class="row mt16 no-print" style="gap:8px"><span class="sp"></span><a class="btn primary" href="#/record?class=${encodeURIComponent(c.id)}&date=${encodeURIComponent(d)}">${icon("edit", "sm")}寫這天的日誌</a></div>`}
       </div>`;
-      if (seatData && seatData.A) this._sm = seatMap($("#ho-seat", ctx.el), { kids, data: seatData, editable: false });
+      if (opt.print) ctx.el.insertAdjacentHTML("afterbegin", `<div class="callout accent mb16 no-print">${icon("print", "sm")} <div style="flex:1">列印預覽：只印填好的內容，不會印出按鈕。也可以在列印視窗選「另存為 PDF」。<div class="row wrap mt8" style="gap:8px"><button class="btn sm primary" id="ho-doprint">${icon("print", "sm")}列印</button><a class="btn sm" href="${hoHref(c.id, d)}">${opt.editable ? "回到編輯" : "回到代課說明"}</a></div></div></div>`);
+      if (seatData && seatData.A) this._sm = seatMap($("#ho-seat", ctx.el), { kids, data: seatData, editable: false, print: !!opt.print });
+      if (opt.print) {
+        $("#ho-doprint", ctx.el).onclick = () => window.print();
+        setTimeout(() => { try { window.print(); } catch {} }, 700);
+      }
     },
     list(ctx) {
       ctx.title("代課說明", "請假的老師填寫，代課老師在代課當天之前就看得到");
