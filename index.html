@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261213-0110">
+  <meta name="app-build" content="20261213-0115">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -19606,7 +19606,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     async render(ctx) {
       const tab = ctx.query.get("tab") || "week";
       const sup = isSupervisor2();
-      const pool = sup ? classes() : myClasses();
+      const pool = sup ? classes() : workClasses();
       ctx.title("班級與課表", `${esc(S.semester)}・${pool.length} 個班・${new Set(pool.flatMap((c) => rosterIds(c.id))).size} 位孩子`);
       const a = ctx.actions(`<div class="btn-group">${TABS2.map(([k, l]) => `<button class="btn ${tab === k ? "primary" : ""}" data-tab="${k}">${l}</button>`).join("")}</div>
       ${sup ? `${isScoped2() ? "" : `<button class="btn" id="c-roster" title="匯入「課輔編班報表」：國語／數學／英語的班級、老師、孩子與上課時段">${icon("upload", "sm")}匯入編班報表</button>`}<button class="btn" id="c-new">${icon("plus", "sm")}新增班級</button>` : ""}${isSocial2() ? `<button class="btn" id="c-e12" title="E12 本期班級編班總表（只有專員／督導）">${icon("download", "sm")}E12 編班表</button>` : ""}<button class="btn ghost" id="c-print" title="列印">${icon("print")}</button>`);
@@ -19615,7 +19615,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       $("#c-roster", a)?.addEventListener("click", () => importRosterFlow());
       $("#c-e12", a)?.addEventListener("click", () => openE12());
       $("#c-print", a).onclick = () => print();
-      ctx.el.innerHTML = tab === "subs" ? subView(ctx) : tab === "arrange" ? arrangeView(ctx, pool) : tab === "list" ? listView2(ctx, pool) : weekView(ctx, pool);
+      ctx.el.innerHTML = (sup ? "" : partnerCard()) + (tab === "subs" ? subView(ctx) : tab === "arrange" ? arrangeView(ctx, pool) : tab === "list" ? listView2(ctx, pool) : weekView(ctx, pool));
       ctx.el.querySelectorAll("[data-cid]").forEach((x) => x.addEventListener("click", (e) => {
         e.preventDefault();
         if (sup) openClassDrawer(x.dataset.cid);
@@ -19997,7 +19997,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         </div>
         ${st9?.lastError ? `<div class="callout warn mt12">${icon("alert", "sm")} ${esc(st9.lastError)}</div>` : ""}
         <div class="tbl-wrap mt12" style="max-height:300px"><table class="tbl"><thead><tr><th>檔案</th><th>誰的</th><th>最後更新</th></tr></thead><tbody>
-          ${files.map((f) => `<tr><td class="small"><code>${esc(f.path)}</code>${f.path === st9?.myFile ? ' <span class="chip accent">你的</span>' : ""}</td><td class="small">${esc(f.owner || "")}</td><td class="small">${esc(f.updatedAt || "")}</td></tr>`).join("")}</tbody></table></div>
+          ${files.filter((f) => isSupervisor2() || f.path === st9?.myFile).map((f) => `<tr><td class="small"><code>${esc(f.path)}</code>${f.path === st9?.myFile ? ' <span class="chip accent">你的</span>' : ""}</td><td class="small">${esc(f.owner || "")}</td><td class="small">${esc(f.updatedAt || "")}</td></tr>`).join("")}</tbody></table></div>
         <details class="mt12"><summary class="small muted" style="cursor:pointer">多人同時使用怎麼運作？</summary><ol class="small ink2" style="line-height:1.85">
           <li>資料夾裡：<code>基本資料.json</code>（督導維護的學期、老師、孩子、班級…）、<code>督導.json</code>（督導回饋與評語）、<code>老師/姓名.json</code>（每位老師自己的紀錄）。</li>
           <li>每個人只寫自己的檔案，所以兩位老師同時存檔不會互相覆蓋。存檔前會先讀取磁碟上最新的版本再合併，同一個人在兩台電腦用也不會蓋掉。</li>
@@ -22234,6 +22234,19 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     }
   };
 
+  // 東華修改36：老師端「我的搭班老師」：同一群孩子（或同校同班名）的其他科目老師
+  function partnerCard() {
+    const me = myTeacherId(), mine = myClasses();
+    if (!me || !mine.length) return "";
+    const all = (S.data.classes || []).filter((c) => c.semesterId === S.semester);
+    const lines = mine.map((c) => {
+      const kids = new Set(rosterIds(c.id));
+      const mates = all.filter((o) => o.id !== c.id && o.teacherId && o.teacherId !== me && (o.name === c.name && (o.site || "") === (c.site || "") || (S.data.enrollments || []).some((e) => e.classId === o.id && kids.has(e.studentId))));
+      const uniq = [...new Map(mates.map((o) => [o.teacherId + "|" + o.subjectId, o])).values()];
+      return `<div class="small" style="padding:4px 0"><b>${esc(c.name)}</b>（${esc(subjectOfClass(c))}）${uniq.length ? `　搭班：${uniq.map((o) => `<b>${esc(nameOf("teachers", o.teacherId))}</b>（${esc(subjectOfClass(o))}）`).join("、")}` : '<span class="muted">　目前沒有搭班老師</span>'}</div>`;
+    }).join("");
+    return `<div class="card mb16"><div class="card-head"><h3>${icon("users", "sm")} 我的搭班老師</h3><span class="sub">帶同一群孩子的其他科目老師</span></div><div class="card-body">${lines}</div></div>`;
+  }
   // 東華修改35：督導／專員總覽「本週代課」
   function hoWeekCard() {
     const t = todayISO(), wk = weekdayIdx(t) >= 5, mon = monday2(wk ? addDays2(t, 7) : t), sun = addDays2(mon, 6), mine = new Set(classes().map((c) => c.id));
@@ -23063,8 +23076,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     ] },
     { group: "管理", items: [
       { id: "classes", title: "班級與課表", icon: "table" },
-      { id: "teachers", title: "老師名冊", icon: "teacher" },
-      { id: "data", title: "基本資料", icon: "database" },
+      { id: "teachers", title: "老師名冊", icon: "teacher", sup: true },
+      { id: "data", title: "基本資料", icon: "database", sup: true },
       { id: "syslists", title: "系統清單", icon: "file", sup: true },
       { id: "settings", title: "系統設定", icon: "settings" }
     ] }
@@ -23077,7 +23090,9 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const raw = location.hash.replace(/^#\/?/, "");
     const [path, qs] = raw.split("?");
     const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
-    const id = PAGE_IDS.includes(parts[0]) && featureOn(parts[0]) ? parts[0] : isSupervisor2() ? "dashboard" : "record";
+    // 東華修改36：老師不能用網址打開督導限定頁（老師名冊、基本資料等）
+    const supOnly = PAGES.some((g) => g.items.some((i) => i.id === parts[0] && i.sup)) && !isSupervisor2();
+    const id = PAGE_IDS.includes(parts[0]) && featureOn(parts[0]) && !supOnly ? parts[0] : isSupervisor2() ? "dashboard" : "record";
     return { id, params: parts.slice(1), query: new URLSearchParams(qs || "") };
   }
   function go(hash) {
