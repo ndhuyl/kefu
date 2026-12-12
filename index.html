@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261213-0050">
+  <meta name="app-build" content="20261213-0110">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -9449,6 +9449,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
   function applyFull(res) {
     S.data = Object.assign(emptyData(), res.data);
+    if (typeof window !== "undefined" && window.__ylPreview) { window.__ylPreview.full = S.data; S.data = previewData(S.data, window.__ylPreview.tid); }
     S.epoch = res.epoch;
     S.version = res.version;
     S.settings = res.settings || {};
@@ -22247,20 +22248,59 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
   }
   // 東華修改34：督導／專員「老師視角預覽」：暫時把身分換成某位老師（只能看，commit 一律擋下），按「結束預覽」換回
   function previewTeachers() {
-    const cls = classes(), scoped = isScoped2();
-    const sc = new Set(S.who?.scopeCls || []), site = new Set(S.who?.scope || []);
+    const pv = window.__ylPreview, D = pv?.full || S.data, me = pv?.orig || S.who;
+    const cls = (D.classes || []).filter((c) => c.semesterId === S.semester && !c.limited);
+    const scoped = !!(me && me.role !== "teacher" && (me.scope?.length || me.scopeCls?.length));
+    const sc = new Set(me?.scopeCls || []), site = new Set(me?.scope || []);
     const okCls = cls.filter((c) => !scoped || sc.has(c.id) || site.has(c.site));
     const ids = new Set(okCls.map((c) => c.teacherId).filter(Boolean));
-    return S.data.teachers.filter((t) => ids.has(t.id));
+    return (D.teachers || []).filter((t) => ids.has(t.id)).sort(byName);
+  }
+  // 預覽時照後台給老師的範圍過濾資料（同 程式碼.gs filterBase_）：別班孩子、其他老師 Email、專員紀錄都看不到
+  function previewData(D, tid) {
+    const str = (v) => String(v ?? "");
+    const cls = new Set(D.classes.filter((c) => str(c.teacherId) === tid).map((c) => str(c.id)));
+    const sub = new Map();
+    for (const r of D.substitutes || []) if (str(r.teacherId) === tid) { if (!sub.has(str(r.classId))) sub.set(str(r.classId), new Set()); sub.get(str(r.classId)).add(r.date); }
+    const kids = new Set((D.enrollments || []).filter((e) => cls.has(str(e.classId))).map((e) => str(e.studentId)));
+    const subKids = new Set((D.enrollments || []).filter((e) => sub.has(str(e.classId))).map((e) => str(e.studentId)));
+    const other = new Set((D.enrollments || []).filter((e) => kids.has(str(e.studentId))).map((e) => str(e.classId)));
+    const out = { ...D };
+    out.classes = D.classes.filter((c) => cls.has(str(c.id)) || sub.has(str(c.id)) || other.has(str(c.id))).map((c) => cls.has(str(c.id)) || sub.has(str(c.id)) ? c : { id: c.id, semesterId: c.semesterId, name: c.name, site: c.site || "", subjectId: c.subjectId, teacherId: c.teacherId, limited: "是" });
+    for (const t of ["classSlots", "daySlots"]) out[t] = (D[t] || []).filter((r) => cls.has(str(r.classId)) || sub.has(str(r.classId)));
+    out.enrollments = (D.enrollments || []).filter((r) => cls.has(str(r.classId)) || sub.has(str(r.classId)) || other.has(str(r.classId)) && kids.has(str(r.studentId)));
+    out.students = (D.students || []).filter((r) => kids.has(str(r.id)) || subKids.has(str(r.id))).map((r) => kids.has(str(r.id)) ? r : { id: r.id, name: r.name, grade: r.grade || "", school: r.school || "", status: r.status || "" });
+    out.substitutes = (D.substitutes || []).filter((r) => str(r.teacherId) === tid || cls.has(str(r.classId)));
+    out.teachers = (D.teachers || []).map((r) => str(r.id) === tid ? r : { id: r.id, name: r.name, role: r.role, subjectId: r.subjectId || "", status: r.status, phone: "", email: "", note: "" });
+    for (const t of SOCIAL_TABLES) out[t] = [];
+    const sess = new Set();
+    out.sessions = (D.sessions || []).filter((r) => { const ok = cls.has(str(r.classId)) || sub.get(str(r.classId))?.has(r.date); if (ok) sess.add(str(r.id)); return ok; });
+    const blks = new Set();
+    out.blocks = (D.blocks || []).filter((r) => { const ok = sess.has(str(r.sessionId)); if (ok) blks.add(str(r.id)); return ok; });
+    out.tasks = (D.tasks || []).filter((r) => blks.has(str(r.blockId)) || sess.has(str(r.sessionId)));
+    out.records = (D.records || []).filter((r) => sess.has(str(r.sessionId)));
+    const skip = new Set(["classes", "classSlots", "daySlots", "enrollments", "students", "substitutes", "teachers", "sessions", "blocks", "tasks", "records", "semesters", "subjects", "taskTypes", "defaultSlots", "holidays", "closures", "resources", "posts", "replies", ...LIST_TABLES, ...SOCIAL_TABLES]);
+    for (const t of Object.keys(D)) {
+      if (skip.has(t) || !Array.isArray(D[t])) continue;
+      out[t] = D[t].filter((r) => {
+        if (r.classId != null && r.classId !== "") return cls.has(str(r.classId)) || sub.has(str(r.classId));
+        if (r.studentId != null && r.studentId !== "") return kids.has(str(r.studentId));
+        if (r.teacherId != null && r.teacherId !== "") return str(r.teacherId) === tid;
+        return true;
+      });
+    }
+    return out;
   }
   function startPreview(tid) {
     if (window.__ylPreview || !S.who || S.who.role === "teacher") return;
     const t = get("teachers", tid);
     if (!t || !previewTeachers().some((x) => x.id === tid)) { toast("這位老師不在你負責的範圍", "warn"); return; }
     if (current.mod?.isDirty?.()) { toast("你還有沒存的內容，先存檔再預覽", "warn"); return; }
-    window.__ylPreview = { orig: S.who, back: location.hash };
+    window.__ylPreview = { orig: S.who, back: location.hash, tid: String(t.id), full: S.data, insights: S.insights };
     S.who = { role: "teacher", teacherId: t.id, name: t.name, preview: true };
     DB.me = S.who;
+    S.data = previewData(S.data, String(t.id));
+    rebuild2();
     previewBar();
     renderNav();
     location.hash = "#/dashboard";
@@ -22273,6 +22313,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     window.__ylPreview = null;
     S.who = p.orig;
     DB.me = S.who;
+    if (p.full) { S.data = p.full; rebuild2(); }
     document.getElementById("yl-preview")?.remove();
     document.body.classList.remove("yl-previewing");
     renderNav();
@@ -22286,7 +22327,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     document.body.classList.add("yl-previewing");
     const bar = h(`<div id="yl-preview" class="no-print">${icon("eye", "sm")}<span>正在用 <b>${esc(S.who.name)}</b> 老師的視角看系統・只能看，不會存檔</span><select class="select" data-pv style="width:auto;height:30px">${previewTeachers().map((t) => `<option value="${esc(t.id)}" ${t.id === S.who.teacherId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select><button class="btn sm" data-pvend>結束預覽</button></div>`);
     bar.querySelector("[data-pvend]").onclick = endPreview;
-    bar.querySelector("[data-pv]").onchange = (e) => { const orig = window.__ylPreview; window.__ylPreview = null; S.who = orig.orig; startPreview(e.target.value); if (window.__ylPreview) window.__ylPreview.back = orig.back; };
+    bar.querySelector("[data-pv]").onchange = (e) => { const orig = window.__ylPreview; window.__ylPreview = null; S.who = orig.orig; DB.me = S.who; if (orig.full) { S.data = orig.full; rebuild2(); } startPreview(e.target.value); if (window.__ylPreview) window.__ylPreview.back = orig.back; };
     document.body.prepend(bar);
     if (!document.getElementById("yl-preview-css")) {
       const st = document.createElement("style");
