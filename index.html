@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261213-0100">
+  <meta name="app-build" content="20261213-0050">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -13717,7 +13717,7 @@ ${lines.join("\n")}`;
       const tNow = allTodos.filter((x) => x.level !== "later"), tOver = allTodos.filter((x) => x.level === "over");
       ctx.el.innerHTML = `${setupCard()}${visitBox}${closureNotice(sup ? classes() : myClasses())}
       ${sup ? "" : (() => { const ff = flowFbUnseen(); return ff.length ? `<div class="callout warn mb16">${icon("message", "sm")} <div><b>教學流程有 ${ff.length} 則新的專員回饋</b>${ff.slice(0, 5).map((x) => `<div class="small mt4"><a href="#/flow?class=${esc(x.classId)}&date=${esc(x.date)}">${esc(mdw(x.date))} ${esc(get("classes", x.classId)?.name || "")}：看回饋 ›</a></div>`).join("")}</div></div>` : ""; })()}
-      ${sup ? "" : hoDashCallout()}
+      ${sup ? hoWeekCard() : hoDashCallout()}
       ${sup ? "" : `<div class="mb16">${todoCard(todos)}</div>`}
       <div class="grid g5">
         <div class="card stat"><div class="label">${icon("calendar", "sm")}今日排課</div><div class="value">${list3.length}<small>班</small></div>
@@ -22233,6 +22233,18 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     }
   };
 
+  // 東華修改35：督導／專員總覽「本週代課」
+  function hoWeekCard() {
+    const t = todayISO(), wk = weekdayIdx(t) >= 5, mon = monday2(wk ? addDays2(t, 7) : t), sun = addDays2(mon, 6), mine = new Set(classes().map((c) => c.id));
+    const list3 = (S.data.substitutes || []).filter((r) => r.date >= mon && r.date <= sun && mine.has(r.classId)).sort((a, b) => a.date.localeCompare(b.date) || String(a.classId).localeCompare(String(b.classId)));
+    const rowsH = list3.map((r) => {
+      const c = get("classes", r.classId), urg = isUrgentSub(r), f = hoFilled(r.classId, r.date), past = r.date < t;
+      const st = urg ? '<span class="chip small">臨時</span>' : f ? '<span class="chip small good">說明已填</span>' : past ? '<span class="chip small outline">說明未填</span>' : '<span class="chip small warn">說明未填</span>';
+      return `<div class="row wrap" style="gap:6px 12px;padding:10px 16px;border-top:1px solid var(--line-2)${r.date === t ? ";background:var(--accent-soft)" : ""}"><div style="flex:1;min-width:200px"><div><b>${esc(mdw(r.date))}</b>　<b>${esc(c?.name || "")}</b> <span class="small muted">${esc(subjectOfClass(c))}</span> ${st}</div><div class="small mt4">${esc(teacherOfClass(c))} → <b>${esc(nameOf("teachers", r.teacherId))}</b><span class="muted">・${esc(String(r.reason || "").replace(/^臨時代課[－-]?/, ""))}</span></div></div><div class="nowrap"><a class="btn sm ghost" href="${hoHref(r.classId, r.date)}">代課說明</a><a class="btn sm ghost" href="#/record?class=${encodeURIComponent(r.classId)}&date=${encodeURIComponent(r.date)}">日誌</a></div></div>`;
+    }).join("");
+    return `<div class="card mb16"><div class="card-head"><h3>${icon("users", "sm")} ${wk ? "下週代課" : "本週代課"}</h3><span class="small muted" style="margin-left:8px">${esc(mdw(mon))}–${esc(mdw(sun))}・${list3.length} 堂</span><span class="sp"></span><a class="btn sm ghost" href="#/classes?tab=subs">全部代課 ›</a></div>
+      ${list3.length ? `<div>${rowsH}</div>` : `<div class="card-body small muted">${wk ? "下週" : "本週"}沒有代課。</div>`}</div>`;
+  }
   // 東華修改34：督導／專員「老師視角預覽」：暫時把身分換成某位老師（只能看，commit 一律擋下），按「結束預覽」換回
   function previewTeachers() {
     const cls = classes(), scoped = isScoped2();
