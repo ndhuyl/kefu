@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261212-2345">
+  <meta name="app-build" content="20261213-0005">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -19257,6 +19257,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
 
   // src/js/pages/subs.js
   var SUB_REASONS = ["請假", "公假", "病假", "喪假", "研習", "其他"];
+  // 東華修改31：臨時代課（原因存成「臨時代課－身體不適」，沿用原本的原因欄位，不新增欄位）
+  var SUB_URGENT = ["身體不適", "交通意外", "睡過頭", "曠職", "其他突發狀況"];
   var subRows = () => [...S.data.substitutes].sort((a, b) => a.date.localeCompare(b.date) || String(a.classId).localeCompare(String(b.classId)));
   var hoursOf = (r) => {
     const sl = slotFor(r.classId, r.date);
@@ -19268,7 +19270,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
   var people = (cls) => S.data.teachers.filter((t) => (t.status || "在職") !== "離職" && t.id !== cls?.teacherId).sort((a, b) => (a.role === "課輔老師" ? 0 : 1) - (b.role === "課輔老師" ? 0 : 1) || byName(a, b));
   async function editSub(ctx, row) {
     const pool = classes();
-    const st9 = { classId: row?.classId || pool[0]?.id || "", from: row?.date || todayISO(), to: row?.date || todayISO(), teacherId: row?.teacherId || "", reason: row?.reason || "請假", note: row?.note || "", picked: null };
+    const st9 = { classId: row?.classId || pool[0]?.id || "", from: row?.date || todayISO(), to: row?.date || todayISO(), teacherId: row?.teacherId || "", reason: row?.reason || "請假", note: row?.note || "", picked: null, urgent: isUrgentSub(row) };
+    if (st9.urgent) st9.reason = String(row.reason).replace(/^臨時代課[－-]?/, "") || SUB_URGENT[0];
     const editing = !!row;
     const body = h('<div class="stack gap12"></div>');
     const draw = () => {
@@ -19283,7 +19286,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         <div><div class="small muted mb4">這段期間有上課的日期（取消勾選的不排代課）</div><div class="row wrap" style="gap:6px 14px">${ds.map((d) => `<label class="row small" style="gap:4px"><input type="checkbox" data-d="${d}" ${st9.picked.set.has(d) ? "checked" : ""}>${mdw(d)}${get("substitutes", `SUB-${st9.classId}-${d}`) ? '<span class="chip warn small">已排</span>' : ""}</label>`).join("") || '<span class="small muted">這段期間這個班沒有課</span>'}</div></div>`}
       <label class="field"><span>代課老師</span><select class="select" data-k="teacherId"><option value="">請選擇</option>${ppl.map((t) => `<option value="${t.id}" ${t.id === st9.teacherId ? "selected" : ""}>${esc(t.name)}${t.role && t.role !== "課輔老師" ? `（${esc(roleLabel(t.role))}）` : ""}</option>`).join("")}</select></label>
       <div class="small muted" style="margin-top:-6px">名冊上沒有的人，先到「老師名冊」新增並填 Email，他才能登入。專員自己代課也選自己。</div>
-      <div class="row wrap" style="gap:8px"><label class="field"><span>原因</span><select class="select" data-k="reason">${SUB_REASONS.map((x) => `<option ${x === st9.reason ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="row small" style="gap:6px"><input type="checkbox" data-u ${st9.urgent ? "checked" : ""}><span><b>臨時代課</b>（突發狀況，請假老師來不及寫代課說明；代課老師結束後寫日誌）</span></label>
+      <div class="row wrap" style="gap:8px"><label class="field"><span>原因</span><select class="select" data-k="reason">${(st9.urgent ? SUB_URGENT : SUB_REASONS).map((x) => `<option ${x === st9.reason ? "selected" : ""}>${x}</option>`).join("")}</select></label>
         <label class="field grow"><span>備註</span><input class="input" data-k="note" value="${esc(st9.note)}" placeholder="例：教學流程已由原老師排好"></label></div>`;
     };
     body.addEventListener("change", (e) => {
@@ -19291,6 +19295,12 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       if (k) {
         st9[k] = e.target.value;
         if (["classId", "from", "to"].includes(k)) draw();
+        return;
+      }
+      if (e.target.dataset.u !== undefined) {
+        st9.urgent = e.target.checked;
+        st9.reason = st9.urgent ? SUB_URGENT[0] : "請假";
+        draw();
         return;
       }
       if (e.target.dataset.d) {
@@ -19311,7 +19321,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       return;
     }
     try {
-      const rows2 = dates.map((d) => ({ id: `SUB-${st9.classId}-${d}`, classId: st9.classId, date: d, teacherId: st9.teacherId, reason: st9.reason, note: st9.note, by: S.who?.name || "" }));
+      const rows2 = dates.map((d) => ({ id: `SUB-${st9.classId}-${d}`, classId: st9.classId, date: d, teacherId: st9.teacherId, reason: st9.urgent ? `臨時代課－${st9.reason}` : st9.reason, note: st9.note, by: S.who?.name || "" }));
       await post("/api/import/base", { tables: { substitutes: rows2 }, deletes: {} });
       await sync();
       toast(`已安排 ${dates.length} 天代課：${nameOf("teachers", st9.teacherId)}`);
@@ -19358,16 +19368,17 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const months = [...new Set(all.map((r) => r.date.slice(0, 7)))].sort();
     const today3 = todayISO();
     setTimeout(() => {
-      $("#sb-new")?.addEventListener("click", () => editSub(ctx, null));
-      $("#sb-xls")?.addEventListener("click", () => downloadStats(list3));
-      $("#sb-m")?.addEventListener("change", (e) => {
+      // 東華修改31b：這段會被呼叫兩次，改用 onclick 避免「安排代課」一次跳兩個視窗
+      if ($("#sb-new")) $("#sb-new").onclick = () => editSub(ctx, null);
+      if ($("#sb-xls")) $("#sb-xls").onclick = () => downloadStats(list3);
+      if ($("#sb-m")) $("#sb-m").onchange = (e) => {
         const q = new URLSearchParams(ctx.query);
         if (e.target.value) q.set("m", e.target.value);
         else q.delete("m");
         ctx.go("#/classes?" + q);
-      });
-      $$("[data-sbedit]").forEach((b) => b.addEventListener("click", () => editSub(ctx, get("substitutes", b.dataset.sbedit))));
-      $$("[data-sbdel]").forEach((b) => b.addEventListener("click", async () => {
+      };
+      $$("[data-sbedit]").forEach((b) => b.onclick = () => editSub(ctx, get("substitutes", b.dataset.sbedit)));
+      $$("[data-sbdel]").forEach((b) => b.onclick = async () => {
         const r = get("substitutes", b.dataset.sbdel);
         if (!r || !await confirmBox(`取消 ${mdw(r.date)}「${esc(get("classes", r.classId)?.name || "")}」的代課（${esc(nameOf("teachers", r.teacherId))}）？已經寫好的紀錄不會被刪除。`, { okText: "取消代課", danger: true })) return;
         try {
@@ -19378,7 +19389,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         } catch (e) {
           toast(e.message, "err");
         }
-      }));
+      });
     });
     const tot = list3.reduce((s, r) => s + hoursOf(r), 0);
     return `<div class="callout small mb8">${icon("info", "sm")} 原本的老師先排好那天的教學流程、填好「代課說明」（含座位圖），代課老師登入後先看代課說明，再在「日誌」寫當天的紀錄並送出。代課老師只看得到排到的那一天、那一個班。${sup ? "" : "（代課由專員安排）"}</div>
@@ -19393,7 +19404,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       return `<tr ${r.date === today3 ? 'style="background:var(--accent-soft, #eef4f4)"' : ""}><td class="nowrap">${mdw(r.date)}</td><td><b>${esc(c?.name || r.classId)}</b><div class="small muted">${esc(subjectOfClass(c))}</div></td>
         <td>${esc(teacherOfClass(c))}</td><td><b>${esc(nameOf("teachers", r.teacherId))}</b></td><td class="small">${esc(r.reason || "")}${r.note ? `<div class="muted">${esc(r.note)}</div>` : ""}</td>
         <td class="c num">${hoursOf(r) ? Math.round(hoursOf(r) * 10) / 10 : "—"}</td><td><span class="chip ${stt.chip} small">${esc(stt.label)}</span></td>
-        <td class="nowrap"><a class="btn sm ghost" href="${hoHref(r.classId, r.date)}">代課說明${hoFilled(r.classId, r.date) ? "" : '<span class="chip warn small" style="margin-left:4px">未填</span>'}</a><a class="btn sm ghost" href="#/record?class=${r.classId}&date=${r.date}">日誌</a>${sup ? `<button class="btn sm ghost" data-sbedit="${esc(r.id)}">修改</button><button class="btn sm ghost" data-sbdel="${esc(r.id)}">取消</button>` : ""}</td></tr>`;
+        <td class="nowrap"><a class="btn sm ghost" href="${hoHref(r.classId, r.date)}">代課說明${hoFilled(r.classId, r.date) ? "" : isUrgentSub(r) ? '<span class="chip small" style="margin-left:4px">臨時</span>' : '<span class="chip warn small" style="margin-left:4px">未填</span>'}</a><a class="btn sm ghost" href="#/record?class=${r.classId}&date=${r.date}">日誌</a>${sup ? `<button class="btn sm ghost" data-sbedit="${esc(r.id)}">修改</button><button class="btn sm ghost" data-sbdel="${esc(r.id)}">取消</button>` : ""}</td></tr>`;
     }).join("") || `<tr><td colspan="8"><div class="empty">${icon("calendar")}<div>${sup ? "還沒有代課安排" : "目前沒有代課"}</div></div></td></tr>`}</tbody></table></div></div>`;
   }
   var reportSubs = (month = "") => downloadStats(subRows().filter((r) => (!month || r.date.slice(0, 7) === month) && get("classes", r.classId)?.semesterId === S.semester));
@@ -22237,6 +22248,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     try { const o = JSON.parse(v); return o && typeof o === "object" ? o : {}; } catch { return {}; }
   }
   var hoOf = (cid, d) => hoParse(sessionFor(cid, d)?.hand);
+  var isUrgentSub = (r) => /^臨時代課/.test(String(r?.reason || ""));
   var hoFilled = (cid, d) => !!sessionFor(cid, d)?.handAt;
   var hoHref = (cid, d) => `#/handover?class=${encodeURIComponent(cid)}&date=${encodeURIComponent(d)}`;
   function hoRole(cid, d) {
@@ -22266,7 +22278,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     if (!me) return { need: [], mine: [] };
     const t = todayISO(), lim = addDays2(t, 21), own = new Set(myClasses().map((c) => c.id));
     const subs = (S.data.substitutes || []).filter((r) => r.date >= t && r.date <= lim && get("classes", r.classId)?.semesterId === S.semester).sort((a, b) => a.date.localeCompare(b.date));
-    return { need: subs.filter((r) => own.has(r.classId) && r.teacherId !== me), mine: subs.filter((r) => r.teacherId === me && !own.has(r.classId)) };
+    return { need: subs.filter((r) => own.has(r.classId) && r.teacherId !== me && !isUrgentSub(r)), mine: subs.filter((r) => r.teacherId === me && !own.has(r.classId)) };
   }
   function hoDashCallout() {
     const { need, mine } = hoUpcoming();
@@ -22275,7 +22287,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const todo = need.filter((r) => !hoFilled(r.classId, r.date));
       out += `<div class="callout ${todo.length ? "warn" : "accent"} mb16">${icon("file", "sm")} <div><b>${todo.length ? `代課說明待填 ${todo.length} 天` : "代課說明都填好了"}</b>${need.slice(0, 6).map((r) => `<div class="small mt4"><a href="${hoHref(r.classId, r.date)}">${esc(mdw(r.date))} ${esc(get("classes", r.classId)?.name || "")}（代課：${esc(nameOf("teachers", r.teacherId))}）${hoFilled(r.classId, r.date) ? "已填，可以再修改" : "填寫代課說明"} ›</a></div>`).join("")}</div></div>`;
     }
-    if (mine.length) out += `<div class="callout accent mb16">${icon("users", "sm")} <div><b>你有 ${mine.length} 天代課</b>${mine.slice(0, 6).map((r) => `<div class="small mt4"><a href="${hoHref(r.classId, r.date)}">${esc(mdw(r.date))} ${esc(get("classes", r.classId)?.name || "")}（${esc(teacherOfClass(get("classes", r.classId)))} 老師的班）：${hoFilled(r.classId, r.date) ? "看代課說明" : "代課說明還沒填，先看座位圖"} ›</a></div>`).join("")}</div></div>`;
+    if (mine.length) out += `<div class="callout accent mb16">${icon("users", "sm")} <div><b>你有 ${mine.length} 天代課</b>${mine.slice(0, 6).map((r) => `<div class="small mt4"><a href="${isUrgentSub(r) && !hoFilled(r.classId, r.date) ? `#/record?class=${encodeURIComponent(r.classId)}&date=${encodeURIComponent(r.date)}` : hoHref(r.classId, r.date)}">${esc(mdw(r.date))} ${esc(get("classes", r.classId)?.name || "")}（${esc(teacherOfClass(get("classes", r.classId)))} 老師的班）：${isUrgentSub(r) ? "臨時代課，結束後請寫日誌" : hoFilled(r.classId, r.date) ? "看代課說明" : "代課說明還沒填，先看座位圖"} ›</a></div>`).join("")}</div></div>`;
     return out;
   }
   function hoBanner() {
@@ -22285,6 +22297,11 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const sub = subOf(cid, d);
     if (!sub) return "";
     const role = hoRole(cid, d), c = get("classes", cid);
+    if (isUrgentSub(sub)) {
+      if (role === "sub") return `<div class="callout accent mb8 no-print">${icon("users", "sm")} <div>你是 ${esc(mdw(d))}「${esc(c?.name || "")}」的<b>臨時代課</b>老師，結束後請寫這天的日誌。${hoFilled(cid, d) ? `<a href="${hoHref(cid, d)}">看代課說明 ›</a>` : ""}</div></div>`;
+      if (role === "owner" || role === "sup") return `<div class="callout accent mb8 no-print">${icon("users", "sm")} <div>這天臨時由 <b>${esc(nameOf("teachers", sub.teacherId))}</b> 代課（${esc(String(sub.reason).replace(/^臨時代課[－-]?/, ""))}）。</div></div>`;
+      return "";
+    }
     if (role === "sub") return d < todayISO() ? "" : `<div class="callout accent mb8 no-print">${icon("users", "sm")} <div>你是 ${esc(mdw(d))}「${esc(c?.name || "")}」的代課老師。<a href="${hoHref(cid, d)}"><b>看代課說明與座位圖 ›</b></a></div></div>`;
     if (role === "owner" || role === "sup") return `<div class="callout ${hoFilled(cid, d) ? "accent" : "warn"} mb8 no-print">${icon("file", "sm")} <div>這天由 <b>${esc(nameOf("teachers", sub.teacherId))}</b> 代課。代課說明${hoFilled(cid, d) ? "已填" : "還沒填"}。<a href="${hoHref(cid, d)}"><b>${role === "owner" ? (hoFilled(cid, d) ? "修改代課說明" : "填寫代課說明") : "看代課說明"} ›</b></a></div></div>`;
     return "";
@@ -22803,19 +22820,19 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const lv = (a, tagsA, x) => [a ? `<b>${esc(a)}</b>` : "", (tagsA || []).map((t) => `<span class="chip small">${esc(t)}</span>`).join(" "), x ? `<span class="small">${esc(x)}</span>` : ""].filter(Boolean).join("　");
       const dis = (o) => o.d ? esc(o.d === "家長接送" ? `家長接送（${o.t === "其他" ? o.tx || "其他" : o.t || "未填稱謂"}）` : o.d === "其他" ? `其他：${o.o || ""}` : o.d) : "";
       ctx.el.innerHTML = `<div class="ho">
-        ${filled ? "" : `<div class="callout warn mb16">${icon("alert", "sm")} 請假老師還沒填這天的代課說明，先看座位圖和教學流程；有問題請問專員。</div>`}
+        ${filled ? "" : isUrgentSub(sub) ? `<div class="callout accent mb16">${icon("info", "sm")} 這天是臨時代課，請假老師來不及寫代課說明。下面是這天的教學流程${seatData && seatData.A ? "和以前畫的座位圖" : ""}；結束後請寫日誌，有問題請問專員。</div>` : `<div class="callout warn mb16">${icon("alert", "sm")} 請假老師還沒填這天的代課說明，先看座位圖和教學流程；有問題請問專員。</div>`}
         ${this.head(c, d, sub)}
         ${this.flow(c, d, false)}
         <div class="section-title">${icon("table", "sm")}學童座位圖</div>
         <div class="card mb8"><div class="card-body" id="ho-seat">${seatData && seatData.A ? "" : '<span class="small muted">請假老師還沒畫座位圖。</span>'}</div></div>
         ${ko?.seatNote ? `<div class="callout small mb16"><div><b>座位圖備註</b>${txt(ko.seatNote)}</div></div>` : ""}
         ${HO.TEXTS.map(([k, t]) => hand[k] ? `<div class="section-title">${t}</div><div class="card"><div class="card-body">${txt(hand[k])}</div></div>` : "").join("")}
-        <div class="section-title">寫作業狀況</div>${tbl((o) => lv(o.hl, o.ht, o.hx))}
+        ${filled ? `<div class="section-title">寫作業狀況</div>${tbl((o) => lv(o.hl, o.ht, o.hx))}
         <div class="section-title">上課狀況及進度</div>${tbl((o) => [lv(o.cl, o.ct, o.cx), o.pg ? `<div class="small mt4"><span class="muted">${esc(mdw(d))} 進度：</span>${esc(o.pg)}</div>` : ""].filter(Boolean).join(""))}
         <div class="section-title">打掃分配</div>${tbl((o) => [...(o.jobs || []), o.jo].filter(Boolean).map((t) => `<span class="chip small">${esc(t)}</span>`).join(" "))}
         ${hand.clnNote ? `<div class="callout small mt8"><div><b>打掃備註</b>${txt(hand.clnNote)}</div></div>` : ""}
         <div class="section-title">放學狀況</div>${tbl(dis)}
-        ${hand.disNote ? `<div class="callout small mt8"><div><b>放學備註</b>${txt(hand.disNote)}</div></div>` : ""}
+        ${hand.disNote ? `<div class="callout small mt8"><div><b>放學備註</b>${txt(hand.disNote)}</div></div>` : ""}` : ""}
         ${hand.extra ? `<div class="section-title">補充說明</div><div class="card"><div class="card-body">${txt(hand.extra)}</div></div>` : ""}
         <div class="row mt16" style="gap:8px"><span class="sp"></span><a class="btn primary" href="#/record?class=${encodeURIComponent(c.id)}&date=${encodeURIComponent(d)}">${icon("edit", "sm")}寫這天的日誌</a></div>
       </div>`;
@@ -22827,7 +22844,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       const own = new Set(myClasses().map((c) => c.id));
       const rows3 = (S.data.substitutes || []).filter((r) => r.date >= t && get("classes", r.classId)?.semesterId === S.semester && (sup || own.has(r.classId) || r.teacherId === me)).sort((a, b) => a.date.localeCompare(b.date));
       ctx.el.innerHTML = `<div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>日期</th><th>班級</th><th>請假老師</th><th>代課老師</th><th>代課說明</th><th></th></tr></thead><tbody>
-        ${rows3.map((r) => { const c = get("classes", r.classId), f = hoFilled(r.classId, r.date); return `<tr><td class="nowrap">${esc(mdw(r.date))}</td><td><b>${esc(c?.name || "")}</b></td><td>${esc(teacherOfClass(c))}</td><td>${esc(nameOf("teachers", r.teacherId))}</td><td><span class="chip small ${f ? "good" : "warn"}">${f ? "已填" : "還沒填"}</span></td><td><a class="btn sm" href="${hoHref(r.classId, r.date)}">${r.teacherId === me && !sup ? "看" : "打開"}</a></td></tr>`; }).join("") || `<tr><td colspan="6"><div class="empty">${icon("calendar")}<div>目前沒有之後的代課</div></div></td></tr>`}
+        ${rows3.map((r) => { const c = get("classes", r.classId), f = hoFilled(r.classId, r.date); return `<tr><td class="nowrap">${esc(mdw(r.date))}</td><td><b>${esc(c?.name || "")}</b></td><td>${esc(teacherOfClass(c))}</td><td>${esc(nameOf("teachers", r.teacherId))}</td><td><span class="chip small ${f ? "good" : isUrgentSub(r) ? "" : "warn"}">${f ? "已填" : isUrgentSub(r) ? "臨時代課" : "還沒填"}</span></td><td><a class="btn sm" href="${hoHref(r.classId, r.date)}">${r.teacherId === me && !sup ? "看" : "打開"}</a></td></tr>`; }).join("") || `<tr><td colspan="6"><div class="empty">${icon("calendar")}<div>目前沒有之後的代課</div></div></td></tr>`}
       </tbody></table></div></div>`;
     }
   };
