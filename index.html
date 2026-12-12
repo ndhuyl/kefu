@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261212-2200">
+  <meta name="app-build" content="20261212-2330">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -13700,6 +13700,7 @@ ${lines.join("\n")}`;
       const tNow = allTodos.filter((x) => x.level !== "later"), tOver = allTodos.filter((x) => x.level === "over");
       ctx.el.innerHTML = `${setupCard()}${visitBox}${closureNotice(sup ? classes() : myClasses())}
       ${sup ? "" : (() => { const ff = flowFbUnseen(); return ff.length ? `<div class="callout warn mb16">${icon("message", "sm")} <div><b>教學流程有 ${ff.length} 則新的專員回饋</b>${ff.slice(0, 5).map((x) => `<div class="small mt4"><a href="#/flow?class=${esc(x.classId)}&date=${esc(x.date)}">${esc(mdw(x.date))} ${esc(get("classes", x.classId)?.name || "")}：看回饋 ›</a></div>`).join("")}</div></div>` : ""; })()}
+      ${sup ? "" : hoDashCallout()}
       ${sup ? "" : `<div class="mb16">${todoCard(todos)}</div>`}
       <div class="grid g5">
         <div class="card stat"><div class="label">${icon("calendar", "sm")}今日排課</div><div class="value">${list3.length}<small>班</small></div>
@@ -19364,7 +19365,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       }));
     });
     const tot = list3.reduce((s, r) => s + hoursOf(r), 0);
-    return `<div class="callout small mb8">${icon("info", "sm")} 原本的老師先排好那天的教學流程，代課老師登入後，在「日誌」寫當天的紀錄並送出。代課老師只看得到排到的那一天、那一個班。${sup ? "" : "（代課由專員安排）"}</div>
+    return `<div class="callout small mb8">${icon("info", "sm")} 原本的老師先排好那天的教學流程、填好「代課說明」（含座位圖），代課老師登入後先看代課說明，再在「日誌」寫當天的紀錄並送出。代課老師只看得到排到的那一天、那一個班。${sup ? "" : "（代課由專員安排）"}</div>
     <div class="row wrap mb8" style="gap:8px">${sup ? `<button class="btn primary" id="sb-new">${icon("plus", "sm")}安排代課</button>` : ""}
       <select class="select" id="sb-m" style="width:auto"><option value="">全部月份</option>${months.map((m) => `<option value="${m}" ${m === month ? "selected" : ""}>${+m.slice(5)} 月</option>`).join("")}</select>
       <span class="sp"></span><span class="small muted">${list3.length} 天・${Math.round(tot * 10) / 10} 小時</span>${sup ? `<button class="btn" id="sb-xls">${icon("download", "sm")}代課統計 Excel</button>` : ""}</div>
@@ -19376,7 +19377,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       return `<tr ${r.date === today3 ? 'style="background:var(--accent-soft, #eef4f4)"' : ""}><td class="nowrap">${mdw(r.date)}</td><td><b>${esc(c?.name || r.classId)}</b><div class="small muted">${esc(subjectOfClass(c))}</div></td>
         <td>${esc(teacherOfClass(c))}</td><td><b>${esc(nameOf("teachers", r.teacherId))}</b></td><td class="small">${esc(r.reason || "")}${r.note ? `<div class="muted">${esc(r.note)}</div>` : ""}</td>
         <td class="c num">${hoursOf(r) ? Math.round(hoursOf(r) * 10) / 10 : "—"}</td><td><span class="chip ${stt.chip} small">${esc(stt.label)}</span></td>
-        <td class="nowrap"><a class="btn sm ghost" href="#/record?class=${r.classId}&date=${r.date}">日誌</a>${sup ? `<button class="btn sm ghost" data-sbedit="${esc(r.id)}">修改</button><button class="btn sm ghost" data-sbdel="${esc(r.id)}">取消</button>` : ""}</td></tr>`;
+        <td class="nowrap"><a class="btn sm ghost" href="${hoHref(r.classId, r.date)}">代課說明${hoFilled(r.classId, r.date) ? "" : '<span class="chip warn small" style="margin-left:4px">未填</span>'}</a><a class="btn sm ghost" href="#/record?class=${r.classId}&date=${r.date}">日誌</a>${sup ? `<button class="btn sm ghost" data-sbedit="${esc(r.id)}">修改</button><button class="btn sm ghost" data-sbdel="${esc(r.id)}">取消</button>` : ""}</td></tr>`;
     }).join("") || `<tr><td colspan="8"><div class="empty">${icon("calendar")}<div>${sup ? "還沒有代課安排" : "目前沒有代課"}</div></div></td></tr>`}</tbody></table></div></div>`;
   }
   var reportSubs = (month = "") => downloadStats(subRows().filter((r) => (!month || r.date.slice(0, 7) === month) && get("classes", r.classId)?.semesterId === S.semester));
@@ -22182,8 +22183,620 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     }
   };
 
+  // 東華修改29：代課說明（存在當天 sessions：hand／handBy／handAt）＋學童座位圖（存在班級 kidOrders：seat／seatNote）
+  var HO = {
+    DIS: ["家長接送", "自己走路回家", "騎腳踏車", "課照班", "其他"],
+    TITLES: ["媽媽", "爸爸", "阿嬤", "阿公", "叔叔", "姑姑", "阿姨", "哥哥", "姊姊", "其他"],
+    JOBS: ["掃地", "擦黑板", "擦桌子", "關窗戶", "關電燈", "撿垃圾", "整理書箱", "排桌椅"],
+    HW_LV: ["可以獨立完成", "提醒後能完成", "需要一對一陪寫"],
+    HW_TAG: ["容易分心", "經常忘記帶作業", "作業完成度需老師確實檢查", "遇到不會會卡住", "字跡需要提醒"],
+    CL_LV: ["主動參與", "需要點名提醒", "容易分心，需要靠近"],
+    CL_TAG: ["喜歡發言", "需要坐前排", "容易和同學聊天", "情緒需要安撫", "指令要分段說"],
+    TEXTS: [["prep", "到校上課前", "例如：先到辦公室拿點名表；孩子到班後先寫聯絡簿"], ["reward", "本班獎勵制度", "例如：集點卡，集滿 10 點可以換小禮物"], ["items", "教室物品", "例如：白板筆在講台抽屜；點心放在後方櫃子"]]
+  };
+  function hoParse(v) {
+    if (!v) return {};
+    if (typeof v === "object") return v;
+    try { const o = JSON.parse(v); return o && typeof o === "object" ? o : {}; } catch { return {}; }
+  }
+  var hoOf = (cid, d) => hoParse(sessionFor(cid, d)?.hand);
+  var hoFilled = (cid, d) => !!sessionFor(cid, d)?.handAt;
+  var hoHref = (cid, d) => `#/handover?class=${encodeURIComponent(cid)}&date=${encodeURIComponent(d)}`;
+  function hoRole(cid, d) {
+    const me = myTeacherId(), c = get("classes", cid), sub = subOf(cid, d);
+    if (isSupervisor2()) return "sup";
+    if (me && c?.teacherId === me) return "owner";
+    if (me && sub?.teacherId === me) return "sub";
+    return "";
+  }
+  async function hoSaveSession(cid, d, obj) {
+    const s = sessionFor(cid, d), c = get("classes", cid), sl = slotFor(cid, d);
+    const mark = { hand: JSON.stringify(obj), handBy: `${S.who?.role === "teacher" ? "" : whoRole() + " "}${S.who?.name || ""}`.trim(), handAt: nowStr() };
+    const row = s ? { id: s.id, ...mark } : { id: `L-${cid}-${d}`, classId: cid, date: d, start: sl?.start || "", end: sl?.end || "", teacherId: sessionTeacherId(c, d), submit: "草稿", ...mark };
+    const keep = window.__ylEdit;
+    window.__ylEdit = null;
+    try { await mutate("/api/save", { table: "sessions", row }); } finally { window.__ylEdit = keep; }
+  }
+  async function hoSaveSeat(cid, seat, note) {
+    const o = get("kidOrders", `KO-${cid}`);
+    const row = o ? { id: o.id, seat: JSON.stringify(seat), seatNote: note } : { id: `KO-${cid}`, classId: cid, order: "", by: S.who?.name || "", seat: JSON.stringify(seat), seatNote: note };
+    const keep = window.__ylEdit;
+    window.__ylEdit = null;
+    try { await mutate("/api/save", { table: "kidOrders", row }); } finally { window.__ylEdit = keep; }
+  }
+  function hoUpcoming() {
+    const me = myTeacherId();
+    if (!me) return { need: [], mine: [] };
+    const t = todayISO(), lim = addDays2(t, 21), own = new Set(myClasses().map((c) => c.id));
+    const subs = (S.data.substitutes || []).filter((r) => r.date >= t && r.date <= lim && get("classes", r.classId)?.semesterId === S.semester).sort((a, b) => a.date.localeCompare(b.date));
+    return { need: subs.filter((r) => own.has(r.classId) && r.teacherId !== me), mine: subs.filter((r) => r.teacherId === me && !own.has(r.classId)) };
+  }
+  function hoDashCallout() {
+    const { need, mine } = hoUpcoming();
+    let out = "";
+    if (need.length) {
+      const todo = need.filter((r) => !hoFilled(r.classId, r.date));
+      out += `<div class="callout ${todo.length ? "warn" : "accent"} mb16">${icon("file", "sm")} <div><b>${todo.length ? `代課說明待填 ${todo.length} 天` : "代課說明都填好了"}</b>${need.slice(0, 6).map((r) => `<div class="small mt4"><a href="${hoHref(r.classId, r.date)}">${esc(mdw(r.date))} ${esc(get("classes", r.classId)?.name || "")}（代課：${esc(nameOf("teachers", r.teacherId))}）${hoFilled(r.classId, r.date) ? "已填，可以再修改" : "填寫代課說明"} ›</a></div>`).join("")}</div></div>`;
+    }
+    if (mine.length) out += `<div class="callout accent mb16">${icon("users", "sm")} <div><b>你有 ${mine.length} 天代課</b>${mine.slice(0, 6).map((r) => `<div class="small mt4"><a href="${hoHref(r.classId, r.date)}">${esc(mdw(r.date))} ${esc(get("classes", r.classId)?.name || "")}（${esc(teacherOfClass(get("classes", r.classId)))} 老師的班）：${hoFilled(r.classId, r.date) ? "看代課說明" : "代課說明還沒填，先看座位圖"} ›</a></div>`).join("")}</div></div>`;
+    return out;
+  }
+  function hoBanner() {
+    const q = new URLSearchParams((location.hash.split("?")[1] || ""));
+    const cid = q.get("class"), d = q.get("date");
+    if (!cid || !d) return "";
+    const sub = subOf(cid, d);
+    if (!sub) return "";
+    const role = hoRole(cid, d), c = get("classes", cid);
+    if (role === "sub") return d < todayISO() ? "" : `<div class="callout accent mb8 no-print">${icon("users", "sm")} <div>你是 ${esc(mdw(d))}「${esc(c?.name || "")}」的代課老師。<a href="${hoHref(cid, d)}"><b>看代課說明與座位圖 ›</b></a></div></div>`;
+    if (role === "owner" || role === "sup") return `<div class="callout ${hoFilled(cid, d) ? "accent" : "warn"} mb8 no-print">${icon("file", "sm")} <div>這天由 <b>${esc(nameOf("teachers", sub.teacherId))}</b> 代課。代課說明${hoFilled(cid, d) ? "已填" : "還沒填"}。<a href="${hoHref(cid, d)}"><b>${role === "owner" ? (hoFilled(cid, d) ? "修改代課說明" : "填寫代課說明") : "看代課說明"} ›</b></a></div></div>`;
+    return "";
+  }
+
+  // ---- 座位圖 ----
+  var SM = { W: 680, RH: 560, S: 52, G: 58, H: 28, TOP: 112, ZOOM: 0.9, ROT: ["b", "l", "t", "r"], MIRROR: ["clean", "books"],
+    ZL: { podium: "講台", bag: "書包區", clean: "打掃工具區", books: "班級書箱", custom: "自訂區域" },
+    ZS: { podium: [120, 30], bag: [170, 36], clean: [48, 90], books: [28, 91], custom: [110, 60] } };
+  var smCssDone = false;
+  function smCss() {
+    if (smCssDone || typeof document === "undefined") return;
+    smCssDone = true;
+    const st = document.createElement("style");
+    st.textContent = `
+.sm-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.sm-tabs .btn{height:auto;padding:6px 8px;line-height:1.3;white-space:normal;justify-content:center;text-align:center}
+.sm-tabs .btn.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+.sm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:13px}
+.sm-cnt{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+.sm-cnt .btn{width:28px;padding:0;justify-content:center}
+.sm-cnt b{min-width:16px;text-align:center}
+.sm-wrap{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:${Math.round(SM.W * 1.15) + 2}px;margin:0 auto}
+.sm-wrap.zoom{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.sm-sizer{position:relative}
+.sm-room{position:absolute;left:0;top:0;width:${SM.W}px;height:${SM.RH}px;transform-origin:0 0;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;font-family:var(--font)}
+.sm-ro .sm-room{touch-action:auto}
+.sm-tb,.sm-zn{touch-action:none}
+.sm-ro .sm-tb,.sm-ro .sm-zn{touch-action:auto;cursor:default}
+.sm-board{position:absolute;left:28%;right:28%;top:8px;height:24px;border-radius:4px;background:var(--good-soft);color:var(--good);font-size:14px;display:flex;align-items:center;justify-content:center}
+.sm-door{position:absolute;width:9px;height:50px;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.sm-dl{position:absolute;font-size:13px;color:var(--warn)}
+.sm-tb{position:absolute;cursor:grab}
+.sm-tb .sm-top{position:absolute;left:0;top:0;border:1px solid var(--muted);background:var(--surface-3);border-radius:5px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.25;color:var(--ink-2);padding:2px;box-sizing:border-box}
+.sm-tb.sel .sm-top,.sm-zn.sel{outline:2px solid var(--accent);outline-offset:1px}
+.sm-zn{position:absolute;cursor:grab;border-radius:6px;font-size:14px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:2px;box-sizing:border-box}
+.sm-zn.v{writing-mode:vertical-rl;letter-spacing:1px;font-size:13px}
+.sm-zn.podium{background:color-mix(in srgb,var(--s7) 14%,var(--surface));color:var(--s7);border:1px solid color-mix(in srgb,var(--s7) 40%,transparent)}
+.sm-zn.bag{background:var(--accent-soft);color:var(--accent);border:1px dashed var(--accent-line)}
+.sm-zn.clean{background:color-mix(in srgb,var(--s2) 14%,var(--surface));color:var(--serious);border:1px dashed color-mix(in srgb,var(--s2) 50%,transparent)}
+.sm-zn.books{background:color-mix(in srgb,var(--s5) 16%,var(--surface));color:var(--critical);border:1px solid color-mix(in srgb,var(--s5) 50%,transparent)}
+.sm-zn.custom{background:var(--good-soft);color:var(--good);border:1px dashed color-mix(in srgb,var(--good) 45%,transparent)}
+.sm-st{position:absolute;width:52px;height:28px;border:1px dashed var(--muted);border-radius:7px;font-size:13px;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--muted);cursor:pointer;overflow:hidden;white-space:nowrap}
+.sm-st.f{border-style:solid;border-color:var(--ink-2);background:var(--neutral-soft);color:var(--ink)}
+.sm-st.on{border:2px solid var(--accent)}
+.sm-zoombar{display:none;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-2);margin:0 0 6px;gap:8px}
+.sm-zoombar.show{display:flex}
+.sm-panel{display:none;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--surface-3)}
+.sm-panel.show{display:flex}
+.sm-panel .input{height:34px;width:150px;font-size:16px}
+.sm-names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sm-names .btn.used{opacity:.4}
+.sm-hint{font-size:13px;color:var(--ink-2);margin:8px 0 0;min-height:20px}
+.ho-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--line-2)}
+.ho-row .nm{font-size:14px;font-weight:600;padding-top:6px}
+.ho-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ho-ctl .select{width:auto;max-width:100%;font-size:16px}
+.ho-ctl .input{width:130px;font-size:16px}
+.ho-ctl .input.wide{width:100%}
+.ho-chip{height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13.5px;cursor:pointer}
+.ho-chip.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+.ho-lab{font-size:12px;color:var(--muted);width:100%;margin-top:2px}
+.ho .textarea{font-size:16px}
+.ho-ro-tbl td{vertical-align:top}
+.ho-flow td{padding:6px 8px}
+.ho-flow td:first-child{width:1%;text-align:left}
+@media (pointer:coarse){.sm-bar .btn,.sm-names .btn,.sm-panel .btn,.sm-zoombar .btn{height:38px}.sm-cnt .btn{height:34px;width:34px}}
+`;
+    document.head.appendChild(st);
+  }
+  function smGeom(t) {
+    const E = { t: [], b: [], l: [], r: [] }, { S: Sw, G, H } = SM;
+    if (t.type === "S") {
+      const s = SM.ROT.find((k) => t.side[k]) || "b";
+      if (s === "b") return { w: 56, h: 18, pos: { ...E, b: [{ x: 2, y: 22 }] } };
+      if (s === "t") return { w: 56, h: 18, pos: { ...E, t: [{ x: 2, y: -32 }] } };
+      if (s === "l") return { w: 18, h: 56, pos: { ...E, l: [{ x: -56, y: 14 }] } };
+      return { w: 18, h: 56, pos: { ...E, r: [{ x: 22, y: 14 }] } };
+    }
+    const s = t.side, w = Math.max(62, Math.max(s.t, s.b) * G + 8), h2 = Math.max(46, Math.max(s.l, s.r) * (H + 8) + 10);
+    const row = (n, y) => Array.from({ length: n }, (_, i) => ({ x: (w - n * G) / 2 + i * G + 3, y }));
+    const colm = (n, x) => Array.from({ length: n }, (_, i) => ({ x, y: (h2 - n * (H + 8)) / 2 + i * (H + 8) + 4 }));
+    return { w, h: h2, pos: { t: row(s.t, -H - 4), b: row(s.b, h2 + 4), l: colm(s.l, -Sw - 4), r: colm(s.r, w + 4) } };
+  }
+  function smDefault() {
+    let n = 1;
+    const W = SM.W, RH = SM.RH, S2 = SM.S, H = SM.H;
+    const newS = (x, y) => ({ id: n++, type: "S", x, y, side: { t: 0, b: 1, l: 0, r: 0 }, names: { t: [], b: [""], l: [], r: [] }, label: "" });
+    const zones = (door) => {
+      const wx = (w) => door === "R" ? 14 : W - w - 14;
+      return [{ id: n++, z: "podium", x: (W - 120) / 2, y: 44, w: 120, h: 30 }, { id: n++, z: "books", x: wx(28), y: 200, w: 28, h: 91 }, { id: n++, z: "bag", x: (W - 170) / 2, y: RH - 50, w: 170, h: 36 }, { id: n++, z: "clean", x: wx(48), y: RH - 106, w: 48, h: 90 }];
+    };
+    const st = { v: 1, mode: "A", door: "R", rows: 4, cols: 5, A: { t: [], z: zones("R") }, B: { t: [], z: zones("R") }, nid: 0 };
+    st.A.t = smGridA(st, newS);
+    const tw = 62, group = tw + 2 * (S2 + 4), gap = 14, total = 3 * group + 2 * gap, x0 = (W - total) / 2 + S2 + 4, th = 2 * (H + 8) + 10;
+    for (const y of [128, 128 + th + 84]) for (let i = 0; i < 3; i++) st.B.t.push({ id: n++, type: "L", x: x0 + i * (group + gap), y, side: { t: 0, b: 0, l: 2, r: 2 }, names: { t: [], b: [], l: ["", ""], r: ["", ""] }, label: "" });
+    st.nid = n;
+    return st;
+  }
+  function smGridA(st, newS) {
+    const W = SM.W, RH = SM.RH, rows2 = st.rows, cols = st.cols;
+    const gx = Math.min(92, (W - 200) / Math.max(1, cols - 1)), span = (cols - 1) * gx + 56, x0 = (W - span) / 2, gy = Math.min(80, (RH - SM.TOP - 130) / Math.max(1, rows2 - 1));
+    const out = [];
+    for (let r = 0; r < rows2; r++) for (let c = 0; c < cols; c++) out.push(newS(x0 + c * gx, SM.TOP + r * gy));
+    return out;
+  }
+  // 建立座位圖（editable=false 為唯讀，給代課老師看）
+  function seatMap(host, { kids, data, editable }) {
+    smCss();
+    const st = data && data.A && data.B ? JSON.parse(JSON.stringify(data)) : smDefault();
+    if (!st.nid) st.nid = 1000;
+    const W = SM.W, RH = SM.RH, S2 = SM.S;
+    const kname = new Map(kids.map((k) => [k.id, k.name]));
+    const nm = (id) => id ? (kname.get(id) || get("students", id)?.name || "（已離班）") : "";
+    let selT = null, selS = null, sc = 1, zoomed = false, drag = null, dirty = false;
+    const touch = () => { dirty = true; };
+    host.innerHTML = `${editable ? `<div class="sm-tabs"><button class="btn" data-m="A">一般教室<br>（單人座位）</button><button class="btn" data-m="B">自然教室／會議室<br>（大桌座位）</button></div>
+      <div class="sm-bar" data-bar="A"><span>排數</span><span class="sm-cnt"><button class="btn sm" data-g="r-">－</button><b data-gr></b><button class="btn sm" data-g="r+">＋</button></span><span>每排</span><span class="sm-cnt"><button class="btn sm" data-g="c-">－</button><b data-gc></b><button class="btn sm" data-g="c+">＋</button></span><button class="btn sm" data-add="S">${icon("plus", "sm")}單人桌</button></div>
+      <div class="sm-bar" data-bar="B"><button class="btn sm" data-add="L">${icon("plus", "sm")}大桌</button><button class="btn sm" data-add="S">${icon("plus", "sm")}單人桌</button></div>
+      <div class="sm-bar"><span class="muted">加區域</span>${Object.entries(SM.ZL).map(([k, v]) => `<button class="btn sm" data-z="${k}">${k === "custom" ? "自訂" : v}</button>`).join("")}<button class="btn sm" data-door></button></div>
+      <div class="sm-bar"><button class="btn sm" data-fill>${icon("users", "sm")}依名單排入空位</button><button class="btn sm ghost" data-clear>清空所有名字</button></div>` : ""}
+      <div class="sm-zoombar"><span data-zt></span><button class="btn sm" data-zoom></button></div>
+      <div class="sm-wrap${editable ? "" : " sm-ro"}"><div class="sm-sizer"><div class="sm-room"></div></div></div>
+      ${editable ? `<div class="sm-panel"></div><p class="sm-hint"></p><div class="sm-names"></div>` : ""}`;
+    const q = (s) => host.querySelector(s), room = q(".sm-room"), wrap = q(".sm-wrap"), sizer = q(".sm-sizer");
+    if (!editable) wrap.classList.add("sm-ro");
+    const L = () => st[st.mode].t, Z = () => st[st.mode].z;
+    const sSide = (t) => SM.ROT.find((k) => t.side[k]) || "b";
+    const wallX = (w) => st.door === "R" ? 14 : W - w - 14;
+    function fit() {
+      const f = wrap.clientWidth / W, small = f < 0.75;
+      q(".sm-zoombar").classList.toggle("show", small);
+      if (!small) zoomed = false;
+      sc = zoomed ? SM.ZOOM : Math.min(f, 1.15);
+      wrap.classList.toggle("zoom", zoomed);
+      room.style.transform = `scale(${sc})`;
+      sizer.style.width = W * sc + "px";
+      sizer.style.height = RH * sc + "px";
+      sizer.style.margin = zoomed ? "0" : "0 auto";
+      q("[data-zt]").textContent = zoomed ? "左右滑動可看整間教室" : editable ? "目前看全圖，排座位前建議放大" : "目前看全圖，可以放大看名字";
+      q("[data-zoom]").innerHTML = zoomed ? `${icon("search", "sm")}看全圖` : `${icon("search", "sm")}放大`;
+    }
+    function doors() {
+      const R = st.door === "R", side = R ? "right:0" : "left:0", lab = R ? "right:14px" : "left:14px";
+      return `<div class="sm-door" style="${side};top:44px"></div><div class="sm-dl" style="${lab};top:58px">前門</div><div class="sm-door" style="${side};bottom:30px"></div><div class="sm-dl" style="${lab};bottom:44px">後門</div>`;
+    }
+    function draw() {
+      room.innerHTML = '<div class="sm-board">黑板</div>' + doors();
+      for (const z of Z()) {
+        const d = document.createElement("div");
+        d.className = "sm-zn " + z.z + (z.h > z.w * 1.6 ? " v" : "") + (selT === "z" + z.id ? " sel" : "");
+        d.dataset.z = z.id;
+        Object.assign(d.style, { left: z.x + "px", top: z.y + "px", width: z.w + "px", height: z.h + "px" });
+        d.textContent = z.name || SM.ZL[z.z];
+        room.appendChild(d);
+      }
+      for (const t of L()) {
+        const g = smGeom(t), d = document.createElement("div");
+        d.className = "sm-tb" + (selT === t.id ? " sel" : "");
+        d.dataset.t = t.id;
+        d.style.left = t.x + "px";
+        d.style.top = t.y + "px";
+        const top = document.createElement("div");
+        top.className = "sm-top";
+        top.style.width = g.w + "px";
+        top.style.height = g.h + "px";
+        if (t.type === "L") top.textContent = t.label || "";
+        d.appendChild(top);
+        for (const sd of ["t", "b", "l", "r"]) g.pos[sd].forEach((p, i) => {
+          const id = t.names[sd][i] || "", s = document.createElement("div");
+          s.className = "sm-st" + (id ? " f" : "") + (selS && selS.t === t.id && selS.sd === sd && selS.i === i ? " on" : "");
+          s.style.left = p.x + "px";
+          s.style.top = p.y + "px";
+          s.textContent = id ? nm(id) : editable ? "空位" : "";
+          s.dataset.sd = sd;
+          s.dataset.i = i;
+          d.appendChild(s);
+        });
+        room.appendChild(d);
+      }
+      if (!editable) return;
+      host.querySelectorAll("[data-m]").forEach((b) => b.classList.toggle("on", b.dataset.m === st.mode));
+      host.querySelectorAll("[data-bar]").forEach((b) => b.style.display = b.dataset.bar === st.mode ? "flex" : "none");
+      q("[data-gr]").textContent = st.rows;
+      q("[data-gc]").textContent = st.cols;
+      q("[data-door]").textContent = st.door === "R" ? "門在右側" : "門在左側";
+      const used = new Set(L().flatMap((t) => Object.values(t.names).flat()).filter(Boolean)), box = q(".sm-names");
+      box.innerHTML = kids.map((k) => `<button class="btn sm${used.has(k.id) ? " used" : ""}" data-kid="${esc(k.id)}">${esc(k.name)}</button>`).join("") + `<button class="btn sm ghost" data-kid="">清空這個座位</button>`;
+      const pn = q(".sm-panel"), tid = selS ? selS.t : selT, t = L().find((x) => x.id === tid), zz = typeof selT === "string" ? Z().find((x) => "z" + x.id === selT) : null;
+      const rot = `<button class="btn sm" data-act="rot">${icon("refresh", "sm")}轉向</button>`;
+      if (zz) {
+        pn.className = "sm-panel show";
+        pn.innerHTML = (zz.z === "custom" ? `<span>名稱</span><input class="input" data-zname value="${esc(zz.name || "")}" placeholder="例如：閱讀區" maxlength="10">` : `<b>${SM.ZL[zz.z]}</b>`) + `<button class="btn sm" data-act="zrot">${icon("refresh", "sm")}轉向</button><button class="btn sm" data-act="zbig">拉長</button><button class="btn sm" data-act="zsmall">縮短</button><button class="btn sm danger" data-act="zdel">${icon("trash", "sm")}刪除</button>`;
+        const inp = pn.querySelector("[data-zname]");
+        if (inp) inp.oninput = () => { zz.name = inp.value; touch(); const el = room.querySelector(`.sm-zn[data-z="${zz.id}"]`); if (el) el.textContent = zz.name || SM.ZL.custom; };
+      } else if (selS && t) {
+        pn.className = "sm-panel show";
+        pn.innerHTML = `<b>這個座位</b>${t.type === "S" ? rot : ""}<button class="btn sm danger" data-act="seatdel">${icon("trash", "sm")}刪除座位</button>`;
+      } else if (t && t.type === "L") {
+        pn.className = "sm-panel show";
+        pn.innerHTML = `<span>用途</span><input class="input" data-tlabel value="${esc(t.label || "")}" placeholder="例如：教學＋午餐" maxlength="12">` + ["t", "b", "l", "r"].map((sd) => `<span>${{ t: "上", b: "下", l: "左", r: "右" }[sd]}</span><span class="sm-cnt"><button class="btn sm" data-s="${sd}-">－</button><b>${t.side[sd]}</b><button class="btn sm" data-s="${sd}+">＋</button></span>`).join("") + rot + `<button class="btn sm danger" data-act="del">${icon("trash", "sm")}整張桌</button>`;
+        const inp = pn.querySelector("[data-tlabel]");
+        inp.oninput = () => { t.label = inp.value; touch(); const el = room.querySelector(`.sm-tb[data-t="${t.id}"] .sm-top`); if (el) el.textContent = t.label; };
+      } else if (t) {
+        pn.className = "sm-panel show";
+        pn.innerHTML = `<b>單人桌</b>${rot}<button class="btn sm danger" data-act="del">${icon("trash", "sm")}刪除</button>`;
+      } else pn.className = "sm-panel";
+      q(".sm-hint").textContent = selS ? "點下面的名字放進這個座位；不需要的座位可以直接刪除" : zz ? "已選取區域：可以拖動、轉向、拉長縮短或刪除" : t ? (t.type === "L" ? "已選取大桌：寫用途、用＋－調整四邊人數；要刪掉某個位子，直接點那個座位" : "已選取單人桌：轉向會改變椅子在桌子的哪一側") : "拖動可以移動桌子和區域；點座位可以放名字或刪除";
+    }
+    function rotS(t) {
+      const g0 = smGeom(t), cx = t.x + g0.w / 2, cy = t.y + g0.h / 2, cur = sSide(t), nx = SM.ROT[(SM.ROT.indexOf(cur) + 1) % 4], v = t.names[cur][0] || "";
+      t.side = { t: 0, b: 0, l: 0, r: 0 };
+      t.side[nx] = 1;
+      t.names = { t: [], b: [], l: [], r: [] };
+      t.names[nx] = [v];
+      const g = smGeom(t);
+      t.x = cx - g.w / 2;
+      t.y = cy - g.h / 2;
+    }
+    q("[data-zoom]").onclick = () => { zoomed = !zoomed; fit(); };
+    if (editable) {
+      host.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { st.mode = b.dataset.m; selT = selS = null; touch(); draw(); });
+      host.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => {
+        const g = b.dataset.g;
+        if (g === "r+" && st.rows < 6) st.rows++;
+        if (g === "r-" && st.rows > 1) st.rows--;
+        if (g === "c+" && st.cols < 6) st.cols++;
+        if (g === "c-" && st.cols > 1) st.cols--;
+        const old = st.A.t.map((t) => Object.values(t.names).flat().find(Boolean) || "");
+        st.A.t = smGridA(st, (x, y) => ({ id: st.nid++, type: "S", x, y, side: { t: 0, b: 1, l: 0, r: 0 }, names: { t: [], b: [""], l: [], r: [] }, label: "" }));
+        st.A.t.forEach((t, i) => { t.names.b[0] = old[i] || ""; });
+        selT = selS = null;
+        touch();
+        draw();
+      });
+      host.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => {
+        const t = b.dataset.add === "L" ? { id: st.nid++, type: "L", x: (W - 62) / 2, y: 280, side: { t: 0, b: 0, l: 2, r: 2 }, names: { t: [], b: [], l: ["", ""], r: ["", ""] }, label: "" }
+          : { id: st.nid++, type: "S", x: (W - 56) / 2, y: 440, side: { t: 0, b: 1, l: 0, r: 0 }, names: { t: [], b: [""], l: [], r: [] }, label: "" };
+        L().push(t);
+        selT = t.id;
+        selS = null;
+        touch();
+        draw();
+      });
+      host.querySelectorAll("[data-z]").forEach((b) => b.onclick = () => {
+        const k = b.dataset.z, [w, h2] = SM.ZS[k], z = { id: st.nid++, z: k, x: k === "books" ? wallX(w) : (W - w) / 2, y: k === "books" ? 200 : 260, w, h: h2 };
+        if (k === "custom") z.name = "";
+        Z().push(z);
+        selT = "z" + z.id;
+        selS = null;
+        touch();
+        draw();
+      });
+      q("[data-door]").onclick = () => {
+        st.door = st.door === "R" ? "L" : "R";
+        for (const m of ["A", "B"]) for (const z of st[m].z) if (SM.MIRROR.includes(z.z)) z.x = W - z.x - z.w;
+        touch();
+        draw();
+      };
+      q("[data-fill]").onclick = () => {
+        const used = new Set(L().flatMap((t) => Object.values(t.names).flat()).filter(Boolean));
+        const left = kids.filter((k) => !used.has(k.id));
+        const seats = [];
+        for (const t of [...L()].sort((a, b) => a.y - b.y || a.x - b.x)) for (const sd of ["t", "l", "r", "b"]) t.names[sd].forEach((v, i) => { if (!v) seats.push([t, sd, i]); });
+        let n2 = 0;
+        for (const [t, sd, i] of seats) { if (n2 >= left.length) break; t.names[sd][i] = left[n2++].id; }
+        if (!left.length) toast("名單上的孩子都已經有座位了");
+        else if (n2 < left.length) toast(`空位不夠，還有 ${left.length - n2} 位孩子沒排到`, "warn");
+        touch();
+        draw();
+      };
+      q("[data-clear]").onclick = async () => {
+        if (!await confirmBox("清空這張座位圖上所有孩子的名字？桌子和區域會保留。", { okText: "清空" })) return;
+        for (const t of L()) for (const sd of ["t", "b", "l", "r"]) t.names[sd] = t.names[sd].map(() => "");
+        touch();
+        draw();
+      };
+      q(".sm-names").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-kid]");
+        if (!b || !selS) return;
+        const v = b.dataset.kid;
+        if (v) for (const x of L()) for (const k of Object.keys(x.names)) x.names[k] = x.names[k].map((y) => y === v ? "" : y);
+        const t = L().find((x) => x.id === selS.t);
+        if (t) t.names[selS.sd][selS.i] = v;
+        selS = null;
+        touch();
+        draw();
+      });
+      q(".sm-panel").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const a = b.dataset.act;
+        if (a && a[0] === "z") {
+          const z = Z().find((x) => "z" + x.id === selT);
+          if (!z) return;
+          if (a === "zrot") [z.w, z.h] = [z.h, z.w];
+          if (a === "zbig") { if (z.w >= z.h) z.w = Math.min(420, z.w + 30); else z.h = Math.min(420, z.h + 30); }
+          if (a === "zsmall") { if (z.w >= z.h) z.w = Math.max(28, z.w - 30); else z.h = Math.max(28, z.h - 30); }
+          if (a === "zdel") { Z().splice(Z().indexOf(z), 1); selT = null; }
+          touch();
+          draw();
+          return;
+        }
+        const tid = selS ? selS.t : selT, t = L().find((x) => x.id === tid);
+        if (!t) return;
+        if (b.dataset.s) {
+          const sd = b.dataset.s[0], plus = b.dataset.s[1] === "+", max = sd === "t" || sd === "b" ? 6 : 4;
+          if (plus && t.side[sd] < max) { t.side[sd]++; t.names[sd].push(""); } else if (!plus && t.side[sd] > 0) { t.side[sd]--; t.names[sd].pop(); }
+        }
+        if (a === "rot") {
+          if (t.type === "S") rotS(t);
+          else { const s = t.side, n = t.names; t.side = { t: s.l, r: s.t, b: s.r, l: s.b }; t.names = { t: n.l.slice().reverse(), r: n.t, b: n.r.slice().reverse(), l: n.b }; }
+        }
+        if (a === "seatdel") {
+          if (t.type === "S") st[st.mode].t = L().filter((x) => x.id !== t.id);
+          else { t.side[selS.sd]--; t.names[selS.sd].splice(selS.i, 1); selT = t.id; }
+          selS = null;
+        }
+        if (a === "del") { st[st.mode].t = L().filter((x) => x.id !== tid); selT = selS = null; }
+        touch();
+        draw();
+      });
+      room.addEventListener("pointerdown", (e) => {
+        const zn = e.target.closest(".sm-zn");
+        if (zn) { const z = Z().find((x) => String(x.id) === zn.dataset.z); drag = { z, sx: e.clientX, sy: e.clientY, ox: z.x, oy: z.y, moved: false }; room.setPointerCapture(e.pointerId); return; }
+        const tb = e.target.closest(".sm-tb");
+        if (!tb) { drag = { bg: true, sx: e.clientX, sy: e.clientY, moved: false }; return; }
+        const t = L().find((x) => String(x.id) === tb.dataset.t);
+        drag = { t, sx: e.clientX, sy: e.clientY, ox: t.x, oy: t.y, moved: false, seat: e.target.closest(".sm-st") };
+        room.setPointerCapture(e.pointerId);
+      });
+      room.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        const dx = (e.clientX - drag.sx) / sc, dy = (e.clientY - drag.sy) / sc;
+        if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+        if (!drag.moved || drag.bg) return;
+        if (drag.z) {
+          const z = drag.z;
+          z.x = Math.max(10, Math.min(W - z.w - 10, drag.ox + dx));
+          z.y = Math.max(36, Math.min(RH - z.h - 6, drag.oy + dy));
+          const el = room.querySelector(`.sm-zn[data-z="${z.id}"]`);
+          el.style.left = z.x + "px";
+          el.style.top = z.y + "px";
+          return;
+        }
+        const t = drag.t, g = smGeom(t), sd = t.type === "S" ? sSide(t) : null;
+        const pL = t.type === "S" ? (sd === "l" ? 62 : 6) : (t.side.l ? S2 + 8 : 6), pR = t.type === "S" ? (sd === "r" ? 80 : 6) : (t.side.r ? S2 + 8 : 6), pT = t.type === "S" ? (sd === "t" ? 72 : 40) : (t.side.t ? 70 : 40), pB = t.type === "S" ? (sd === "b" ? 56 : 6) : (t.side.b ? 36 : 6);
+        t.x = Math.max(pL, Math.min(W - g.w - pR, drag.ox + dx));
+        t.y = Math.max(pT, Math.min(RH - g.h - pB, drag.oy + dy));
+        const el = room.querySelector(`.sm-tb[data-t="${t.id}"]`);
+        el.style.left = t.x + "px";
+        el.style.top = t.y + "px";
+      });
+      room.addEventListener("pointercancel", () => { if (drag && drag.moved && !drag.bg) { touch(); draw(); } drag = null; });
+      room.addEventListener("pointerup", () => {
+        if (!drag) return;
+        const d = drag;
+        drag = null;
+        if (d.bg) { if (!d.moved) { selT = selS = null; draw(); } return; }
+        if (d.moved) { touch(); draw(); return; }
+        if (d.z) { selT = selT === "z" + d.z.id ? null : "z" + d.z.id; selS = null; draw(); return; }
+        if (d.seat) {
+          const k = { t: d.t.id, sd: d.seat.dataset.sd, i: +d.seat.dataset.i };
+          selS = selS && selS.t === k.t && selS.sd === k.sd && selS.i === k.i ? null : k;
+          selT = null;
+        } else { selT = selT === d.t.id ? null : d.t.id; selS = null; }
+        draw();
+      });
+    }
+    const ro = new ResizeObserver(() => fit());
+    ro.observe(wrap);
+    fit();
+    draw();
+    return { get: () => JSON.parse(JSON.stringify(st)), isDirty: () => dirty, clean: () => { dirty = false; }, destroy: () => ro.disconnect() };
+  }
+
+  // ---- 代課說明頁 ----
+  var handover = {
+    _sm: null,
+    _dirty: false,
+    isDirty() { return this._dirty || !!this._sm?.isDirty(); },
+    destroy() { this._sm?.destroy(); this._sm = null; this._dirty = false; },
+    render(ctx) {
+      smCss();
+      this.destroy();
+      const cid = ctx.query.get("class"), d = ctx.query.get("date");
+      if (!cid || !d) return this.list(ctx);
+      const c = get("classes", cid), sub = subOf(cid, d), role = hoRole(cid, d);
+      ctx.title("代課說明", c ? `${esc(c.name)}・${esc(mdw(d))}` : "");
+      ctx.actions(`<a class="btn" href="#/handover">${icon("calendar", "sm")}所有代課</a>`);
+      if (!c || !role) { ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("lock")}<div>你沒有這一天、這個班的代課說明可以看。</div></div></div>`; return; }
+      if (!sub) { ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("calendar")}<div>${esc(mdw(d))} 這個班沒有安排代課。代課由專員在「班級與課表 → 代課」安排。</div></div></div>`; return; }
+      if (role === "sub" && d < todayISO()) { ctx.el.innerHTML = `<div class="card"><div class="empty">${icon("calendar")}<div>這天的代課已經結束，代課說明不再顯示。</div></div></div>`; return; }
+      const editable = role === "owner" || role === "sup";
+      return editable ? this.edit(ctx, c, d, sub, role) : this.view(ctx, c, d, sub);
+    },
+    head(c, d, sub) {
+      return `<div class="card mb16"><div class="card-body"><div class="grid g4" style="gap:8px 16px">
+        <div><div class="small muted">請假老師</div><b>${esc(teacherOfClass(c))}</b></div>
+        <div><div class="small muted">班級／科目</div><b>${esc(c.name)}</b>　<span class="small">${esc(subjectOfClass(c))}</span></div>
+        <div><div class="small muted">日期</div><b>${esc(mdw(d))}</b>${sub.reason ? `　<span class="small muted">${esc(sub.reason)}</span>` : ""}</div>
+        <div><div class="small muted">代課老師</div><b>${esc(nameOf("teachers", sub.teacherId))}</b></div></div></div></div>`;
+    },
+    flow(c, d, editable) {
+      const s = sessionFor(c.id, d), bs = s ? blocksOf(s.id).filter((b) => b.mode !== "備用").sort((a, b) => String(a.start).localeCompare(String(b.start))) : [];
+      const link = `<a class="btn sm ghost" href="#/flow?class=${encodeURIComponent(c.id)}&date=${encodeURIComponent(d)}">${icon("flow", "sm")}${editable ? "排教學流程" : "看完整教學流程"}</a>`;
+      return `<div class="section-title">${icon("flow", "sm")}課程時間規劃<span class="sp"></span>${link}</div>
+      <div class="card mb16">${bs.length ? `<div class="tbl-wrap"><table class="tbl ho-flow"><tbody>${bs.map((b) => `<tr><td class="nowrap num">${esc(b.start || "")}–${esc(b.end || "")}</td><td><b>${esc(b.title || "")}</b>${b.mode ? ` <span class="chip small">${esc(b.mode)}</span>` : ""}${b.content ? `<div class="small muted" style="white-space:pre-wrap">${esc(b.content)}</div>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+        : `<div class="card-body small muted">${editable ? "這天的教學流程還沒排。排好後，這裡會自動顯示時間規劃。" : "請假老師還沒排這天的教學流程。"}</div>`}</div>`;
+    },
+    kids(c) { return orderedRoster(c.id).map((k) => ({ id: k.id, name: k.name })); },
+    edit(ctx, c, d, sub, role) {
+      const kids = this.kids(c), hand = hoOf(c.id, d), K = hand.kids || {};
+      const st = { prep: hand.prep || "", reward: hand.reward || "", items: hand.items || "", extra: hand.extra || "", disNote: hand.disNote || "", clnNote: hand.clnNote || "", kids: {} };
+      for (const k of kids) {
+        const o = K[k.id] || {};
+        st.kids[k.id] = { d: o.d || "", t: o.t || "", tx: o.tx || "", o: o.o || "", jobs: new Set(o.jobs || []), jo: o.jo || "", hl: o.hl || "", ht: new Set(o.ht || []), hx: o.hx || "", cl: o.cl || "", ct: new Set(o.ct || []), cx: o.cx || "", pg: o.pg || "" };
+      }
+      const ko = get("kidOrders", `KO-${c.id}`), seatData = hoParse(ko?.seat);
+      const others = (S.data.substitutes || []).filter((r) => r.classId === c.id && r.date !== d && hoFilled(c.id, r.date)).sort((a, b) => b.date.localeCompare(a.date));
+      const s0 = sessionFor(c.id, d);
+      const sel = (id, key, list3, ph) => `<select class="select" data-k="${key}" data-id="${esc(id)}" aria-label="${ph}"><option value="">${ph}</option>${list3.map((x) => `<option${st.kids[id][key] === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
+      const inp = (id, key, ph, cls = "") => `<input class="input ${cls}" data-k="${key}" data-id="${esc(id)}" placeholder="${ph}" value="${esc(st.kids[id][key])}">`;
+      const tags = (id, key, list3) => list3.map((x) => `<button type="button" class="ho-chip${st.kids[id][key].has(x) ? " on" : ""}" data-tag="${key}" data-id="${esc(id)}" data-v="${esc(x)}">${esc(x)}</button>`).join("");
+      const rows2 = (fn) => kids.length ? kids.map((k) => `<div class="ho-row"><div class="nm">${esc(k.name)}</div><div class="ho-ctl">${fn(k.id)}</div></div>`).join("") : `<div class="small muted">這個班還沒有孩子名單。</div>`;
+      const disRow = (id) => {
+        const k = st.kids[id];
+        let x = "";
+        if (k.d === "家長接送") x = sel(id, "t", HO.TITLES, "稱謂") + (k.t === "其他" ? inp(id, "tx", "例如：舅舅") : "");
+        if (k.d === "其他") x = inp(id, "o", "請說明");
+        return sel(id, "d", HO.DIS, "請選擇") + x;
+      };
+      const ta = (key, ph, rows3 = 3) => `<textarea class="textarea" data-top="${key}" rows="${rows3}" placeholder="${ph}">${esc(st[key])}</textarea>`;
+      ctx.el.innerHTML = `<div class="ho">
+        <div class="callout small mb16">${icon("info", "sm")} <div>代課老師登入後，只看得到排到的那一天、這個班的代課說明和座位圖，代課結束後就不再顯示。${s0?.handAt ? `<div class="muted mt4">上次儲存：${esc(s0.handBy || "")} ${esc(String(s0.handAt).slice(5, 16).replace("-", "/"))}</div>` : ""}</div></div>
+        ${others.length ? `<div class="row wrap mb16" style="gap:8px"><span class="small muted">已經填過其他天？</span><select class="select" id="ho-copy" style="width:auto"><option value="">從其他天複製（進度不複製）</option>${others.map((r) => `<option value="${r.date}">${esc(mdw(r.date))}</option>`).join("")}</select></div>` : ""}
+        ${this.head(c, d, sub)}
+        ${this.flow(c, d, true)}
+        <div class="section-title">${icon("table", "sm")}學童座位圖<span class="sp"></span><span class="small muted" style="font-weight:400">這個班共用，每次代課都會看到同一張</span></div>
+        <div class="card mb8"><div class="card-body" id="ho-seat"></div></div>
+        <div class="mb16"><div class="small mb4"><b>座位圖備註</b></div><textarea class="textarea" id="ho-seatnote" rows="3" placeholder="例如：小安視力較差，請讓他坐前排；阿哲和阿豪不要坐在一起">${esc(ko?.seatNote || "")}</textarea><div class="small muted mt4">代課老師會在座位圖下方看到這段說明</div></div>
+        ${HO.TEXTS.map(([k, t, ph]) => `<div class="section-title">${t}</div>${ta(k, ph)}`).join("")}
+        <div class="section-title">寫作業狀況</div><div class="small muted mb4">先選整體狀況，再點常見情形，需要時補充文字</div>
+        <div class="card"><div class="card-body">${rows2((id) => sel(id, "hl", HO.HW_LV, "整體狀況") + tags(id, "ht", HO.HW_TAG) + inp(id, "hx", "補充說明", "wide"))}</div></div>
+        <div class="section-title">上課狀況及進度</div>
+        <div class="card"><div class="card-body">${rows2((id) => sel(id, "cl", HO.CL_LV, "上課參與") + tags(id, "ct", HO.CL_TAG) + `<span class="ho-lab">${esc(mdw(d))} 進度</span>` + inp(id, "pg", "例如：國語第 8 課生字寫到第 2 頁", "wide") + inp(id, "cx", "補充說明", "wide"))}</div></div>
+        <div class="section-title">打掃分配</div><div class="small muted mb4">可以點多項，再點一次取消</div>
+        <div class="card mb8"><div class="card-body">${rows2((id) => tags(id, "jobs", HO.JOBS) + inp(id, "jo", "其他工作"))}</div></div>
+        <div class="small mb4"><b>打掃備註</b></div>${ta("clnNote", "例如：打掃時間約 10 分鐘；掃具用完要放回後方工具區")}
+        <div class="section-title">放學狀況</div>
+        <div class="row wrap mb4" style="gap:6px"><span class="small muted">全班先設為</span><select class="select" id="ho-bulk" style="width:auto"><option value="">選擇</option>${HO.DIS.slice(0, -1).map((x) => `<option>${x}</option>`).join("")}</select></div>
+        <div class="card mb8"><div class="card-body" id="ho-dis">${rows2(disRow)}</div></div>
+        <div class="small mb4"><b>放學備註</b></div>${ta("disNote", "例如：放學前先排路隊到校門口；家長若 17:30 還沒到，請打給專員")}
+        <div class="section-title">補充說明</div>${ta("extra", "其他想讓代課老師知道的事")}
+        <div class="row mt16" style="gap:8px"><span class="sp"></span><a class="btn" href="#/flow?class=${encodeURIComponent(c.id)}&date=${encodeURIComponent(d)}">${icon("flow", "sm")}教學流程</a><button class="btn primary" id="ho-save">${icon("check", "sm")}儲存代課說明</button></div>
+      </div>`;
+      const el = ctx.el;
+      this._sm = seatMap($("#ho-seat", el), { kids, data: seatData && seatData.A ? seatData : null, editable: true });
+      const mark = () => { this._dirty = true; };
+      const bindRows = (root) => {
+        root.querySelectorAll("select[data-k]").forEach((e) => e.onchange = () => {
+          const k = st.kids[e.dataset.id];
+          k[e.dataset.k] = e.value;
+          if (e.dataset.k === "d" && e.value !== "家長接送") k.t = "";
+          mark();
+          if (e.dataset.k === "d" || e.dataset.k === "t") redrawDis();
+        });
+        root.querySelectorAll("input[data-k]").forEach((e) => e.oninput = () => { st.kids[e.dataset.id][e.dataset.k] = e.value; mark(); });
+      };
+      const redrawDis = () => { const box = $("#ho-dis", el); box.innerHTML = rows2(disRow); bindRows(box); };
+      bindRows(el);
+      el.querySelectorAll("[data-tag]").forEach((b) => b.onclick = () => { const set = st.kids[b.dataset.id][b.dataset.tag]; set.has(b.dataset.v) ? set.delete(b.dataset.v) : set.add(b.dataset.v); b.classList.toggle("on"); mark(); });
+      el.querySelectorAll("[data-top]").forEach((e) => e.oninput = () => { st[e.dataset.top] = e.value; mark(); });
+      $("#ho-seatnote", el).oninput = () => { this._noteDirty = true; mark(); };
+      $("#ho-bulk", el).onchange = (e) => { if (!e.target.value) return; for (const k of Object.values(st.kids)) { k.d = e.target.value; if (k.d !== "家長接送") k.t = ""; } e.target.value = ""; mark(); redrawDis(); };
+      $("#ho-copy", el)?.addEventListener("change", async (e) => {
+        const from = e.target.value;
+        if (!from) return;
+        if (!await confirmBox(`用 ${esc(mdw(from))} 的代課說明蓋掉這一頁目前填的內容？（進度不會複製，存檔前都還可以修改）`, { okText: "複製" })) { e.target.value = ""; return; }
+        const src = hoOf(c.id, from), out = { ...src, kids: {} };
+        for (const [id, v] of Object.entries(src.kids || {})) out.kids[id] = { ...v, pg: hand.kids?.[id]?.pg || "" };
+        await hoSaveSession(c.id, d, out);
+        this._dirty = false;
+        ctx.go(location.hash);
+      });
+      $("#ho-save", el).onclick = async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try {
+          const out = { v: 1, prep: st.prep, reward: st.reward, items: st.items, extra: st.extra, disNote: st.disNote, clnNote: st.clnNote, kids: {} };
+          for (const [id, k] of Object.entries(st.kids)) {
+            const o = { d: k.d, t: k.d === "家長接送" ? k.t : "", tx: k.d === "家長接送" && k.t === "其他" ? k.tx : "", o: k.d === "其他" ? k.o : "", jobs: [...k.jobs], jo: k.jo, hl: k.hl, ht: [...k.ht], hx: k.hx, cl: k.cl, ct: [...k.ct], cx: k.cx, pg: k.pg };
+            for (const x of Object.keys(o)) if (o[x] === "" || Array.isArray(o[x]) && !o[x].length) delete o[x];
+            if (Object.keys(o).length) out.kids[id] = o;
+          }
+          const note = $("#ho-seatnote", el).value.trim();
+          if (this._sm.isDirty() || this._noteDirty || !ko?.seat) await hoSaveSeat(c.id, this._sm.get(), note);
+          await hoSaveSession(c.id, d, out);
+          this._sm.clean();
+          this._dirty = false;
+          this._noteDirty = false;
+          toast("已儲存代課說明，代課老師登入後就看得到");
+          ctx.go(location.hash);
+        } catch (err) {
+          btn.disabled = false;
+        }
+      };
+    },
+    view(ctx, c, d, sub) {
+      const kids = this.kids(c), hand = hoOf(c.id, d), K = hand.kids || {}, ko = get("kidOrders", `KO-${c.id}`), seatData = hoParse(ko?.seat);
+      const kn = (id) => kids.find((k) => k.id === id)?.name || get("students", id)?.name || "";
+      const ids = [...kids.map((k) => k.id), ...Object.keys(K).filter((id) => !kids.some((k) => k.id === id))];
+      const filled = !!sessionFor(c.id, d)?.handAt;
+      const txt = (t) => t ? `<div style="white-space:pre-wrap">${esc(t)}</div>` : "";
+      const tbl = (fn) => { const r = ids.map((id) => [id, fn(K[id] || {})]).filter(([, v]) => v); return r.length ? `<div class="card"><div class="tbl-wrap"><table class="tbl ho-ro-tbl"><tbody>${r.map(([id, v]) => `<tr><td class="nowrap" style="width:72px"><b>${esc(kn(id))}</b></td><td>${v}</td></tr>`).join("")}</tbody></table></div></div>` : `<div class="small muted">沒有填寫</div>`; };
+      const lv = (a, tagsA, x) => [a ? `<b>${esc(a)}</b>` : "", (tagsA || []).map((t) => `<span class="chip small">${esc(t)}</span>`).join(" "), x ? `<span class="small">${esc(x)}</span>` : ""].filter(Boolean).join("　");
+      const dis = (o) => o.d ? esc(o.d === "家長接送" ? `家長接送（${o.t === "其他" ? o.tx || "其他" : o.t || "未填稱謂"}）` : o.d === "其他" ? `其他：${o.o || ""}` : o.d) : "";
+      ctx.el.innerHTML = `<div class="ho">
+        ${filled ? "" : `<div class="callout warn mb16">${icon("alert", "sm")} 請假老師還沒填這天的代課說明，先看座位圖和教學流程；有問題請問專員。</div>`}
+        ${this.head(c, d, sub)}
+        ${this.flow(c, d, false)}
+        <div class="section-title">${icon("table", "sm")}學童座位圖</div>
+        <div class="card mb8"><div class="card-body" id="ho-seat">${seatData && seatData.A ? "" : '<span class="small muted">請假老師還沒畫座位圖。</span>'}</div></div>
+        ${ko?.seatNote ? `<div class="callout small mb16"><div><b>座位圖備註</b>${txt(ko.seatNote)}</div></div>` : ""}
+        ${HO.TEXTS.map(([k, t]) => hand[k] ? `<div class="section-title">${t}</div><div class="card"><div class="card-body">${txt(hand[k])}</div></div>` : "").join("")}
+        <div class="section-title">寫作業狀況</div>${tbl((o) => lv(o.hl, o.ht, o.hx))}
+        <div class="section-title">上課狀況及進度</div>${tbl((o) => [lv(o.cl, o.ct, o.cx), o.pg ? `<div class="small mt4"><span class="muted">${esc(mdw(d))} 進度：</span>${esc(o.pg)}</div>` : ""].filter(Boolean).join(""))}
+        <div class="section-title">打掃分配</div>${tbl((o) => [...(o.jobs || []), o.jo].filter(Boolean).map((t) => `<span class="chip small">${esc(t)}</span>`).join(" "))}
+        ${hand.clnNote ? `<div class="callout small mt8"><div><b>打掃備註</b>${txt(hand.clnNote)}</div></div>` : ""}
+        <div class="section-title">放學狀況</div>${tbl(dis)}
+        ${hand.disNote ? `<div class="callout small mt8"><div><b>放學備註</b>${txt(hand.disNote)}</div></div>` : ""}
+        ${hand.extra ? `<div class="section-title">補充說明</div><div class="card"><div class="card-body">${txt(hand.extra)}</div></div>` : ""}
+        <div class="row mt16" style="gap:8px"><span class="sp"></span><a class="btn primary" href="#/record?class=${encodeURIComponent(c.id)}&date=${encodeURIComponent(d)}">${icon("edit", "sm")}寫這天的日誌</a></div>
+      </div>`;
+      if (seatData && seatData.A) this._sm = seatMap($("#ho-seat", ctx.el), { kids, data: seatData, editable: false });
+    },
+    list(ctx) {
+      ctx.title("代課說明", "請假的老師填寫，代課老師在代課當天之前就看得到");
+      const t = todayISO(), me = myTeacherId(), sup = isSupervisor2();
+      const own = new Set(myClasses().map((c) => c.id));
+      const rows3 = (S.data.substitutes || []).filter((r) => r.date >= t && get("classes", r.classId)?.semesterId === S.semester && (sup || own.has(r.classId) || r.teacherId === me)).sort((a, b) => a.date.localeCompare(b.date));
+      ctx.el.innerHTML = `<div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>日期</th><th>班級</th><th>請假老師</th><th>代課老師</th><th>代課說明</th><th></th></tr></thead><tbody>
+        ${rows3.map((r) => { const c = get("classes", r.classId), f = hoFilled(r.classId, r.date); return `<tr><td class="nowrap">${esc(mdw(r.date))}</td><td><b>${esc(c?.name || "")}</b></td><td>${esc(teacherOfClass(c))}</td><td>${esc(nameOf("teachers", r.teacherId))}</td><td><span class="chip small ${f ? "good" : "warn"}">${f ? "已填" : "還沒填"}</span></td><td><a class="btn sm" href="${hoHref(r.classId, r.date)}">${r.teacherId === me && !sup ? "看" : "打開"}</a></td></tr>`; }).join("") || `<tr><td colspan="6"><div class="empty">${icon("calendar")}<div>目前沒有之後的代課</div></div></td></tr>`}
+      </tbody></table></div></div>`;
+    }
+  };
+
   // src/js/main.js
-  var MODULES = { gathering: gathering_default, exits: exits_default, reports: reports_default, dashboard: dashboard_default, journal: journal_default, month: month_default, flowmon: flowmon_default, summer: summer_default, flow: flow_default, record: record_default, kids: kids_default, forum: forum_default, resources: resources_default, classes: classes_default, teachers: teachers_default, data: data_default, settings: settings_default, math: math_default, english: english_default, selfb: selfb_default, selsurvey: selsurvey_default, tvisits: tvisits_default, syslists: syslists_default, chinese: chinese_default, visits, teachereval, cases, events, followups };
+  var MODULES = { gathering: gathering_default, exits: exits_default, reports: reports_default, dashboard: dashboard_default, journal: journal_default, month: month_default, flowmon: flowmon_default, summer: summer_default, flow: flow_default, record: record_default, kids: kids_default, forum: forum_default, resources: resources_default, classes: classes_default, teachers: teachers_default, data: data_default, settings: settings_default, math: math_default, english: english_default, selfb: selfb_default, selsurvey: selsurvey_default, tvisits: tvisits_default, syslists: syslists_default, chinese: chinese_default, visits, teachereval, cases, events, followups, handover };
   var PAGES = [
     { group: "督導監控", items: [
       { id: "dashboard", title: "總覽", icon: "grid" },
@@ -22195,6 +22808,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     { group: "課堂", items: [
       { id: "flow", title: "教學流程", icon: "flow" },
       { id: "record", title: "填寫日誌", icon: "edit" },
+      { id: "handover", title: "代課說明", icon: "file", when: () => false },
       { id: "math", title: "數學月檢測", icon: "check" },
       { id: "english", title: "英語檢測", icon: "book" },
       { id: "chinese", title: "國語評量", icon: "journal" },
@@ -22464,6 +23078,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
         setTimeout(() => { try { renderNav(); } catch {} }, 0);
       }
     }
+    try { const hb = hoBanner(); if (hb) top.insertAdjacentHTML("beforeend", hb); } catch {}
     if (!S.who || S.who.role === "teacher") return;
     bot.appendChild(afterPanel(route));
     const key = viewKey(route);
