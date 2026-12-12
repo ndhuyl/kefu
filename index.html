@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261209-0030">
+  <meta name="app-build" content="20261212-2140">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -13698,6 +13698,7 @@ ${lines.join("\n")}`;
       const allTodos = sup ? [...new Set(classes().map((c) => c.teacherId).filter(Boolean))].flatMap((t) => formTodos(t, today3)) : todos;
       const tNow = allTodos.filter((x) => x.level !== "later"), tOver = allTodos.filter((x) => x.level === "over");
       ctx.el.innerHTML = `${setupCard()}${visitBox}${closureNotice(sup ? classes() : myClasses())}
+      ${sup ? "" : (() => { const ff = flowFbUnseen(); return ff.length ? `<div class="callout warn mb16">${icon("message", "sm")} <div><b>教學流程有 ${ff.length} 則新的專員回饋</b>${ff.slice(0, 5).map((x) => `<div class="small mt4"><a href="#/flow?class=${esc(x.classId)}&date=${esc(x.date)}">${esc(mdw(x.date))} ${esc(get("classes", x.classId)?.name || "")}：看回饋 ›</a></div>`).join("")}</div></div>` : ""; })()}
       ${sup ? "" : `<div class="mb16">${todoCard(todos)}</div>`}
       <div class="grid g5">
         <div class="card stat"><div class="label">${icon("calendar", "sm")}今日排課</div><div class="value">${list3.length}<small>班</small></div>
@@ -20480,7 +20481,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const cls = st9.key === "done" ? "good" : x.urgent === "over" || lateNeed ? "critical" : st9.key === "partial" || x.urgent === "soon" ? "warn" : st9.key === "none" && x.exempt ? "fm-exempt" : "outline";
     const label2 = st9.key === "none" && x.exempt ? "免寫" : st9.key === "none" && !x.live ? "沒排" : st9.label;
     const detail2 = st9.key === "none" ? "" : `${st9.blocks.length} 段${st9.ind?.length ? `・${st9.kids.length - st9.missing.length}/${st9.kids.length} 位有任務` : "・全班活動"}`;
-    return `<td class="fm-cell" data-c="${esc(c.id)}" data-d="${d}"><span class="chip small ${cls}">${st9.key === "done" ? "✓ " : ""}${label2}</span>
+    const ffb = sessionFor(c.id, d)?.flowFb;
+    return `<td class="fm-cell" data-c="${esc(c.id)}" data-d="${d}"><span class="chip small ${cls}">${st9.key === "done" ? "✓ " : ""}${label2}</span>${ffb ? ` <span class="small" title="已給教學流程回饋" style="color:var(--accent)">${icon("message", "sm")}</span>` : ""}
     ${detail2 ? `<div class="small muted num">${esc(detail2)}</div>` : ""}${x.sub ? `<div class="small muted">代課 ${esc(get("teachers", x.sub.teacherId)?.name || "")}</div>` : ""}${x.mk ? `<div class="small muted">補課（補 ${md2(x.mk)}）</div>` : ""}${x.hol ? `<div class="small" style="color:var(--critical)">停課（${esc(x.hol.name)}），流程保留</div>` : ""}${x.offKids?.length ? `<div class="small muted">${x.offKids.length} 位學校放假</div>` : ""}</td>`;
   }
   function render3(ctx) {
@@ -22319,6 +22321,28 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const cid = q.get("class"), d = q.get("date");
     return cid && d ? sessionFor(cid, d) : null;
   }
+  // 東華修改27：教學流程專員回饋（存在該堂 sessions：flowFb／flowFbBy／flowFbAt）＋老師端系統內提醒
+  var FB_SEEN = "yl-flowfb-seen";
+  function flowFbSeenMap() { return LS.get(FB_SEEN, {}) || {}; }
+  function markFlowFbSeen(s) { if (!s?.flowFb) return; const m = flowFbSeenMap(); if (m[s.id] !== s.flowFbAt) { m[s.id] = s.flowFbAt; LS.set(FB_SEEN, m); } }
+  function flowFbUnseen() {
+    if (!S.who || S.who.role !== "teacher" || !S.data?.sessions) return [];
+    const mine = new Set(myClasses().map((c) => c.id)), m = flowFbSeenMap();
+    return S.data.sessions.filter((s) => s.flowFb && mine.has(s.classId) && m[s.id] !== s.flowFbAt).sort((a, b) => String(b.flowFbAt).localeCompare(String(a.flowFbAt)));
+  }
+  function flowFbBox(s, isNew) {
+    if (!s || !s.flowFb) return "";
+    return `<div class="callout ${isNew ? "warn" : "accent"} mb8 yl-flowfb">${icon("message", "sm")} <div><b>專員回饋${isNew ? "（新）" : ""}</b><span class="small muted">　${esc(s.flowFbBy || "")} ${esc(String(s.flowFbAt || "").slice(5, 16).replace("-", "/"))}</span><div style="white-space:pre-wrap;margin-top:4px">${esc(s.flowFb)}</div></div></div>`;
+  }
+  async function saveFlowFb(s, text) {
+    const keep = window.__ylEdit;
+    window.__ylEdit = null;
+    try {
+      await mutate("/api/save", { table: "sessions", row: { id: s.id, flowFb: text.trim(), flowFbBy: `${whoRole()} ${S.who?.name || ""}`.trim(), flowFbAt: nowStr() } });
+    } finally {
+      window.__ylEdit = keep;
+    }
+  }
   function editNote() {
     const s = viewSession();
     return s && s.staffEditBy ? `<div class="yl-editlog small muted">${icon("edit", "sm")} ${esc(s.staffEditBy)} ${esc(String(s.staffEditAt || "").slice(5, 16).replace("-", "/"))} 修改過${s.staffEditWhat ? `（${esc(s.staffEditWhat)}）` : ""}</div>` : "";
@@ -22366,6 +22390,27 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       });
     } else if (route.id === "record" && s) {
       body.innerHTML = `<div class="row wrap"><span class="small muted">老師還沒送出這堂日誌，送出後才能回饋。</span><span class="sp"></span>${tools}</div>`;
+    } else if (route.id === "flow" && s) {
+      body.innerHTML = `<div class="section-title">${icon("message", "sm")}給老師的教學流程回饋</div>
+        <textarea class="textarea" id="yl-ffb" rows="3" placeholder="給老師的教學流程建議（老師打開這堂教學流程時會看到，也會收到系統提醒）">${esc(s.flowFb || "")}</textarea>
+        <div class="yl-after-acts mt8">${tools}<span class="sp"></span><button class="btn sm primary" data-yl-ffb>${icon("send", "sm")}送出回饋</button></div>
+        <div class="mt4 small muted" id="yl-ffbst">${s.flowFb ? `已回饋：${esc(s.flowFbBy || "")} ${esc(String(s.flowFbAt || "").slice(5, 16).replace("-", "/"))}` : ""}</div>`;
+      body.querySelector("[data-yl-ffb]").onclick = async (e) => {
+        const text = $("#yl-ffb", body).value || "";
+        if (!text.trim()) { toast("請先寫回饋內容", "warn"); return; }
+        e.currentTarget.disabled = true;
+        try {
+          await saveFlowFb(s, text);
+          toast("已送出教學流程回饋，老師打開系統會看到提醒");
+          $("#yl-ffbst", body).textContent = `已回饋：${whoRole()} ${S.who?.name || ""}（剛剛）`;
+        } catch (err) {
+          toast(err?.message || "送出失敗，請再試一次", "err");
+        } finally {
+          e.currentTarget && (e.currentTarget.disabled = false);
+        }
+      };
+    } else if (route.id === "flow") {
+      body.innerHTML = `<div class="row wrap"><span class="small muted">老師還沒排這堂教學流程，排好後才能回饋。</span><span class="sp"></span>${tools}</div>`;
     } else {
       if (!tools) return document.createDocumentFragment();
       body.innerHTML = `<div class="row wrap"><span class="small muted">看完了？</span><span class="sp"></span>${tools}</div>`;
@@ -22409,6 +22454,15 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     bot.innerHTML = "";
     if (!VIEW_PAGES[route.id]) return;
     bot.innerHTML = `<div id="yl-elog">${editNote()}</div>`;
+    if (route.id === "flow") {
+      const fs = viewSession();
+      if (fs?.flowFb && S.who?.role === "teacher") {
+        const isNew = flowFbSeenMap()[fs.id] !== fs.flowFbAt;
+        top.innerHTML = flowFbBox(fs, isNew);
+        markFlowFbSeen(fs);
+        setTimeout(() => { try { renderNav(); } catch {} }, 0);
+      }
+    }
     if (!S.who || S.who.role === "teacher") return;
     bot.appendChild(afterPanel(route));
     const key = viewKey(route);
@@ -22478,6 +22532,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       if (over) out.tvisits = [over, ""];
     } else {
       const mine = new Set(myClasses().map((c) => c.id));
+      const nff = flowFbUnseen().length;
+      if (nff) out.flow = [nff, ""];
       const unsent = list3.filter((x) => (mine.has(x.cls.id) || canWork(x.cls.id, today3)) && ["unsent", "draft"].includes(sessionState(x.session).key)).length;
       if (unsent) out.record = [unsent, ""];
       const todo = visitTodo();
