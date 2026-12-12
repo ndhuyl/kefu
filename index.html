@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261213-0045">
+  <meta name="app-build" content="20261213-0100">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -6338,6 +6338,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     }
   }
   async function commit(ops) {
+    if (typeof window !== "undefined" && window.__ylPreview) throw new DbError("目前是「老師視角預覽」，只能看、不會存檔。要修改請先按上方「結束預覽」");
     if (!DB.backend?.writable) throw new DbError("目前是唯讀模式，無法存檔");
     if (!DB.me) throw new DbError("請先選擇身分（左下角）");
     try {
@@ -19666,7 +19667,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       <th class="num">每週時數</th><th class="num">孩子人次</th><th style="min-width:150px">送出率</th><th>最近送出</th><th class="num">近 7 天待補登</th><th>聯絡</th><th>狀態</th></tr></thead><tbody>
       ${list3.map((t) => {
         const s = stats(t, today3);
-        return `<tr class="click" data-id="${t.id}"><td class="nowrap"><b>${esc(t.name)}</b>${t.note ? `<div class="small muted" style="max-width:220px">${esc(t.note)}</div>` : ""}</td>
+        return `<tr class="click" data-id="${t.id}"><td class="nowrap"><b>${esc(t.name)}</b>${s.cls.length && t.role !== "社工" && t.role !== "督導" && t.role !== "行政" ? `<div><button class="btn sm ghost" data-asview="${esc(t.id)}" title="用這位老師的視角看系統（只能看）">${icon("eye", "sm")}老師視角</button></div>` : ""}${t.note ? `<div class="small muted" style="max-width:220px">${esc(t.note)}</div>` : ""}</td>
           <td>${esc(t.role)}</td><td>${esc(nameOf("subjects", t.subjectId) || "—")}</td>
           <td class="small">${s.cls.map((c) => `<div><a href="#/flow?class=${c.id}" onclick="event.stopPropagation()">${esc(c.name)}</a> <span class="muted">${slotsOf(c.id).map((x) => x.weekday.slice(1)).join("、")}</span></div>`).join("") || '<span class="muted">—</span>'}</td>
           <td class="num">${s.hours ? s.hours.toFixed(1) : "—"}</td><td class="num">${s.kids || "—"}</td>
@@ -22232,6 +22233,66 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     }
   };
 
+  // 東華修改34：督導／專員「老師視角預覽」：暫時把身分換成某位老師（只能看，commit 一律擋下），按「結束預覽」換回
+  function previewTeachers() {
+    const cls = classes(), scoped = isScoped2();
+    const sc = new Set(S.who?.scopeCls || []), site = new Set(S.who?.scope || []);
+    const okCls = cls.filter((c) => !scoped || sc.has(c.id) || site.has(c.site));
+    const ids = new Set(okCls.map((c) => c.teacherId).filter(Boolean));
+    return S.data.teachers.filter((t) => ids.has(t.id));
+  }
+  function startPreview(tid) {
+    if (window.__ylPreview || !S.who || S.who.role === "teacher") return;
+    const t = get("teachers", tid);
+    if (!t || !previewTeachers().some((x) => x.id === tid)) { toast("這位老師不在你負責的範圍", "warn"); return; }
+    if (current.mod?.isDirty?.()) { toast("你還有沒存的內容，先存檔再預覽", "warn"); return; }
+    window.__ylPreview = { orig: S.who, back: location.hash };
+    S.who = { role: "teacher", teacherId: t.id, name: t.name, preview: true };
+    DB.me = S.who;
+    previewBar();
+    renderNav();
+    location.hash = "#/dashboard";
+    render4();
+  }
+  function endPreview() {
+    const p = window.__ylPreview;
+    if (!p) return;
+    try { current.mod?.isDirty?.() && current.mod.flush?.(); } catch {}
+    window.__ylPreview = null;
+    S.who = p.orig;
+    DB.me = S.who;
+    document.getElementById("yl-preview")?.remove();
+    document.body.classList.remove("yl-previewing");
+    renderNav();
+    location.hash = p.back && !/handover|flow|record/.test(p.back) ? p.back : "#/teachers";
+    render4();
+  }
+  function previewBar() {
+    document.getElementById("yl-preview")?.remove();
+    const p = window.__ylPreview;
+    if (!p) return;
+    document.body.classList.add("yl-previewing");
+    const bar = h(`<div id="yl-preview" class="no-print">${icon("eye", "sm")}<span>正在用 <b>${esc(S.who.name)}</b> 老師的視角看系統・只能看，不會存檔</span><select class="select" data-pv style="width:auto;height:30px">${previewTeachers().map((t) => `<option value="${esc(t.id)}" ${t.id === S.who.teacherId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select><button class="btn sm" data-pvend>結束預覽</button></div>`);
+    bar.querySelector("[data-pvend]").onclick = endPreview;
+    bar.querySelector("[data-pv]").onchange = (e) => { const orig = window.__ylPreview; window.__ylPreview = null; S.who = orig.orig; startPreview(e.target.value); if (window.__ylPreview) window.__ylPreview.back = orig.back; };
+    document.body.prepend(bar);
+    if (!document.getElementById("yl-preview-css")) {
+      const st = document.createElement("style");
+      st.id = "yl-preview-css";
+      st.textContent = `#yl-preview{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;background:#7a3fb8;color:#fff;font-size:13.5px}#yl-preview .select{color:var(--ink)}#yl-preview .btn{background:#fff;color:#4b2177;border-color:transparent}body.yl-previewing .topbar{top:var(--pvh,46px)}body.yl-previewing .side{top:var(--pvh,46px);height:calc(100vh - var(--pvh,46px))}`;
+      document.head.appendChild(st);
+    }
+    const setH = () => document.documentElement.style.setProperty("--pvh", bar.offsetHeight + "px");
+    setH();
+    new ResizeObserver(setH).observe(bar);
+  }
+  if (typeof document !== "undefined") document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-asview]");
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    startPreview(b.dataset.asview);
+  }, true);
   // 東華修改30：教學流程頂端顯示代課老師調整紀錄＋原本安排
   function subEditBox(s) {
     if (!s || !s.subEditAt) return null;
@@ -23053,7 +23114,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
   // 東華修改27：教學流程專員回饋（存在該堂 sessions：flowFb／flowFbBy／flowFbAt）＋老師端系統內提醒
   var FB_SEEN = "yl-flowfb-seen";
   function flowFbSeenMap() { return LS.get(FB_SEEN, {}) || {}; }
-  function markFlowFbSeen(s) { if (!s?.flowFb) return; const m = flowFbSeenMap(); if (m[s.id] !== s.flowFbAt) { m[s.id] = s.flowFbAt; LS.set(FB_SEEN, m); } }
+  function markFlowFbSeen(s) { if (!s?.flowFb || window.__ylPreview) return; const m = flowFbSeenMap(); if (m[s.id] !== s.flowFbAt) { m[s.id] = s.flowFbAt; LS.set(FB_SEEN, m); } }
   function flowFbUnseen() {
     if (!S.who || S.who.role !== "teacher" || !S.data?.sessions) return [];
     const mine = new Set(myClasses().map((c) => c.id)), m = flowFbSeenMap();
