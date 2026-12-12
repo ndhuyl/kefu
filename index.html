@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261212-2330">
+  <meta name="app-build" content="20261212-2345">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -6559,6 +6559,22 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     if (!DB.T.sessions.has(id)) DB.T.sessions.set(id, s);
     if (parts.has("flow") && payload.blocks) {
       const oldBlocks = rows("blocks").filter((b) => b.sessionId === id);
+      // 東華修改30：代課老師改教學流程 → 第一次改時保留原本安排（flowOrig），每次改記 subEditBy／subEditAt
+      try {
+        const me = DB.me, subR = getRow("substitutes", `SUB-${sin.classId}-${sin.date}`), cls = getRow("classes", sin.classId);
+        if (me && me.role === "teacher" && me.teacherId && subR && subR.teacherId === me.teacherId && cls?.teacherId !== me.teacherId) {
+          const ind = (m) => m === "個別" || m === "備用";
+          const sig = (list) => JSON.stringify(list.map((b) => [b.start || "", b.end || "", b.title || "", b.mode || "", b.content || "", ind(b.mode || "個別") ? (b.tasks || []).filter((t) => t.studentId && (t.type || t.content || t.unit || t.detail)).map((t) => [String(t.studentId), t.type || "", t.unit || "", t.content || "", t.detail || ""]).sort() : []]));
+          const oldList = [...oldBlocks].sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0)).map((b) => ({ start: b.start, end: b.end, title: b.title, mode: b.mode, content: b.content, tasks: rows("tasks").filter((t) => t.blockId === b.id).map((t) => ({ studentId: t.studentId, type: t.type, unit: t.unit, content: t.content, detail: t.detail })) }));
+          if (sig(oldList) !== sig(payload.blocks)) {
+            if (!old.flowOrig && oldList.length) s.flowOrig = JSON.stringify({ at: old.updatedAt || "", blocks: oldList });
+            s.subEditBy = me.name || "";
+            s.subEditAt = stamp;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
       const keep = /* @__PURE__ */ new Set();
       payload.blocks.forEach((bi, i) => {
         const bid = `B-${sin.classId}-${sin.date}-${i + 1}`;
@@ -20484,7 +20500,8 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     const label2 = st9.key === "none" && x.exempt ? "免寫" : st9.key === "none" && !x.live ? "沒排" : st9.label;
     const detail2 = st9.key === "none" ? "" : `${st9.blocks.length} 段${st9.ind?.length ? `・${st9.kids.length - st9.missing.length}/${st9.kids.length} 位有任務` : "・全班活動"}`;
     const ffb = sessionFor(c.id, d)?.flowFb;
-    return `<td class="fm-cell" data-c="${esc(c.id)}" data-d="${d}"><span class="chip small ${cls}">${st9.key === "done" ? "✓ " : ""}${label2}</span>${ffb ? ` <span class="small" title="已給教學流程回饋" style="color:var(--accent)">${icon("message", "sm")}</span>` : ""}
+    const fsub = sessionFor(c.id, d)?.subEditAt ? ' <span class="chip small warn" title="代課老師調整過教學流程">代課改過</span>' : "";
+    return `<td class="fm-cell" data-c="${esc(c.id)}" data-d="${d}"><span class="chip small ${cls}">${st9.key === "done" ? "✓ " : ""}${label2}</span>${fsub}${ffb ? ` <span class="small" title="已給教學流程回饋" style="color:var(--accent)">${icon("message", "sm")}</span>` : ""}
     ${detail2 ? `<div class="small muted num">${esc(detail2)}</div>` : ""}${x.sub ? `<div class="small muted">代課 ${esc(get("teachers", x.sub.teacherId)?.name || "")}</div>` : ""}${x.mk ? `<div class="small muted">補課（補 ${md2(x.mk)}）</div>` : ""}${x.hol ? `<div class="small" style="color:var(--critical)">停課（${esc(x.hol.name)}），流程保留</div>` : ""}${x.offKids?.length ? `<div class="small muted">${x.offKids.length} 位學校放假</div>` : ""}</td>`;
   }
   function render3(ctx) {
@@ -22183,6 +22200,26 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
     }
   };
 
+  // 東華修改30：教學流程頂端顯示代課老師調整紀錄＋原本安排
+  function subEditBox(s) {
+    if (!s || !s.subEditAt) return null;
+    const orig = hoParse(s.flowOrig), bl = orig.blocks || [];
+    const at = String(s.subEditAt).slice(5, 16).replace("-", "/");
+    const el = h(`<div class="callout warn mb8 no-print">${icon("edit", "sm")} <div style="flex:1;min-width:0"><b>代課老師 ${esc(s.subEditBy || "")} ${esc(at)} ${bl.length ? "調整過這天的教學流程" : "排了這天的教學流程（請假老師原本沒有排）"}</b>
+      ${bl.length ? `<div class="mt4"><button class="btn sm" data-orig>${icon("eye", "sm")}看原本安排</button></div><div class="mt8" data-origbox hidden></div>` : ""}</div></div>`);
+    const btn = el.querySelector("[data-orig]");
+    if (btn) btn.onclick = () => {
+      const box = el.querySelector("[data-origbox]");
+      if (!box.hidden) { box.hidden = true; btn.innerHTML = `${icon("eye", "sm")}看原本安排`; return; }
+      box.innerHTML = `<div class="small muted mb4">請假老師原本的安排（代課老師修改前保留的，不會被改動）</div><div class="card"><div class="tbl-wrap"><table class="tbl"><tbody>${bl.map((b) => {
+        const ts = (b.mode === "個別" || b.mode === "備用") ? (b.tasks || []).filter((t) => t.type || t.content || t.unit || t.detail) : [];
+        return `<tr><td class="nowrap num" style="width:1%">${esc(b.start || "")}–${esc(b.end || "")}</td><td><b>${esc(b.title || "")}</b> <span class="chip small">${esc(b.mode || "")}</span>${b.content ? `<div class="small muted" style="white-space:pre-wrap">${esc(b.content)}</div>` : ""}${ts.map((t) => `<div class="small">${esc(nameOf("students", t.studentId))}：${esc([t.type, t.unit, t.content, t.detail].filter(Boolean).join("・"))}</div>`).join("")}</td></tr>`;
+      }).join("")}</tbody></table></div></div>`;
+      box.hidden = false;
+      btn.innerHTML = `${icon("eye", "sm")}收起原本安排`;
+    };
+    return el;
+  }
   // 東華修改29：代課說明（存在當天 sessions：hand／handBy／handAt）＋學童座位圖（存在班級 kidOrders：seat／seatNote）
   var HO = {
     DIS: ["家長接送", "自己走路回家", "騎腳踏車", "課照班", "其他"],
@@ -23079,6 +23116,7 @@ ${parts[0][1]}` : parts.map(([d, t]) => `${d} ${t}`).join("\n");
       }
     }
     try { const hb = hoBanner(); if (hb) top.insertAdjacentHTML("beforeend", hb); } catch {}
+    try { if (route.id === "flow") { const sb = subEditBox(viewSession()); if (sb) { top.appendChild(sb); } } } catch (e) { console.error(e); }
     if (!S.who || S.who.role === "teacher") return;
     bot.appendChild(afterPanel(route));
     const key = viewKey(route);
