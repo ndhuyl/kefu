@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261213-1400">
+  <meta name="app-build" content="20261213-1405">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -13346,6 +13346,15 @@ ${lines.join("\n")}`;
       const marked = new Set(recordsOf(s.id).filter((r) => r.attendance).map((r) => r.studentId));
       const miss = roster(c.id).filter((k) => !marked.has(k.id) && !joinedAfter(c.id, k.id, d) && !kidOff(k.id, d));
       if (miss.length) add("record", "over", d, { date: d, cls: c, text: `${mdw(d)} 已送出，${miss.map((k) => k.name).join("、")} 沒點名`, href });
+    }
+    // 東華修改38：已經上完課、教學流程還沒交或沒排齊 → 一直列在待辦（已逾期），補好才消失（督導：老師要知道自己缺什麼並補交）
+    for (const c of own) for (const d of expectedDates(c.id, sem.start || today3, today3)) {
+      if (d === today3 && !ended(c.id, d, today3)) continue;
+      if (!flowNeeded(c, d)) continue;
+      const fsx = flowStatus(c.id, d);
+      if (fsx.key === "done") continue;
+      const sub = subOf(c.id, d);
+      add("flow", "over", d, { date: d, cls: c, text: `${mdw(d)}・已上完課，${fsx.key === "partial" ? `還有 ${fsx.missing.length} 位孩子沒有個別任務，請補齊` : "教學流程還沒交，請補交"}${sub ? `・代課 ${get("teachers", sub.teacherId)?.name || ""}` : ""}`, href: `#/flow?class=${c.id}&date=${d}` });
     }
     const horizon = nextSchoolDay(today3), weekEnd = addDays2(today3, 6 - weekdayIdx(today3));
     for (const c of own) for (const d of expectedDates(c.id, today3, horizon > weekEnd ? horizon : weekEnd)) {
