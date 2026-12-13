@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
-  <meta name="app-build" content="20261213-0115">
+  <meta name="app-build" content="20261213-1400">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>永齡課輔系統（雲端版）</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0612a'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E永%3C/text%3E%3C/svg%3E">
@@ -9335,6 +9335,8 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     const st = S.settings || {};
     const staff = Array.isArray(st.remindStaff) ? st.remindStaff.map((id) => get("teachers", id)).filter(Boolean) : (S.data?.teachers || []).filter((t) => t.role !== "課輔老師" && REMIND_STAFF_NAMES.some((n) => String(t.name || "").includes(n)));
     if (!staff.length) return true;
+    // 東華修改37：老師登入時，後台不會給專員的負責範圍（scopeSites／scopeClasses 被拿掉）→ 原本老師端全部判成「不提醒」，老師看不到任何待辦。老師端改為一律提醒自己的班（目前只有測試班老師有 Email 可登入）
+    if (S.who?.role === "teacher" && staff.every((t) => !("scopeSites" in t) && !("scopeClasses" in t))) return true;
     const c = get("classes", cid);
     if (!c) return false;
     const sp = (v) => String(v || "").split(/[,，、;；\n]+/).map((x) => x.trim()).filter(Boolean);
